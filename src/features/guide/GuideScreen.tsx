@@ -10,6 +10,7 @@ import { CheckPrompt } from './CheckPrompt';
 import { describeMove } from './moveText';
 import { RecoverFlow } from './RecoverFlow';
 import { pickWatch, watchKey } from './watchSticker';
+import { SoundToggle } from '../../widgets/SoundToggle';
 
 // 빨리 맞추기는 어린아이가 눈으로 따라오도록 90° 회전 한 번을 1.5초로 천천히 보여준다 (기본 1.1초)
 const TURN_MS = 1500;
@@ -149,7 +150,7 @@ export function GuideScreen({ solution, resumed = false, onDone, onBack, onRecov
         <header className="topbar">
           <button className="link" onClick={() => setMode('turn')}>‹ {t('back')}</button>
           <h2>{t('recoverTitle')}</h2>
-          <span />
+          <SoundToggle />
         </header>
         <RecoverFlow
           checkpoint={states[checkpoint.current]}
@@ -170,7 +171,7 @@ export function GuideScreen({ solution, resumed = false, onDone, onBack, onRecov
       <header className="topbar">
         <button className="link" onClick={onBack}>‹ {t('back')}</button>
         <h2>{step === 0 ? t('guideHoldTitle') : t('guideStep', { i: step, n: total })}</h2>
-        <span />
+        <SoundToggle />
       </header>
       <div className="progress"><i style={{ width: `${(step / total) * 100}%` }} /></div>
 

@@ -14,3 +14,6 @@
 .age-choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .chip { background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 8px 6px; font: 400 15px var(--display); cursor: pointer; }
 .chip.on { background: var(--sun); }
+/* 오른쪽 위 구석: 큐비 목소리 버튼 + 언어 버튼 */
+.home-corner { position: absolute; top: 14px; right: 16px; display: flex; align-items: center; gap: 8px; }
+.home-corner .lang-toggle { position: static; }

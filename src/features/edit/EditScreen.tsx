@@ -9,6 +9,7 @@ import { useSay } from '../../voice/voice';
 import { Bubble } from '../../widgets/Bubble';
 import { FaceEditor, NEIGHBORS } from './FaceEditor';
 import { MiniNet } from './MiniNet';
+import { SoundToggle } from '../../widgets/SoundToggle';
 
 /** 면을 넘겨 보는 순서 (큐브를 옆으로 돌려 가며 네 면, 그다음 위·아래) */
 const FACE_ORDER: Face[] = ['F', 'R', 'B', 'L', 'U', 'D'];
@@ -124,7 +125,7 @@ export function EditScreen({ initialState, source, onSolved, onBack, onReady }: 
       <header className="topbar">
         <button className="link" onClick={onBack}>‹ {t('back')}</button>
         <h2>{t('editTitle')}</h2>
-        <span />
+        <SoundToggle />
       </header>
       <Bubble tone={source === 'scanUnsure' ? 'warn' : 'normal'}>{t(hintKey)}</Bubble>
 

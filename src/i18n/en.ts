@@ -12,6 +12,8 @@ export const en: Messages = {
   ...courseEn,
   appName: 'Cube Mate',
   cubiTapHint: 'Tap Cubi!',
+  voiceOff: "Turn off Cubi's voice",
+  voiceOn: "Turn on Cubi's voice",
   tagline: 'Scrambled cube? Solve it with Cubie!',
   scanStart: 'Show your cube to the camera',
   manualStart: 'Color it in by hand',

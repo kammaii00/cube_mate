@@ -8,6 +8,7 @@ import type { Solution } from '../../solver/solverClient';
 import { LearnPanel } from './LearnPanels';
 import { RepairFlow } from './RepairFlow';
 import { buildFrames, stagePicture } from './frames';
+import { SoundToggle } from '../../widgets/SoundToggle';
 
 interface Props {
   solution: Solution;
@@ -64,7 +65,7 @@ export function LearnScreen({ solution, onDone, onBack, onReenter }: Props) {
         <header className="topbar">
           <button className="link" onClick={() => setRepairing(false)}>‹ {t('back')}</button>
           <h2>{t('repairTitle')}</h2>
-          <span />
+          <SoundToggle />
         </header>
         <RepairFlow
           pre={frames[frame.jumpTo!].state}
@@ -83,7 +84,7 @@ export function LearnScreen({ solution, onDone, onBack, onReenter }: Props) {
       <header className="topbar">
         <button className="link" onClick={onBack}>‹ {t('back')}</button>
         <h2>{title}</h2>
-        <span />
+        <SoundToggle />
       </header>
       <div className="stage-dots" aria-hidden>
         {Array.from({ length: STAGE_COUNT }, (_, i) => (

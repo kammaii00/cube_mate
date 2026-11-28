@@ -18,6 +18,7 @@ import { goalCard } from './guideText';
 import { MovePlayer } from './MovePlayer';
 import { PieceIntro, type SlideId } from './PieceIntro';
 import { BeforeCard, NotYetCard, StageDoneCard } from './StageCards';
+import { SoundToggle } from '../../widgets/SoundToggle';
 
 /** 노란색이 위인 다 맞춘 큐브 (잡는 법 그림) */
 const YELLOW_UP = flipUpsideDown(SOLVED);
@@ -153,7 +154,7 @@ export function PracticeScreen({ island, stage, alone, review, onWin, onBack }: 
       <header className="topbar">
         <button className="link" onClick={phase === 'mix' || phase === 'work' ? onBack : () => setPhase(phase === 'before' ? 'mix' : retry)}>‹ {t('back')}</button>
         <IslandTitle island={island} />
-        <span />
+        <SoundToggle />
       </header>
       {phase === 'mix' && (
         <>

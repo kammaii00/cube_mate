@@ -5,6 +5,7 @@ import { boardsDone, loadRewards } from '../../rewards/store';
 import { Mascot } from '../../widgets/Mascot';
 import { outfitFor } from '../../widgets/outfits';
 import { useSay } from '../../voice/voice';
+import { SoundToggle } from '../../widgets/SoundToggle';
 import { HomeFriends } from '../course/HomeFriends';
 import { FeedbackButton } from './FeedbackButton';
 import './home.css';
@@ -25,17 +26,20 @@ export function HomeScreen({ onScan, onManual, onCourse }: Props) {
   /** 빨리 맞추기를 눌러 카메라·칠하기 고르기를 보는 중이면 true */
   const [fast, setFast] = useState(false);
 
-  // 큐비를 누르면 인사하고 카메라 버튼을 알려준다
+  // 큐비를 누르면 인사하고 카메라 버튼을 알려준다 (아이가 직접 누른 거라 목소리를 꺼 놨어도 말한다)
   function greet() {
     setGreeted(true);
-    say('homeHello');
+    say('homeHello', { force: true });
   }
   return (
     <main className="screen home">
       <FeedbackButton />
-      <button className="lang-toggle" onClick={() => setLang(lang === 'ko' ? 'en' : 'ko')}>
-        {lang === 'ko' ? 'English' : '한국어'}
-      </button>
+      <div className="home-corner">
+        <SoundToggle />
+        <button className="lang-toggle" onClick={() => setLang(lang === 'ko' ? 'en' : 'ko')}>
+          {lang === 'ko' ? 'English' : '한국어'}
+        </button>
+      </div>
       <div className="hero">
         <button className="mascot-btn" onClick={greet} aria-label={t('cubiTapHint')}>
           <Mascot size={132} outfit={outfitFor(boardsDone(loadRewards().solves))} />

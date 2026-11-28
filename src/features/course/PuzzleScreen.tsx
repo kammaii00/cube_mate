@@ -140,7 +140,8 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
         <StampRow count={filled} total={WINS_PER_LEVEL} size={30} fresh={filled > wins ? filled - 1 : -1} />
       </div>
       <div className="cube-stage petal-stage">
-        <Cube3D state={paintSlot(cube.state, puzzle.slot)} move={move} playId={cube.id} duration={cube.dance ? DANCE_MS : TURN_MS} lead={cube.dance ? DANCE_LEAD_MS : undefined} highlight={cube.cells} glow={!move} dim={false} sticky onAnimationEnd={turned} />
+        {/* 끌어서 뒤를 봐도 손을 떼면 처음 방향으로 돌아온다 (버튼 화살표가 보이는 방향과 맞아야 해서 고정하지 않는다) */}
+        <Cube3D state={paintSlot(cube.state, puzzle.slot)} move={move} playId={cube.id} duration={cube.dance ? DANCE_MS : TURN_MS} lead={cube.dance ? DANCE_LEAD_MS : undefined} highlight={cube.cells} glow={!move} dim={false} onAnimationEnd={turned} />
       </div>
       <Bubble tone={done ? 'good' : note ? 'warn' : 'normal'}>
         <strong className="move-title">{t(title)}</strong>

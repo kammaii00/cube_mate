@@ -42,6 +42,10 @@ button:focus-visible { outline: 4px solid #2f6bff; outline-offset: 2px; }
   gap: 14px;
 }
 .topbar { display: grid; grid-template-columns: 66px 1fr 66px; align-items: center; min-height: 40px; }
+/* 큐비 목소리 켜기/끄기 버튼 (제목줄 오른쪽 위, 홈은 오른쪽 위 구석) */
+.sound-toggle { justify-self: end; width: 40px; height: 40px; padding: 0; border: 3px solid var(--ink); border-radius: 50%; background: var(--paper); box-shadow: 0 3px 0 var(--ink); font-size: 19px; line-height: 1; cursor: pointer; }
+.sound-toggle:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.sound-toggle.off { background: #e3e8f2; }
 .step-count { text-align: right; font: 400 15px var(--display); white-space: nowrap; }
 .hint { color: var(--muted); font-size: 15px; line-height: 1.5; text-align: center; min-height: 1em; }
 .tagline { font-size: 18px; text-align: center; line-height: 1.4; }

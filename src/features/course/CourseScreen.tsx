@@ -16,6 +16,7 @@ import { PuzzleScreen } from './PuzzleScreen';
 import { QuizScreen } from './QuizScreen';
 import { ResultCard } from './ResultCard';
 import { useSeaBackground } from './useSeaBackground';
+import { SoundToggle } from '../../widgets/SoundToggle';
 import '../done/rewards.css';
 import './course.css';
 
@@ -174,7 +175,7 @@ export function CourseScreen({ onHome }: Props) {
     <header className="topbar">
       <button className="link" onClick={phase.name === 'map' ? onHome : () => setPhase({ name: 'map' })}>‹ {t('back')}</button>
       {island === null ? <h2>{t('courseTitle')}</h2> : <IslandTitle island={island} />}
-      <span />
+      <SoundToggle />
     </header>
   );
   return (

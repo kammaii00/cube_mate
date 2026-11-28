@@ -1,6 +1,7 @@
 // 큐비 음성 재생기: public/voice/<이름>.mp3(한국어) 또는 public/voice/en/<이름>.mp3(영어)를 순서대로 틀고,
 // 마지막으로 한 말을 기억해 다시 들려준다. 파일이 없거나 재생이 막히면 조용히 넘어간다.
-import { useCallback } from 'react';
+// 큐비 목소리를 꺼 두면(이 기기에 기억) 저절로 하는 말은 멈추고, 아이가 큐비를 직접 눌렀을 때만 말한다.
+import { useCallback, useSyncExternalStore } from 'react';
 import { useI18n } from '../i18n';
 
 export interface SayOptions {
@@ -10,6 +11,45 @@ export interface SayOptions {
   enqueue?: boolean;
   /** 같은 말을 이 시간(ms) 안에 이미 했다면 건너뛴다 (카메라 안내처럼 자주 바뀌는 말용) */
   cooldown?: number;
+  /** 목소리를 꺼 놨어도 말한다 (아이가 큐비를 직접 눌러 들을 때) */
+  force?: boolean;
+}
+
+const MUTE_KEY = 'cube-mate-voice-off';
+const muteListeners = new Set<() => void>();
+let muted = readMuted();
+
+// 이 기기에 저장된 '큐비 목소리 끄기' 설정을 읽는다
+function readMuted(): boolean {
+  try {
+    return localStorage.getItem(MUTE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+// 큐비 목소리를 끄거나 켠다 (이 기기에 기억, 끄면 지금 하던 말도 멈춘다)
+export function setVoiceMuted(on: boolean): void {
+  muted = on;
+  try {
+    if (on) localStorage.setItem(MUTE_KEY, '1');
+    else localStorage.removeItem(MUTE_KEY);
+  } catch {
+    // 저장소를 못 쓰면 이번에만 적용한다
+  }
+  if (on) stopVoice();
+  muteListeners.forEach((listener) => listener());
+}
+
+// 끄기 설정이 바뀔 때 알려 받는다 (useVoiceMuted용)
+function subscribeMuted(listener: () => void): () => void {
+  muteListeners.add(listener);
+  return () => muteListeners.delete(listener);
+}
+
+// 큐비 목소리를 꺼 놨는지 화면에서 지켜본다 (바뀌면 다시 그린다)
+export function useVoiceMuted(): boolean {
+  return useSyncExternalStore(subscribeMuted, () => muted);
 }
 
 /** 대기열에 넣으면 소리 대신 잠깐 쉬는 표시 (한 템포 쉬고 다음 말) */
@@ -99,7 +139,12 @@ export function stopVoice(): void {
 export function say(names: string | string[], options: SayOptions = {}): void {
   const list = (Array.isArray(names) ? names : [names]).filter(Boolean);
   if (!list.length) return;
-  const { interrupt = true, enqueue = false, cooldown = 0 } = options;
+  const { interrupt = true, enqueue = false, cooldown = 0, force = false } = options;
+  // 목소리를 꺼 놨으면 소리는 내지 않고, 큐비를 누르면 다시 들려줄 말로만 기억한다
+  if (muted && !force) {
+    lastSaid = enqueue ? [...lastSaid, ...list] : list;
+    return;
+  }
   // 화면이 두 번 그려져 같은 말을 연달아 시키면 처음부터 다시 틀지 않는다
   if (!enqueue && list.join() === lastSaid.join() && Date.now() - lastStart < 300) return;
   if (cooldown && list.some((n) => Date.now() - (lastAt.get(n) ?? 0) < cooldown)) return;
@@ -122,7 +167,7 @@ export function say(names: string | string[], options: SayOptions = {}): void {
 export function replayVoice(): void {
   if (lastSaid.length) {
     lastStart = 0;
-    say(lastSaid);
+    say(lastSaid, { force: true });
   }
 }
 

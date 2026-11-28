@@ -21,7 +21,7 @@
 * **돌리는 중 실수 알아채기(빨리 맞추기):** 매번 돌릴 때 돌린 뒤 보이는 곳에 도착하는 칸 하나를 분홍 테두리로 짚고 "빨간색이 어디로 가는지 봐!"(`guide/watchSticker.ts`). 전체의 1/3·2/3 지점(잡는 법 상기와 같은 때, 점검이 먼저)에 "너의 큐브도 이렇게 생겼어?" + "똑같으면 동그라미, 다르면 가위표를 눌러 줘!"(5초 머뭇거리면 안내 음성을 다시, 최대 2번) 큰 ⭕/❌ 그림 버튼(`CheckPrompt`, 음성 시작 알림 `voice.onVoiceStart`), 매 회전에 "내 큐브가 달라" 버튼. '달라'면 초록 앞면 → 흰 윗면(못 좁히면 빨간 면까지) 최대 3면만 카메라(`scan/FaceCamera`, 4방향 비교) 또는 직접 칠하기(`edit/FacePaint`)로 받아, 마지막 "맞아" 이후의 실수 후보와 맞춰 지금 상태를 찾는다(`solver/recover.ts`). 되돌리는 길과 새로 푼 길 중 짧은 쪽으로 안내를 다시 시작하고, 못 찾으면 받은 면을 채운 채 전체 스캔/입력으로 넘긴다(`guide/RecoverFlow.tsx`)
 * **어린이용 디자인:** 마스코트 큐비의 말풍선 안내, 스티커 모양의 큰 버튼, 완성 시 색종이
 * **완료 보상:** 완성하면 "짜잔~" 효과음(Web Audio 합성)과 색종이, 칭찬 5종 중 하나를 글자로 보여주고 "우와! 큐브를 다 맞췄어!" 음성(doneTitle→doneAgain)을 들려준다. 완성마다 스티커판(10칸)에 스티커 한 장, 10장을 채우면 큐비 변신(왕관→마법사→선글라스→파티 모자 순, 홈 화면 큐비도 같은 옷). 아이 이름을 넣은 상장을 만들어 사진(PNG)으로 저장(휴대폰은 공유 창). 기록은 이 기기 localStorage(`cube-mate-rewards`)에만 저장, 순위·시간 경쟁 없음
-* **큐비 음성(한국어·영어):** 타입캐스트 녹음 mp3(한국어 `public/voice/<문구키>.mp3`, 영어 `public/voice/en/<문구키>.mp3`)를 `src/voice/voice.ts`의 `say()`/`useSay()`로 순서대로 재생. 화면 언어를 따라 `setVoiceLang()`으로 폴더를 고른다. 말풍선 큐비를 누르면 마지막 말 다시 듣기, 홈은 첫 터치("큐비를 눌러 봐!")로 자동재생 허용. 안내 화면은 회전 문구 음성 + 무작위 칭찬 10종(직전과 안 겹침), 전체의 1/3·2/3 지점에 1초 쉬고 잡는 법 상기(guideKeep). 녹음 원본은 `audios/`(git 제외)
+* **큐비 음성(한국어·영어):** 타입캐스트 녹음 mp3(한국어 `public/voice/<문구키>.mp3`, 영어 `public/voice/en/<문구키>.mp3`)를 `src/voice/voice.ts`의 `say()`/`useSay()`로 순서대로 재생. 화면 언어를 따라 `setVoiceLang()`으로 폴더를 고른다. 모든 화면 제목줄 오른쪽 위(홈은 오른쪽 위 구석, 카메라 화면 제외)의 🔊/🔇 버튼으로 큐비 목소리를 끌 수 있다(`widgets/SoundToggle`, 이 기기에 기억 `cube-mate-voice-off`). 끄면 저절로 하는 말만 멈추고 큐비를 직접 누르면 그 말을 들려주며, 효과음은 그대로. 말풍선 큐비를 누르면 마지막 말 다시 듣기, 홈은 첫 터치("큐비를 눌러 봐!")로 자동재생 허용. 안내 화면은 회전 문구 음성 + 무작위 칭찬 10종(직전과 안 겹침), 전체의 1/3·2/3 지점에 1초 쉬고 잡는 법 상기(guideKeep). 녹음 원본은 `audios/`(git 제외)
 * **홈 두 길:** '⚡ 빨리 맞추기 [5살부터]'(누르면 카메라로 보여 주기·색 직접 칠하기 버튼, 칠하기 화면 아래 버튼은 '▶ 맞추기 시작!')와 '🏝 배우며 맞추기 [초등학생]'(큐브 배우기 섬)
 * **의견 보내기:** 홈 왼쪽 위 버튼 → 앱 안 입력 창(글 + 나이 칩, 어른 확인 없음) → 구글 스프레드시트 Apps Script 웹앱으로 저장(`features/home/feedback.ts`의 `FEEDBACK_URL`, 비면 버튼 숨김, 60초에 한 번)
 * **한국어·영어:** 브라우저 언어로 자동 선택(기본 영어), 홈에서 전환
@@ -49,7 +49,7 @@ AI는 작업 시 아래 구조를 참고하여 파일을 탐색하고 수정해�
  ┃ ┃                #   course[꼬마 코스: CourseScreen(지도·퀴즈·연습·결과 전환), CourseMap(바다 지도)+SeaIsland(섬 하나)+IslandArt(섬·팻말·배·안개 그림)+useSeaBackground(바다 배경 켜기)+IslandTitle(제목+팻말), LevelPicker(레벨 고르기)+LevelPicture(레벨 그림), QuizScreen(조각 알기), PuzzleScreen(화면 연습: 흰 꽃·흰 십자·1층), PieceIntro(소개 재생)+introSlides(소개 장면들), LevelTitle(단계 제목 카드), PracticeScreen(섞기·혼자 하기·확인)+StageCards(앞 단계 먼저 혼자), MovePlayer(같이 돌리기, 목표 카드)+guideText(목표·이유 문구), DanceStrip, FaceCheck(한 면 확인), ResultCard(칭찬·별·친구 구출), HomeFriends, course.css], home[HomeScreen, FeedbackButton+feedback.ts(의견 보내기), home.css])
  ┃ ┣ 📂 voice/      # voice.ts(큐비 음성 대기열·다시 듣기), sfx.ts(짜잔 효과음 합성)
  ┃ ┣ 📂 rewards/    # 완료 보상 로직: store.ts(완성 횟수·이름 저장, 스티커판 계산), praise.ts(칭찬 고르기·음성 재생), certificate.ts(상장 그림 그리기·저장)
- ┃ ┣ 📂 widgets/    # 공통 UI: Mascot(큐비, 변신 옷 outfit), Friend(꼬마 코스 조각 친구), PieceIcon(조각 모양 그림·점선 빈자리), MoveIcon(돌리기 버튼 그림), StarIcon(둥근 별), outfits.tsx(변신 옷 그림), Bubble(말풍선), Confetti(색종이)
+ ┃ ┣ 📂 widgets/    # 공통 UI: Mascot(큐비, 변신 옷 outfit), Friend(꼬마 코스 조각 친구), PieceIcon(조각 모양 그림·점선 빈자리), MoveIcon(돌리기 버튼 그림), StarIcon(둥근 별), outfits.tsx(변신 옷 그림), Bubble(말풍선), SoundToggle(큐비 목소리 켜기/끄기), Confetti(색종이)
  ┃ ┣ 📂 i18n/       # 문구 (ko.ts가 기준, en.ts는 같은 키를 가져야 함. 보상 문구는 rewardsKo/En.ts, 실수 알아채기 문구는 checkKo/En.ts, 꼬마 코스 문구는 courseKo/En.ts)
  ┃ ┣ App.tsx        # 화면 전환과 화면 간 데이터 전달
  ┃ ┣ main.tsx       # 시작점
@@ -79,6 +79,7 @@ AI는 작업 시 아래 구조를 참고하여 파일을 탐색하고 수정해�
 * 카메라는 `localhost` 또는 HTTPS 주소에서만 동작한다.
 
 ## 📝 7. 최근 주요 업데이트 내역
+* [2026-11-28]: 큐비 목소리 끄기 버튼(초등 고학년에게 잦은 음성이 거슬릴 수 있어) — 끄면 자동 음성만 멈추고 큐비를 누르면 들려줌, 이 기기에 기억. 화면 연습은 끌어서 뒤를 봐도 손을 떼면 처음 방향으로(버튼 방향과 맞게), 조각 찾기 퀴즈만 돌린 채 고정.
 * [2026-11-28]: 카톡·SNS 공유 미리보기 — `index.html`에 og/twitter 메타 태그, `public/og-image.png`(1200×630, 큐비+다 맞춘 큐브). 그림을 바꾸면 카카오 공유 디버거에서 캐시 초기화 필요.
 * [2026-11-28]: 섬 지도를 바다 지도로 — 같은 모양 섬+주제 팻말(섬 모양을 주제별로 바꾸면 억지스러워 통일), 큐비 배, 잠긴 섬 안개, 하늘+바다 배경(지도·바다 위 레벨 고르기·제목 카드), 섬 안 제목 옆 팻말 그림.
 * [2026-11-28]: 영어 음성 197개(`public/voice/en/`) — 화면 언어가 영어면 영어 음성 재생, 홈 '큐비를 눌러 봐!'도 두 언어 모두 표시. 준비 중 섬에 창살 안 물음표 친구.

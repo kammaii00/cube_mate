@@ -11,6 +11,8 @@ export const ko = {
   ...courseKo,
   appName: 'Cube Mate',
   cubiTapHint: '큐비를 눌러 봐!',
+  voiceOff: '큐비 목소리 끄기',
+  voiceOn: '큐비 목소리 켜기',
   tagline: '섞인 큐브, 큐비랑 같이 맞추자!',
   scanStart: '카메라로 큐브 보여주기',
   manualStart: '색을 직접 칠하기',
