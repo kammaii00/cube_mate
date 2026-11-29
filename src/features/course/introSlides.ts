@@ -1,8 +1,8 @@
-// 소개 장면들: 조각 친구(가운데·모서리·꼭짓점·집), 흰 꽃 꽃잎 올리기, 흰 십자 꽃잎 내리기, 1층 오른손 춤
+// 소개 장면들: 조각 친구(한 색·두 색·세 색 조각·제자리), 흰 꽃 꽃잎 올리기, 흰 십자 꽃잎 내리기, 1층 오른손 춤
 import { applyMoves, invertMove, type Move } from '../../core/moves';
 import { DFR, FIRST_LAYER, UNDANCE } from '../../course/corner';
 import { UF, YELLOW_UP, daisyBase } from '../../course/petal';
-import { CORNERS, EDGES, followCells } from '../../course/pieces';
+import { CORNERS, EDGES, centerPairs, followCells } from '../../course/pieces';
 import { DANCE, keepWhite } from '../../course/puzzle';
 import type { MessageKey } from '../../i18n';
 
@@ -10,7 +10,7 @@ import type { MessageKey } from '../../i18n';
 export interface Slide {
   /** 처음 모습 (없으면 다 맞춘 큐브) */
   base?: string;
-  /** 처음에 함께 밝게 보여 줄 같은 종류 조각 전부 (예: 모서리 12개) */
+  /** 처음에 함께 밝게 보여 줄 같은 종류 조각 전부 (예: 두 색 조각 12개) */
   all?: number[];
   cells: number[];
   /** 차례로 돌린 뒤 거꾸로 되돌리기를 반복한다 (finish가 있으면 되돌리지 않는다) */
@@ -25,6 +25,12 @@ export interface Slide {
   vivid?: boolean;
   /** 빨리 돌린다 (오른손 춤처럼 회전이 많을 때) */
   fast?: boolean;
+  /** 제목 옆 색 점 개수 (한 색 1, 두 색 2, 세 색 3) */
+  dots?: number;
+  /** 처음에 이 칸들을 하나씩 깜빡이며 "하나! 둘!" 같이 센다 (조각 소개) */
+  count?: number[];
+  /** 조각 칸과 옆 가운데를 같은 색끼리 짝지어 차례로 깜빡인다 (제자리 소개) */
+  pairs?: number[][];
   text: MessageKey;
 }
 
@@ -59,10 +65,10 @@ const dance = (times: number, top: Move[] = []) => {
 };
 
 export const SLIDES = {
-  center: { cells: [4, 13, 22, 31, 40, 49], moves: ['F'], text: 'introCenter' },
-  edge: { all: EDGES.flat(), cells: [7, 19], moves: ['F'], text: 'introEdge' },
-  corner: { all: CORNERS.flat(), cells: [8, 9, 20], moves: ['R'], text: 'introCorner' },
-  home: { cells: [4, 5, 10, 13], moves: [], text: 'introHome' },
+  center: { cells: [4, 13, 22, 31, 40, 49], moves: ['F'], dots: 1, count: [22], text: 'introCenter' },
+  edge: { all: EDGES.flat(), cells: [7, 19], moves: ['F'], dots: 2, count: [7, 19], text: 'introEdge' },
+  corner: { all: CORNERS.flat(), cells: [8, 9, 20], moves: ['R'], dots: 3, count: [8, 20, 9], text: 'introCorner' },
+  home: { cells: [4, 5, 10, 13], moves: [], pairs: centerPairs([5, 10]), text: 'introHome' },
   daisy: { base: DAISY, cells: [1, 3, 4, 5, 7], moves: ['U'], text: 'introDaisy' },
   petalSide: { ...after(['F']), moves: ["F'"], text: 'introPetalSide' },
   petalBottom: { ...after(['F2']), moves: ['F', 'F'], text: 'introPetalBottom' },

@@ -2,12 +2,15 @@
 import { useEffect, useState } from 'react';
 import { SOLVED } from '../../core/faces';
 import { applyMove, invertMove, type Move } from '../../core/moves';
-import { followCells } from '../../course/pieces';
+import { followCells, homeFace } from '../../course/pieces';
+import type { Face } from '../../core/faces';
 import { useI18n, type MessageKey } from '../../i18n';
 import { Cube3D } from '../../render/Cube3D';
 import { useSay } from '../../voice/voice';
 import { Bubble } from '../../widgets/Bubble';
+import { ColorDots } from '../../widgets/ColorDots';
 import { SLIDES, type Slide, type SlideId } from './introSlides';
+import { useCounting, usePairFlash } from './useCellFlash';
 
 export type { SlideId };
 
@@ -58,25 +61,36 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
     setReplay((r) => r + 1);
   }
 
-  // 장이 바뀌면 처음 모습으로 돌아가고 설명(큰 문장 → 작은 글씨)을 말해 준다
+  /** 조각 소개: 처음에 칸을 하나씩 깜빡이며 색을 같이 센다 (세는 동안은 큐브를 돌리지 않는다) */
+  const { counting, counted, flash: countFlash } = useCounting(slide.count, k, (name) => say(name));
+  /** 제자리 소개: 조각 칸과 옆 가운데를 같은 색끼리 짝지어 계속 깜빡인다 */
+  const pairFlash = usePairFlash(slide.pairs ?? null, true);
+
+  // 장이 바뀌면 처음 모습으로 돌아간다
   useEffect(() => {
     rewind();
-    say([slide.text, `${slide.text}Note` as MessageKey]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [k]);
 
+  // 색을 다 센 뒤(세기가 없으면 바로) 설명(큰 문장 → 작은 글씨 → 짝 맞추기 말)을 말해 준다
+  useEffect(() => {
+    if (counting) return;
+    say([slide.text, `${slide.text}Note` as MessageKey, ...(slide.pairs ? [`${slide.text}Match` as MessageKey] : [])]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [k, counting]);
+
   // 같은 종류 조각 전부를 잠깐 보여 준 뒤 하나만 남긴다
   useEffect(() => {
-    if (!showAll) return;
+    if (!showAll || counting) return;
     const timer = setTimeout(() => setShowAll(false), ALL_MS);
     return () => clearTimeout(timer);
-  }, [showAll]);
+  }, [showAll, counting]);
 
   // 멈춘 그림을 잠깐 보여 준 뒤 다음 회전을 튼다 (앞 절반은 차례로 돌리기, 뒤 절반은 거꾸로 되돌리기).
   // finish가 있으면 다 돌린 뒤 반짝이다가 처음 모습으로 돌아간다
   useEffect(() => {
     const n = slide.moves.length;
-    if (showAll || !n || view.move) return;
+    if (counting || showAll || !n || view.move) return;
     if (slide.finish && view.step === n) {
       setFlash((f) => ({ cells: slide.finish!, id: (f?.id ?? 0) + 1 }));
       const timer = setTimeout(() => setView({ state: slide.base ?? SOLVED, cells: slide.cells, move: null, id: view.id, step: 0 }), FINISH_MS);
@@ -85,7 +99,7 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
     const move = view.step < n ? slide.moves[view.step] : invertMove(slide.moves[2 * n - 1 - view.step]);
     const timer = setTimeout(() => setView((v) => ({ ...v, move, id: v.id + 1 })), slide.fast ? FAST_STILL_MS : STILL_MS);
     return () => clearTimeout(timer);
-  }, [view, slide, showAll]);
+  }, [view, slide, showAll, counting]);
 
   // 회전이 끝나면 돌린 뒤 모습과 옮겨 간 칸으로 바꾼다. 되돌려서 처음 모습이 되면 전부 밝히기부터 다시 반복한다
   function turned() {
@@ -106,26 +120,42 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
           playId={view.id}
           duration={slide.fast ? FAST_TURN_MS : TURN_MS}
           lead={slide.fast ? FAST_LEAD_MS : undefined}
-          highlight={showAll ? slide.all : finished ? slide.finish : view.cells}
+          highlight={counting ? slide.cells : showAll ? slide.all : finished ? slide.finish : view.cells}
           keepHighlight
           bright={slide.bright}
           glow={!slide.fast || !view.move}
           dim={!slide.flip && !slide.vivid}
           sticky={!!slide.flip}
           view={slide.flip ? { kind: 'flip', id: k + 1 } : null}
-          flash={flash}
+          flash={countFlash ?? pairFlash ?? flash}
           onAnimationEnd={turned}
         />
         <button className="intro-replay" onClick={restart} aria-label={t('guideReplay')}>↺</button>
       </div>
       <Bubble>
-        <strong className="move-title">{t(slide.text)}</strong>
-        {showAll && <small>{t(`${slide.text}All` as MessageKey)}</small>}
-        <small className="course-tip">{t(`${slide.text}Note` as MessageKey)}</small>
+        {counting ? (
+          <strong className="move-title intro-count">
+            <ColorDots count={counted} colors={counted ? countColors(slide) : undefined} size={18} />
+            {Array.from({ length: counted }, (_, i) => t(`introCount${i + 1}` as MessageKey)).join(' ')}
+          </strong>
+        ) : (
+          <strong className="move-title">
+            {slide.dots && <ColorDots count={slide.dots} colors={countColors(slide)} size={18} />}
+            {t(slide.text)}
+          </strong>
+        )}
+        {showAll && !counting && <small>{t(`${slide.text}All` as MessageKey)}</small>}
+        {!counting && <small className="course-tip">{t(`${slide.text}Note` as MessageKey)}</small>}
+        {slide.pairs && <small>{t(`${slide.text}Match` as MessageKey)}</small>}
       </Bubble>
       <button className="btn primary big" onClick={() => (last ? onDone() : setK(k + 1))}>
         {t(last ? doneLabel : 'introNext')}
       </button>
     </>
   );
+}
+
+// 세는 칸들의 색 (다 맞춘 큐브 기준: 칸 번호의 면 색) — 색 점을 그 조각 색으로 칠한다
+function countColors(slide: Slide): Face[] | undefined {
+  return slide.count?.map(homeFace);
 }

@@ -2,7 +2,7 @@
 import { FACELETS, FACES, type Face } from '../core/faces';
 import { applyMove, type Move } from '../core/moves';
 
-/** 조각 하나 = 그 조각에 붙은 칸 번호들 (제자리 기준이면 그 조각의 집, 아니면 지금 위치) */
+/** 조각 하나 = 그 조각에 붙은 칸 번호들 (제자리 기준이면 그 조각의 제자리, 아니면 지금 위치) */
 export type Piece = number[];
 
 // 칸 번호의 제 색 (흰색 위·초록 앞으로 잡았을 때 그 칸에 있어야 할 색 = 면 글자)
@@ -47,4 +47,9 @@ const IDENTITY = Array.from({ length: 54 }, (_, i) => String.fromCharCode(48 + i
 export function followCells(cells: number[], move: Move): number[] {
   const moved = applyMove(IDENTITY, move);
   return cells.map((i) => moved.indexOf(String.fromCharCode(48 + i)));
+}
+
+// 제자리에 있는 조각 칸마다 그 면의 가운데 칸을 짝지어 돌려준다 (제자리 = 조각 색이 옆 가운데 색과 똑같아지는 곳)
+export function centerPairs(cells: number[]): [number, number][] {
+  return cells.map((i) => [i, Math.floor(i / 9) * 9 + 4]);
 }

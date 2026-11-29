@@ -7,6 +7,7 @@ import { useSay } from '../../voice/voice';
 import { Bubble } from '../../widgets/Bubble';
 import { StampRow } from '../../widgets/PraiseStamp';
 import { StarIcon } from '../../widgets/StarIcon';
+import { ColorDots } from '../../widgets/ColorDots';
 import { LevelPicture } from './LevelPicture';
 
 interface Props {
@@ -15,13 +16,20 @@ interface Props {
   onPick: (level: number) => void;
 }
 
-// 레벨 이름의 문구 키 (= 음성 파일 이름): 퀴즈는 "모서리 찾기"처럼 하는 일, 화면 연습은 "옆 꽃잎 올리기" 등, 진짜 연습은 "같이 해 보기 / 혼자 해 보기"
+// 레벨 이름의 문구 키 (= 음성 파일 이름): 퀴즈는 "두 색 조각 찾기"처럼 하는 일, 화면 연습은 "옆 꽃잎 올리기" 등, 진짜 연습은 "같이 해 보기 / 혼자 해 보기"
 export function levelKey(island: number, level: number): MessageKey {
   const info = ISLANDS[island];
   if (info.kind === 'quiz') return `courseQuiz${level}` as MessageKey;
   const puzzle = puzzleOf(info, level);
   if (puzzle) return `coursePuzzle_${puzzle}` as MessageKey;
   return practiceLevel(info, level).together ? 'courseTogether' : 'courseAlone';
+}
+
+// 조각 알기 레벨 이름 옆에 그릴 색 점 개수 (세 색 조각 찾기 3, 나머지 퀴즈 2, 퀴즈가 아니면 0)
+export function levelDots(island: number, level: number): number {
+  const info = ISLANDS[island];
+  if (info.kind !== 'quiz') return 0;
+  return info.levels[level] === 'findCorner' ? 3 : 2;
 }
 
 // 레벨 이름을 지금 언어로 돌려준다
@@ -54,7 +62,7 @@ export function LevelPicker({ data, island, onPick }: Props) {
               <button className="level-card" disabled={k > open} onClick={() => onPick(k)} aria-label={levelName(island, k, t)}>
                 <LevelPicture island={island} level={k} />
                 <span className="level-info">
-                  <small>{levelName(island, k, t)}</small>
+                  <small>{levelDots(island, k) > 0 && <ColorDots count={levelDots(island, k)} size={11} />} {levelName(island, k, t)}</small>
                   <StampRow count={wins} total={WINS_PER_LEVEL} size={26} />
                 </span>
                 <StarIcon filled={star} size={42} />

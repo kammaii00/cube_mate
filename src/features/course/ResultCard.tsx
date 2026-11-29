@@ -9,6 +9,7 @@ import { boardsDone } from '../../rewards/store';
 import { useSay } from '../../voice/voice';
 import { Bubble } from '../../widgets/Bubble';
 import { Confetti } from '../../widgets/Confetti';
+import { ColorDots } from '../../widgets/ColorDots';
 import { Friend } from '../../widgets/Friend';
 import { StampRow } from '../../widgets/PraiseStamp';
 import { StarIcon } from '../../widgets/StarIcon';
@@ -58,6 +59,8 @@ export function ResultCard({ island, level, helped, counted, result, sticker, re
   /** 별 소식: 방금 받았으면 "별을 받았어!", 아직이면 "한 번만 더 하면 별!" 같은 남은 횟수 (복습은 없음) */
   const starNews: MessageKey | null = result.star ? 'courseStar' : review || !left ? null : (`courseLeft${left}` as MessageKey);
   const last = island === ISLANDS.length - 1;
+  /** 구한 친구가 몇 색 조각인지 ("두 색 친구야!": 친구 색 개수 = 조각 색 개수) */
+  const friendKind = `friendKind${info.friend.colors.length}` as MessageKey;
   /** 다음 버튼이 보낼 곳: 별을 받았으면 별 없는 첫 레벨, 섬을 다 깼으면 다음 섬 (그림을 버튼에 넣는다) */
   const open = result.star && !result.rescued ? firstOpenLevel(result.data, island) : -1;
   const nextIsland = result.rescued && !last;
@@ -66,7 +69,7 @@ export function ResultCard({ island, level, helped, counted, result, sticker, re
 
   // 카드가 열리면 칭찬 → (별) → (구출) 순으로 말해 주고, 별을 받았으면 큰 별이 튀어나올 때 반짝 소리를 낸다
   useEffect(() => {
-    say([praise, ...(starNews ? [starNews] : []), ...(result.rescued ? [`courseRescued${island}`] : [])]);
+    say([praise, ...(starNews ? [starNews] : []), ...(result.rescued ? [`courseRescued${island}`, friendKind] : [])]);
     if (!result.star) return;
     const timer = setTimeout(playStarWin, STAR_SOUND_DELAY);
     return () => clearTimeout(timer);
@@ -124,6 +127,7 @@ export function ResultCard({ island, level, helped, counted, result, sticker, re
           <div className="reward-card" onClick={(e) => e.stopPropagation()}>
             <h2>{t(`courseRescued${island}` as MessageKey)}</h2>
             <div className="rescue-friend"><Friend shape={info.friend.shape} colors={info.friend.colors} look="free" size={120} /></div>
+            <p className="friend-kind"><ColorDots count={info.friend.colors.length} colors={info.friend.colors} size={16} /> {t(friendKind)}</p>
             <p className="hint">{t(last ? 'courseGraduate' : 'courseRescuedText')}</p>
             {sticker && <StickerBoard onBoard={sticker.onBoard} />}
             <button className="btn primary big" onClick={closePopup}>{t('courseOk')}</button>

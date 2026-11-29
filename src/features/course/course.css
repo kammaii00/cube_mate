@@ -119,3 +119,8 @@ html.at-sea body { background: #8fd6f5 url("data:image/svg+xml,%3Csvg xmlns='htt
 /* 섬 안 화면 제목: 섬 이름 옆에 지도와 같은 주제 팻말 그림 */
 .island-title { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; }
 .island-title .sign-icon { flex: none; }
+/* 색 점: 조각 이름 옆 색 개수 (두 색 ●●, 세 색 ●●●) */
+.color-dots { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 4px; }
+.color-dots > span { border-radius: 50%; border: 2px solid #1b2440; box-sizing: border-box; }
+.intro-count { font-size: 1.6em; }
+.friend-kind { font-weight: 800; font-size: 1.15em; margin: 4px 0; }

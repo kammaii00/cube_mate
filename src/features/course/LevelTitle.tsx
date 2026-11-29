@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n, type MessageKey } from '../../i18n';
 import { isSpeaking, stopVoice, useSay } from '../../voice/voice';
-import { levelKey } from './LevelPicker';
+import { ColorDots } from '../../widgets/ColorDots';
+import { levelDots, levelKey } from './LevelPicker';
 import { LevelPicture } from './LevelPicture';
 
 interface Props {
@@ -62,7 +63,7 @@ export function LevelTitle({ island, level, nextUp, newIsland, onDone }: Props) 
         {newIsland && <span className="level-title-badge">{t('courseNewIsland')}</span>}
         <small>{t(`island${island}Name` as MessageKey)} · {t('courseLevel', { i: level + 1 })}</small>
         <LevelPicture island={island} level={level} scale={1.3} />
-        <strong>{t(key)}</strong>
+        <strong>{levelDots(island, level) > 0 && <ColorDots count={levelDots(island, level)} size={20} />} {t(key)}</strong>
       </span>
     </button>
   );

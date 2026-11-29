@@ -63,3 +63,67 @@
 - 연습: practiceCheck1~3("흰 꽃이/흰 십자가/1층이 잘 완성됐는지 확인해 보자!", 다 했어! 뒤 확인 화면), practiceMix, practiceHold, practiceGoal1~3, practiceTip1~3, practiceGuideIntro, practiceLeft("잘했어! 조금 남았어", 숫자 없이), practiceNowTry, practiceAlready, practiceCount(숫자 없이 녹음 시 "조금만 더!"), practiceSides, practiceSidesFix, practiceScanFail, practiceShowD, practiceShowU, practicePaintD, practicePaintU, practiceRehold("다시 노란색이 하늘, 초록이 나를 보게 잡아!", 보여 준 뒤 같이 하기 전), courseTogetherNote("다 섞으면 큐비한테 보여 줘! 한 조각씩 같이 맞추자", 같이 해 보기 섞기 화면)
 - 결과: courseGood1~3, courseGoodHint, courseReviewDone("복습 끝! 잘 기억하고 있네!"), courseStar("별을 받았어!"), courseLeft1("한 번만 더 하면 별!"), courseLeft2("두 번 더 하면 별!"), courseLeft3("세 번 하면 별!"), courseRescued0~3
 같이 돌리기 안내는 빨리 맞추기 녹음(guideTurn 등)을 그대로 씁니다.
+
+## 조각 이름 바꾸기 — 2026-11-29 (다시 녹음 + 새 음성)
+모서리 → 두 색 조각, 꼭짓점 → 세 색 조각, 가운데 조각 → 한 색 조각, 집 → 제자리로 바꾸면서 이미 녹음된 대사가 달라졌습니다. 아래 파일을 새 대사로 다시 녹음해 같은 이름으로 덮어쓰면 됩니다. 다시 녹음하기 전까지는 옛 녹음(옛 이름)이 그대로 나옵니다.
+
+### 다시 녹음 (한국어 32개 · 영어 31개, ✔ 표시가 있는 쪽만 다시 녹음)
+| 파일 이름 | 한국어 | English |
+|---|---|---|
+| introCenter.mp3 | ✔ 가운데에 있는 한 색 조각은 그 면의 대장이야! | ✔ The one-color piece in the middle is the boss of its side! |
+| introEdge.mp3 | ✔ 색이 두 개라서 두 색 조각이야! | ✔ Two colors, so it is a two-color piece! |
+| introCorner.mp3 | ✔ 색이 세 개라서 세 색 조각이야! | ✔ Three colors, so it is a three-color piece! |
+| introCornerNote.mp3 | ✔ 세 색이 붙어서 같이 다녀. 큐브 구석마다 하나씩, 모두 8개 있어. | ✔ Three colors stuck together, moving together. There is one in every corner, 8 in all. |
+| introHome.mp3 | ✔ 조각마다 제자리가 있어! | ✔ Every piece has its own spot! |
+| introHomeNote.mp3 | ✔ 조각의 색이 옆이랑 똑같아지는 곳이 제자리야. | ✔ A piece's own spot is where its colors match the colors next to it. |
+| courseQuiz0.mp3 | ✔ 두 색 조각 찾기 | ✔ Find two-color pieces |
+| courseQuiz1.mp3 | ✔ 세 색 조각 찾기 | ✔ Find three-color pieces |
+| courseQuiz2.mp3 | ✔ 두 색 조각 제자리 찾기 | ✔ Where does it belong? |
+| introLayer.mp3 | ✔ 이번엔 흰색이 있는 세 색 조각 4개를 아래에 넣어서 1층을 완성할 거야! | Now let's finish the bottom layer! |
+| introLayerNote.mp3 | ✔ 흰 십자 사이사이에 넣으면 1층 완성! 옆 첫 줄 색도 맞아. | ✔ Put the four three-color pieces with white between the cross pieces. The first row on each side matches too! |
+| introCornerDance1.mp3 | ✔ 세 색 조각을 쏙 넣는 마법 동작이 있어. 이름은 오른손 춤! 오른쪽 줄 올리고, 위 줄 밀고, 내리고, 당기고! | Let's learn the right-hand dance! Right side up, top left, right side down, top right! |
+| introCornerDance1Note.mp3 | ✔ 초록색이 있는 세 색 조각이 어떻게 움직이는지 잘 봐! | ✔ If the three-color piece is right above the spot to fill and white faces right, one dance pops it in! |
+| introCornerBring.mp3 | ✔ 세 색 조각이 다른 곳에 있으면 윗면을 돌려서 데려와! | ✔ If the three-color piece is somewhere else, turn the top to bring it over! |
+| cornerAsk.mp3 | ✔ 반짝이는 세 색 조각을 하늘색 자리에 넣어 봐! | ✔ Put the shiny three-color piece into the sky-blue spot! |
+| cornerTipDance1.mp3 | ✔ 세 색 조각이 넣을 자리 바로 위에 있어. 반짝이는 버튼을 차례로 눌러 오른손 춤을 춰 봐! | ✔ The three-color piece is right above the spot to fill. Press the shining buttons in order to do the right-hand dance! |
+| cornerTipBring.mp3 | ✔ 윗면을 돌려서 세 색 조각을 넣을 자리 위로 데려온 다음에 춤을 춰! | ✔ Turn the top to bring the three-color piece above the spot to fill, then dance! |
+| cornerRight.mp3 | ✔ 세 색 조각이 쏙 들어갔어! | ✔ The three-color piece popped in! |
+| cornerAway.mp3 | ✔ 앗, 세 색 조각이 멀어졌어. 되돌려 볼까? | ✔ Oops, the three-color piece moved away. Undo? |
+| courseGoal2.mp3 | ✔ 이 세 색 조각을 하늘색 자리에 넣을 거야! | ✔ Let's put this three-color piece into the sky-blue spot! |
+| courseGoalStuck2.mp3 | ✔ 이 세 색 조각이 자리에 거꾸로 끼어 있어! 꺼냈다가 다시 넣자! | ✔ This three-color piece is stuck in its spot the wrong way! Let's take it out and put it back! |
+| courseWhySetupAbove.mp3 | ✔ 윗면을 돌려서 세 색 조각을 넣을 자리의 바로 위로 데려가자! | ✔ Turn the top to bring the three-color piece right above the spot to fill! |
+| courseWhyTurnStuck.mp3 | ✔ 잘못 끼인 세 색 조각을 오른쪽 앞으로 돌리자! | ✔ Turn the stuck three-color piece to the front-right! |
+| courseWhyCornerStuck.mp3 | ✔ 오른손 춤 한 번으로 세 색 조각을 위로 꺼내자! | ✔ One right-hand dance pulls the three-color piece out! |
+| quizFindEdge.mp3 | ✔ 그림의 두 색 조각을 찾아서 눌러 봐! | ✔ Find and tap the two-color piece in the picture! |
+| quizFindCorner.mp3 | ✔ 그림의 세 색 조각을 찾아서 눌러 봐! | ✔ Find and tap the three-color piece in the picture! |
+| quizWhere.mp3 | ✔ 그림 속 조각의 제자리를 찾아 눌러 봐! | ✔ Find the spot where the piece belongs and tap it! |
+| quizWhereWrong.mp3 | ✔ 반짝이는 자리가 제자리야. 눌러 봐! | ✔ It belongs in the shining spot. Tap it! |
+| practiceGoal1.mp3 | ✔ 노란색 가운데에 흰 꽃잎 4개를 모아 꽃을 만들어! | ✔ Gather 4 white petals around the yellow center to make a daisy! |
+| practiceGoal3.mp3 | ✔ 흰 십자 모양을 만들고, 흰색이 있는 세 색 조각 4개를 아래층에 넣어! | ✔ Make the white cross, then put the 4 three-color pieces with white in the bottom layer! |
+| practiceTip1.mp3 | ✔ 흰 꽃잎을 찾아 노란 면으로 올려. 이미 꽃잎이 있으면 윗면을 돌려봐! | ✔ Find a white petal and bring it up to the yellow face. If a petal is already there, turn the top! |
+| practiceTip3.mp3 | ✔ 세 색 조각을 넣을 자리 위로 데려와서 쏙 들어갈 때까지 오른손 춤을 춰! | ✔ Bring the three-color piece above the spot to fill and do the right-hand dance until it pops in! |
+| practiceStageDone1.mp3 | ✔ 흰 십자 완성! 이제 세 색 조각을 넣어서 1층을 만들자! | ✔ White cross done! Now let's put in the three-color pieces to make the first layer! |
+
+### 새로 녹음 (8개, 한국어·영어 모두)
+| 파일 이름 | 한국어 | English | 언제 |
+|---|---|---|---|
+| introHomeMatch.mp3 | 흰색은 흰색 옆, 빨강은 빨강 옆! 딱 맞지? | White next to white, red next to red! A perfect match! | 제자리 소개에서 같은 색 짝이 반짝일 때 |
+| introCount1.mp3 | 하나! | One! | 조각 소개에서 칸을 하나씩 셀 때 |
+| introCount2.mp3 | 둘! | Two! | 〃 |
+| introCount3.mp3 | 셋! | Three! | 〃 |
+| quizHomeMatch.mp3 | 조각 색이 가운데 색이랑 똑같지? | Do the piece's colors match the center colors? | 제자리 찾기를 맞힌 뒤 |
+| friendKind1.mp3 | 한 색 친구야! | A one-color friend! | 친구를 구한 뒤 (뱅글이) |
+| friendKind2.mp3 | 두 색 친구야! | A two-color friend! | 친구를 구한 뒤 (모모·토토·콩콩) |
+| friendKind3.mp3 | 세 색 친구야! | A three-color friend! | 친구를 구한 뒤 (꼬꼬) |
+
+### 빈자리 → 넣을 자리·꽃잎 없는 자리 (2026-11-29 추가로 다시 녹음)
+| 파일 이름 | 한국어 | English |
+|---|---|---|
+| introPetalBusy.mp3 | ✔ 올릴 자리에 이미 꽃잎이 있으면 윗면을 돌려봐! | |
+| introPetalBusyNote.mp3 | ✔ 꽃잎 없는 자리가 오면 그때 올려. 그래야 있던 꽃잎이 떨어지지 않아! | ✔ Lift it when a petal-free spot comes. That way no petal falls off! |
+| petalTipBusy.mp3 | ✔ 올릴 자리에 꽃잎이 있으면 먼저 윗면을 돌려서 꽃잎 없는 자리를 만들어! | |
+| introCornerBringNote.mp3 | ✔ 넣을 자리는 늘 오른쪽 아래에 두고 잡아! | ✔ Always hold the spot to fill at the bottom right! |
+| courseWhyPetalBusy.mp3 | ✔ 올릴 자리에 꽃잎이 있으니까 윗면을 돌려서 꽃잎 없는 자리를 만들자! | ✔ A petal is in the way, so turn the top to make a petal-free spot! |
+| courseWhyTurnSlot.mp3 | ✔ 넣을 자리를 오른쪽 앞으로 돌리자! | ✔ Turn the spot to fill to the front-right! |
+
+- 2026-11-29: 위 표 한국어 47개를 새로 녹음해 교체함(audios/추가 → audios/audio_201~247, public/voice/<키>.mp3). 영어 음성은 아직 옛 녹음.
