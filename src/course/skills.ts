@@ -1,4 +1,4 @@
-// 꼬마 코스의 섬 정의: 조각 알기 퀴즈(화면만) → 진짜 섞은 큐브로 흰 꽃 → 흰 십자 → 1층
+// 꼬마 코스의 섬 정의: 조각 알기 퀴즈(화면만) → 진짜 섞은 큐브로 흰 꽃 → 흰 십자 → 1층 → 2층
 import type { Face } from '../core/faces';
 import type { PuzzleKind } from './puzzle';
 
@@ -27,7 +27,7 @@ export interface Island {
   friend: { shape: FriendShape; colors: Face[] };
   /** quiz: 레벨별 문제 종류 */
   quiz?: QuizKind[];
-  /** practice: 초보자 풀이의 몇 번째 단계까지 하는지 (0 흰 꽃, 1 흰 십자, 2 1층) */
+  /** practice: 초보자 풀이의 몇 번째 단계까지 하는지 (0 흰 꽃, 1 흰 십자, 2 1층, 3 2층) */
   stage?: number;
   /** 레벨들 (practice 섬은 화면 연습 레벨 뒤에 진짜 큐브 연습 레벨) */
   levels: CourseLevel[];
@@ -63,6 +63,14 @@ export const ISLANDS: Island[] = [
     friend: { shape: 'corner', colors: ['U', 'F', 'R'] },
     stage: 2,
     levels: [{ puzzle: 'dance1' }, { puzzle: 'danceMore' }, { puzzle: 'bring' }, ...PRACTICE_LEVELS],
+  },
+  {
+    id: 4,
+    kind: 'practice',
+    // 2층에 들어가는 조각처럼 노란색이 없는 초록·빨강 모서리 친구 (콩콩)
+    friend: { shape: 'edge', colors: ['F', 'R'] },
+    stage: 3,
+    levels: [{ puzzle: 'slide1' }, { puzzle: 'slideChoose' }, { puzzle: 'slideMatch' }, ...PRACTICE_LEVELS],
   },
 ];
 

@@ -1,6 +1,6 @@
 // 꼬마 코스(큐브 배우기 섬) 화면: 섬 지도 → 조각 알기 퀴즈 / 진짜 섞은 큐브 연습 → 결과(별·친구 구출)를 오간다
 import { useEffect, useState } from 'react';
-import { currentLevel, firstOpenLevel, loadCourse, markIntro, recordWin, starsOf, type WinResult } from '../../course/progress';
+import { UNLOCK_ALL, currentLevel, firstOpenLevel, loadCourse, markIntro, recordWin, starsOf, type WinResult } from '../../course/progress';
 import { ISLANDS, WINS_PER_LEVEL, isQuick, practiceLevel, puzzleOf } from '../../course/skills';
 import { useI18n, type MessageKey } from '../../i18n';
 import { recordSolve, type SolveReward } from '../../rewards/store';
@@ -27,7 +27,8 @@ interface Props {
 /** 레벨에 처음 들어갈 때 보여 줄 소개 (번호 = 섬 × 10 + 레벨).
  * 조각 알기: 모서리 찾기 전엔 가운데·모서리, 꼭짓점 찾기 전엔 꼭짓점, 집 찾기 전엔 집.
  * 흰 꽃: 흰 꽃 모습과 옆 꽃잎 올리기, 아래 꽃잎, 자리 비우기.
- * 흰 십자: 흰 십자 모습과 꽃잎 내리기, 색 맞춰 내리기. 1층: 1층 모습과 오른손 춤 한 번, 여러 번, 데려와서 춤 */
+ * 흰 십자: 흰 십자 모습과 꽃잎 내리기, 색 맞춰 내리기. 1층: 1층 모습과 오른손 춤 한 번, 여러 번, 데려와서 춤.
+ * 2층: 2층 모습과 오른쪽 미끄럼틀 춤, 앞 미끄럼틀 춤, 색 맞춰 보내기 */
 const INTRO: Record<number, SlideId[]> = {
   0: ['center', 'edge'],
   1: ['corner'],
@@ -40,6 +41,9 @@ const INTRO: Record<number, SlideId[]> = {
   30: ['layer', 'cornerDance1'],
   31: ['cornerDanceMore'],
   32: ['cornerBring'],
+  40: ['layer2', 'slideGlide', 'slideRight'],
+  41: ['slideFront'],
+  42: ['slideMatch'],
 };
 const introId = (island: number, level: number) => island * 10 + level;
 /** 진짜 큐브 연습에서 막혔을 때 다시 볼 소개 (섬마다 화면 연습에서 배운 방법들) */
@@ -47,6 +51,7 @@ const REVIEW: Record<number, SlideId[]> = {
   1: ['petalSide', 'petalBottom', 'petalBusy'],
   2: ['crossDrop', 'crossMatch'],
   3: ['cornerDance1', 'cornerDanceMore', 'cornerBring'],
+  4: ['slideRight', 'slideFront', 'slideMatch'],
 };
 
 /** 단계 제목 카드 옵션 */
@@ -99,9 +104,9 @@ export function CourseScreen({ onHome }: Props) {
     say('courseSoonTap');
   }
 
-  // 지도에서 섬을 눌렀을 때: 별을 받은 레벨이 있으면 레벨을 고르고, 처음이면 바로 지금 레벨로 간다 (둘 다 바다 위에서 보여 준다)
+  // 지도에서 섬을 눌렀을 때: 별을 받은 레벨이 있으면(로컬 개발이면 늘) 레벨을 고르고, 처음이면 바로 지금 레벨로 간다 (둘 다 바다 위에서 보여 준다)
   function enter(island: number) {
-    if (starsOf(data, island) > 0) return setPhase({ name: 'pick', island, sea: true });
+    if (UNLOCK_ALL || starsOf(data, island) > 0) return setPhase({ name: 'pick', island, sea: true });
     titled(island, currentLevel(data, island), { newIsland: data.wins[island].every((w) => w === 0), sea: true });
   }
 

@@ -9,6 +9,8 @@ interface Props {
   state: string;
   /** 애니메이션으로 보여줄 회전 (없으면 정지 화면) */
   move?: Move | null;
+  /** 회전 대신 조각 하나만 스르르 옮긴다 (from 칸 조각 → to 칸 자리, 끝 모습 end) */
+  glide?: { from: number[]; to: number[]; end: string } | null;
   /** 값이 바뀌면 같은 회전을 다시 재생한다 */
   playId?: number;
   /** 90° 회전 한 번에 걸리는 시간(ms). 아이들이 눈으로 따라갈 수 있게 느리게 잡는다 */
@@ -47,7 +49,7 @@ interface Props {
 /** 모든 칸 (흐리게 하지 않을 때 돌리는 동안에도 전부 선명하게) */
 const ALL_CELLS = Array.from({ length: 54 }, (_, i) => i);
 
-export function Cube3D({ state, move, playId = 0, duration = 1100, lead, bright, highlight, marks, glow = false, watch, spin = false, sticky = false, keepHighlight = false, dim = true, view, flash, onPick, onAnimationEnd }: Props) {
+export function Cube3D({ state, move, glide, playId = 0, duration = 1100, lead, bright, highlight, marks, glow = false, watch, spin = false, sticky = false, keepHighlight = false, dim = true, view, flash, onPick, onAnimationEnd }: Props) {
   const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<CubeScene | null>(null);
@@ -71,17 +73,19 @@ export function Cube3D({ state, move, playId = 0, duration = 1100, lead, bright,
     if (!scene) return;
     scene.setLabels({ piece: t('pointPiece'), slot: t('pointSlot') });
     scene.setBright(bright ?? []);
-    if (!move) {
+    if (!move && !glide) {
       scene.setState(state, highlight, marks, glow, dim);
       return;
     }
     let active = true;
-    scene.playMove(state, move, duration, glow, watch, keepHighlight ? (dim ? highlight : ALL_CELLS) : null, lead).then(() => active && endRef.current?.());
+    const keep = keepHighlight ? (dim ? highlight : ALL_CELLS) : null;
+    const play = glide ? scene.playGlide(state, glide.from, glide.to, glide.end, duration, keep) : scene.playMove(state, move!, duration, glow, watch, keep, lead);
+    play.then(() => active && endRef.current?.());
     return () => {
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, move, playId, duration, lead, bright?.join(','), spin, glow, dim, highlight?.join(','), marks?.piece?.join(','), marks?.slot?.join(','), marks?.label?.text, marks?.label?.color, marks?.quietSlot, watch?.from, t]);
+  }, [state, move, glide?.end, playId, duration, lead, bright?.join(','), spin, glow, dim, highlight?.join(','), marks?.piece?.join(','), marks?.slot?.join(','), marks?.label?.text, marks?.label?.color, marks?.quietSlot, watch?.from, t]);
 
   // 끌어 돌린 방향 유지, 보는 방향 버튼, 깜빡임은 각각 바뀔 때만 적용한다
   useEffect(() => sceneRef.current?.setSticky(sticky), [sticky, spin]);

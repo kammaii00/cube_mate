@@ -8,7 +8,7 @@ export const courseKo = {
   courseLocked: '앞 섬 친구를 먼저 구해 줘!',
   island0Name: '조각 알기 섬', island1Name: '흰 꽃 섬', island2Name: '흰 십자 섬', island3Name: '1층 섬',
   /** 아직 만들지 않은 다음 섬들 (지도에 흑백으로 미리 보여 줌) */
-  soonIsland0: '2층 섬', soonIsland1: '노란 십자 섬', soonIsland2: '옆 색 섬', soonIsland3: '세 색 조각 섬', soonIsland4: '완성 섬',
+  soonIsland1: '노란 십자 섬', soonIsland2: '옆 색 섬', soonIsland3: '세 색 조각 섬', soonIsland4: '완성 섬',
   courseSoon: '🚧 준비 중',
   courseSoonTap: '곧 열려! 조금만 기다려 줘!',
   friend0: '뱅글이', friend1: '모모', friend2: '토토', friend3: '꼬꼬',
@@ -199,7 +199,7 @@ export const courseKo = {
   /** 구한 친구가 몇 색 조각인지 (친구 모양: 가운데 1, 두 색 2, 세 색 3) */
   friendKind1: '한 색 친구야!', friendKind2: '두 색 친구야!', friendKind3: '세 색 친구야!',
   courseRescuedText: '친구가 큐비랑 같이 놀러 왔어. 스티커도 한 장!',
-  courseGraduate: '1층 완성! 다음 섬은 준비 중이야!',
+  courseGraduate: '2층 완성! 다음 섬은 준비 중이야!',
   courseNext: '🔄 한 번 더 하기',
   courseMap: '🏝 섬 지도로 가기',
   courseLeft1: '한 번만 더 하면 별!',

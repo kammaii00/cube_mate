@@ -4,12 +4,14 @@ import { lessonEn } from './lessonEn';
 import { checkEn } from './checkEn';
 import { rewardsEn } from './rewardsEn';
 import { courseEn } from './courseEn';
+import { layer2En } from './layer2En';
 
 export const en: Messages = {
   ...lessonEn,
   ...rewardsEn,
   ...checkEn,
   ...courseEn,
+  ...layer2En,
   appName: 'Cube Mate',
   cubiTapHint: 'Tap Cubi!',
   voiceOff: "Turn off Cubi's voice",

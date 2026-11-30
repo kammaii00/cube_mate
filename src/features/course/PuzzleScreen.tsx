@@ -1,10 +1,10 @@
-// 화면 연습 하나: 화면 속 큐브를 돌리기 버튼(또는 오른손 춤)으로 돌려 반짝이는 조각을 제자리로 보낸다 (흰 꽃·흰 십자·1층)
+// 화면 연습 하나: 화면 속 큐브를 돌리기 버튼(또는 오른손 춤·미끄럼틀 춤)으로 돌려 반짝이는 조각을 제자리로 보낸다 (흰 꽃·흰 십자·1층·2층)
 import { useEffect, useState } from 'react';
 import type { Face } from '../../core/faces';
 import { applyMove, type Move } from '../../core/moves';
 import { makePuzzle } from '../../course/makePuzzle';
 import { followCells } from '../../course/pieces';
-import { DANCE, buttonMoves, nextButton, paintSlot, type PuzzleButton, type PuzzleKind } from '../../course/puzzle';
+import { buttonMoves, danceMoves, isDance, nextButton, paintSlot, type PuzzleButton, type PuzzleKind } from '../../course/puzzle';
 import { WINS_PER_LEVEL } from '../../course/skills';
 import { useI18n, type MessageKey } from '../../i18n';
 import { Cube3D } from '../../render/Cube3D';
@@ -25,6 +25,7 @@ const HINT_AFTER = 2;
 const PETAL = { ask: 'petalAsk', right: 'petalRight', away: 'petalAway' } as const;
 const CROSS = { ask: 'crossAsk', right: 'crossRight', away: 'petalAway' } as const;
 const CORNER = { ask: 'cornerAsk', right: 'cornerRight', away: 'cornerAway' } as const;
+const LAYER2 = { ask: 'layer2Ask', right: 'layer2Right', away: 'layer2Away' } as const;
 const TEXT: Record<PuzzleKind, { ask: MessageKey; right: MessageKey; away: MessageKey; tip: MessageKey }> = {
   side: { ...PETAL, tip: 'petalTipSide' },
   bottom: { ...PETAL, tip: 'petalTipBottom' },
@@ -34,6 +35,9 @@ const TEXT: Record<PuzzleKind, { ask: MessageKey; right: MessageKey; away: Messa
   dance1: { ...CORNER, tip: 'cornerTipDance1' },
   danceMore: { ...CORNER, tip: 'cornerTipDanceMore' },
   bring: { ...CORNER, tip: 'cornerTipBring' },
+  slide1: { ...LAYER2, tip: 'layer2TipSlide1' },
+  slideChoose: { ...LAYER2, tip: 'layer2TipChoose' },
+  slideMatch: { ...LAYER2, tip: 'layer2TipMatch' },
 };
 
 interface Props {
@@ -48,9 +52,23 @@ interface Props {
   review?: boolean;
 }
 
-// 버튼 이름 문구 (예: 앞면 ↷, 오른손 춤)
+// 버튼 이름 문구 (예: 앞면 ↷, 오른손 춤, 오른쪽 미끄럼틀)
 function buttonName(b: PuzzleButton): MessageKey {
-  return (b === 'dance' ? 'moveName_dance' : `moveName_${b[0]}${b.endsWith("'") ? 'i' : ''}`) as MessageKey;
+  return (isDance(b) ? `moveName_${b}` : `moveName_${b[0]}${b.endsWith("'") ? 'i' : ''}`) as MessageKey;
+}
+
+// 춤 버튼 그림: 춤 동작들을 4칸씩 줄지어 그린다 (8동작 미끄럼틀 춤은 두 줄)
+function DanceIcons({ button, colors }: { button: PuzzleButton; colors: { U: Face; F: Face; R: Face } }) {
+  if (!isDance(button)) return <MoveIcon move={button} colors={colors} size={50} />;
+  const moves = danceMoves(button);
+  const size = moves.length > 4 ? 26 : 34;
+  return (
+    <span className="dance-icons">
+      {[0, 4].filter((k) => k < moves.length).map((k) => (
+        <span key={k}>{moves.slice(k, k + 4).map((m, i) => <MoveIcon key={i} move={m} colors={colors} size={size} />)}</span>
+      ))}
+    </span>
+  );
 }
 
 // 문제를 보여 주고 돌리기 버튼·되돌리기·처음부터를 받는다
@@ -79,7 +97,7 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
   function tap(button: PuzzleButton, undo = false) {
     if (busy) return;
     const history = undo ? cube.history.slice(0, -1) : [...cube.history, button];
-    setCube((c) => ({ ...c, queue: buttonMoves(button, undo), from: c.state, id: c.id + 1, history, undoing: undo, dance: button === 'dance' }));
+    setCube((c) => ({ ...c, queue: buttonMoves(button, undo), from: c.state, id: c.id + 1, history, undoing: undo, dance: isDance(button) }));
   }
 
   // 회전 하나가 끝나면 다음 회전을 튼다. 버튼 하나를 다 돌렸으면: 다 됐는지, 가까워졌는지 멀어졌는지 알려 준다
@@ -130,7 +148,9 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
   }
 
   const last = cube.history[cube.history.length - 1];
-  const hint = done || move ? null : puzzle.guided ? (onTrack ? puzzle.buttons[cube.history.length] : null) : away >= HINT_AFTER ? nextButton(cube.state, puzzle) : null;
+  // 반짝일 버튼: 순서대로 누르는 연습은 차례인 칸(같은 버튼이 여러 번 나와도 그 칸만), 아니면 두 번 멀어진 뒤 다음 버튼
+  const hintAt = done || move || !puzzle.guided || !onTrack ? -1 : cube.history.length;
+  const hint = done || move || puzzle.guided ? null : away >= HINT_AFTER ? nextButton(cube.state, puzzle) : null;
   const centers = { U: cube.state[4], F: cube.state[22], R: cube.state[13] } as { U: Face; F: Face; R: Face };
   const filled = wins + (done && (review || away < HINT_AFTER) ? 1 : 0);
   const title = done ? text.right : note === 'away' ? text.away : note === 'reset' ? 'petalReset' : text.ask;
@@ -147,14 +167,10 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
         <strong className="move-title">{t(title)}</strong>
         {!done && <small className="course-tip">{t(text.tip)}</small>}
       </Bubble>
-      <div className={`move-grid n${puzzle.buttons.length}`}>
+      <div className={`move-grid n${puzzle.buttons.length}${puzzle.buttons.some((b) => b === 'slideR') ? ' slides' : ''}`}>
         {puzzle.buttons.map((b, i) => (
-          <button key={b} className={`move-btn${hint === b ? ' hint' : ''}${b === 'dance' ? ' dance' : ''}`} disabled={busy} onClick={() => tap(b)} aria-label={t(buttonName(b))}>
-            {b === 'dance' ? (
-              <span className="dance-icons">{DANCE.map((m) => <MoveIcon key={m} move={m} colors={centers} size={34} />)}</span>
-            ) : (
-              <MoveIcon move={b} colors={centers} size={50} />
-            )}
+          <button key={i} className={`move-btn${(puzzle.guided ? hintAt === i : hint === b) ? ' hint' : ''}${isDance(b) ? ' dance' : ''}`} disabled={busy} onClick={() => tap(b)} aria-label={t(buttonName(b))}>
+            <DanceIcons button={b} colors={centers} />
             <small>{puzzle.guided ? `${i + 1}. ` : ''}{t(buttonName(b))}</small>
           </button>
         ))}

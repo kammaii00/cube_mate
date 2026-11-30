@@ -1,9 +1,10 @@
-// 소개 장면들: 조각 친구(한 색·두 색·세 색 조각·제자리), 흰 꽃 꽃잎 올리기, 흰 십자 꽃잎 내리기, 1층 오른손 춤
+// 소개 장면들: 조각 친구(한 색·두 색·세 색 조각·제자리), 흰 꽃 꽃잎 올리기, 흰 십자 꽃잎 내리기, 1층 오른손 춤, 2층 미끄럼틀 춤
 import { applyMoves, invertMove, type Move } from '../../core/moves';
 import { DFR, FIRST_LAYER, UNDANCE } from '../../course/corner';
+import { FR, SLIDE_FRONT, SLIDE_RIGHT, grayTop, layer2Setup } from '../../course/layer2';
 import { UF, YELLOW_UP, daisyBase } from '../../course/petal';
 import { CORNERS, EDGES, centerPairs, followCells } from '../../course/pieces';
-import { DANCE, keepWhite } from '../../course/puzzle';
+import { DANCE, keepWhite, paintSlot } from '../../course/puzzle';
 import type { MessageKey } from '../../i18n';
 
 /** 소개 한 장: 처음 모습, 반짝일 칸, 보여 줄 회전들(없으면 멈춘 그림), 설명 문구 */
@@ -25,6 +26,14 @@ export interface Slide {
   vivid?: boolean;
   /** 빨리 돌린다 (오른손 춤처럼 회전이 많을 때) */
   fast?: boolean;
+  /** 느긋하게 돌린다: 처음 모습을 오래 보여 준 뒤 천천히 (미끄럼틀 춤처럼 회전이 길 때) */
+  calm?: boolean;
+  /** 회전 대신 조각 하나를 from 칸에서 to 칸 자리로 스르르 옮긴다 (미끄럼틀 춤 이름 소개) */
+  glide?: { from: number[]; to: number[] };
+  /** 처음 말하는 동안(움직이기 전) 함께 깜빡일 칸 (예: 조각 윗색과 같은 색 가운데) */
+  hint?: number[];
+  /** 작은 글씨(…Note) 문구가 없는 장면 */
+  noNote?: boolean;
   /** 제목 옆 색 점 개수 (한 색 1, 두 색 2, 세 색 3) */
   dots?: number;
   /** 처음에 이 칸들을 하나씩 깜빡이며 "하나! 둘!" 같이 센다 (조각 소개) */
@@ -64,6 +73,25 @@ const dance = (times: number, top: Move[] = []) => {
   return { base, cells: follow(DFR, setup), moves, finish: DFR, fast: true, vivid: true };
 };
 
+/** 2층: 윗층(노란색 붙은 조각)은 회색. 2층 모서리를 미끄럼틀 춤을 거꾸로 춰서 뺀 모습에서 다시 춤으로 넣는다 */
+const MIDDLE_EDGES = EDGES.filter((p) => p.every((i) => YELLOW_UP[i] !== 'U' && YELLOW_UP[i] !== 'D')).flat();
+/** 오른쪽·앞 가운데 칸 */
+const R_CENTER = 13;
+const F_CENTER = 22;
+const slide = (steps: Move[], top: Move[] = [], center?: number) => {
+  const { state, cells } = layer2Setup(steps, top, () => 0);
+  // 규칙 장면: 조각의 윗색 칸과, 그 색과 같은 가운데(보낼 쪽)를 말하는 동안 함께 반짝인다
+  const hint = center === undefined ? undefined : [cells.find((i) => i < 9)!, center];
+  // 넣을 자리(오른쪽 앞 2층)는 화면 연습처럼 하늘색으로 칠해 보여 준다
+  return { base: paintSlot(grayTop(state), FR), cells, moves: [...top.map(invertMove).reverse(), ...steps], finish: FR, calm: true, vivid: true, hint };
+};
+
+/** 미끄럼틀 춤 이름 소개: 위 앞에 있는 조각이 춤 없이 스르르 2층 자리로 미끄러져 들어가는 모습만 보여 준다 */
+const glide = () => {
+  const { state, cells } = layer2Setup(SLIDE_RIGHT, [], () => 0);
+  return { base: paintSlot(grayTop(state), FR), cells, moves: [], glide: { from: cells, to: FR }, finish: FR, calm: true, vivid: true };
+};
+
 export const SLIDES = {
   center: { cells: [4, 13, 22, 31, 40, 49], moves: ['F'], dots: 1, count: [22], text: 'introCenter' },
   edge: { all: EDGES.flat(), cells: [7, 19], moves: ['F'], dots: 2, count: [7, 19], text: 'introEdge' },
@@ -80,5 +108,10 @@ export const SLIDES = {
   cornerDance1: { ...dance(1), text: 'introCornerDance1' },
   cornerDanceMore: { ...dance(3), text: 'introCornerDanceMore' },
   cornerBring: { ...dance(1, ["U'"]), text: 'introCornerBring' },
+  layer2: { base: grayTop(YELLOW_UP), cells: MIDDLE_EDGES, moves: [], vivid: true, text: 'introLayer2' },
+  slideGlide: { ...glide(), text: 'introSlideRight', noNote: true },
+  slideRight: { ...slide(SLIDE_RIGHT, [], R_CENTER), text: 'introSlideRule' },
+  slideFront: { ...slide(SLIDE_FRONT, [], F_CENTER), text: 'introSlideFront' },
+  slideMatch: { ...slide(SLIDE_RIGHT, ['U']), text: 'introSlideMatch' },
 } satisfies Record<string, Slide>;
 export type SlideId = keyof typeof SLIDES;

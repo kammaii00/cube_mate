@@ -1,6 +1,6 @@
 // 레벨 고르기: 별을 받은 레벨이 있는 섬에 다시 들어오면, 열린 레벨 중 하고 싶은 걸 고른다 (복습)
 import { useEffect } from 'react';
-import { currentLevel, islandDone, type CourseData } from '../../course/progress';
+import { lastOpenLevel, type CourseData } from '../../course/progress';
 import { ISLANDS, WINS_PER_LEVEL, practiceLevel, puzzleOf } from '../../course/skills';
 import { useI18n, type MessageKey, type Translate } from '../../i18n';
 import { useSay } from '../../voice/voice';
@@ -42,7 +42,7 @@ export function LevelPicker({ data, island, onPick }: Props) {
   const { t } = useI18n();
   const say = useSay();
   const info = ISLANDS[island];
-  const open = islandDone(data, island) ? info.levels.length - 1 : currentLevel(data, island);
+  const open = lastOpenLevel(data, island);
 
   // 화면이 열리면 큐비가 무엇을 할지 물어본다 (글을 몰라도 알 수 있게)
   useEffect(() => {

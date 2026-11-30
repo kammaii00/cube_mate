@@ -2,11 +2,12 @@
 import { useEffect, useState } from 'react';
 import { SOLVED } from '../../core/faces';
 import { applyMove, invertMove, type Move } from '../../core/moves';
+import { glideState } from '../../course/glide';
 import { followCells, homeFace } from '../../course/pieces';
 import type { Face } from '../../core/faces';
 import { useI18n, type MessageKey } from '../../i18n';
 import { Cube3D } from '../../render/Cube3D';
-import { useSay } from '../../voice/voice';
+import { isSpeaking, useSay } from '../../voice/voice';
 import { Bubble } from '../../widgets/Bubble';
 import { ColorDots } from '../../widgets/ColorDots';
 import { SLIDES, type Slide, type SlideId } from './introSlides';
@@ -21,6 +22,14 @@ const TURN_MS = 1200;
 const FAST_STILL_MS = 250;
 const FAST_TURN_MS = 520;
 const FAST_LEAD_MS = 150;
+/** 느긋한 장면(미끄럼틀 춤): 처음 모습을 보여 주는 시간, 회전 사이 멈춤, 회전 시간(ms) */
+const CALM_START_MS = 2200;
+const CALM_STILL_MS = 500;
+const CALM_TURN_MS = 950;
+/** 반짝일 칸이 있는 장면에서 큐비 말이 끝나길 기다리는 최대 시간(ms) */
+const HINT_MAX_MS = 9000;
+/** 조각 하나가 스르르 미끄러져 들어가는 시간(ms) */
+const GLIDE_MS = 2200;
 /** 같은 종류 조각 전부를 보여 주는 시간, 다 맞춘 칸을 반짝이는 시간(ms) */
 const ALL_MS = 2600;
 const FINISH_MS = 2000;
@@ -32,6 +41,25 @@ interface Props {
   doneLabel?: MessageKey;
 }
 
+// 회전 전에 멈춰 보여 주는 시간 (느긋한 장면은 처음에 오래 멈춘다)
+function stillMs(slide: Slide, step: number): number {
+  if (slide.calm) return step === 0 ? CALM_START_MS : CALM_STILL_MS;
+  return slide.fast ? FAST_STILL_MS : STILL_MS;
+}
+
+// 멈춘 시간이 지나면 next를 부른다. 반짝일 칸(hint)이 있는 장면은 처음에 큐비 말이 끝날 때까지 더 기다린다 (정리 함수를 돌려준다)
+function waitStill(slide: Slide, step: number, next: () => void): () => void {
+  const started = Date.now();
+  const timer = setInterval(() => {
+    const passed = Date.now() - started;
+    if (passed < stillMs(slide, step)) return;
+    if (slide.hint && step === 0 && isSpeaking() && passed < HINT_MAX_MS) return;
+    clearInterval(timer);
+    next();
+  }, 100);
+  return () => clearInterval(timer);
+}
+
 // 소개를 한 장씩 보여 주고, 마지막 장에서 "시작하기"로 끝낸다
 export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) {
   const { t } = useI18n();
@@ -40,7 +68,7 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
   const slide: Slide = SLIDES[slides[k]];
   const last = k === slides.length - 1;
   /** 지금 모습, 반짝이는 칸, 돌리는 중인 회전, 한 바퀴(돌리기 → 되돌리기, 또는 돌리기 → 반짝) 중 몇 번째 회전인지 */
-  const [view, setView] = useState({ state: slide.base ?? SOLVED, cells: slide.cells, move: null as Move | null, id: 0, step: 0 });
+  const [view, setView] = useState({ state: slide.base ?? SOLVED, cells: slide.cells, move: null as Move | null, gliding: false, id: 0, step: 0 });
   /** true면 같은 종류 조각 전부를 밝게 보여 주는 중 (그다음 하나만 움직인다) */
   const [showAll, setShowAll] = useState(!!slide.all);
   /** 다 맞췄을 때 반짝이는 칸 (id가 바뀔 때마다 한 번) */
@@ -50,7 +78,7 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
 
   // 지금 장의 애니메이션을 맨 처음 모습으로 되돌린다
   function rewind() {
-    setView({ state: slide.base ?? SOLVED, cells: slide.cells, move: null, id: 0, step: 0 });
+    setView({ state: slide.base ?? SOLVED, cells: slide.cells, move: null, gliding: false, id: 0, step: 0 });
     setShowAll(!!slide.all);
     setFlash(null);
   }
@@ -65,6 +93,8 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
   const { counting, counted, flash: countFlash } = useCounting(slide.count, k, (name) => say(name));
   /** 제자리 소개: 조각 칸과 옆 가운데를 같은 색끼리 짝지어 계속 깜빡인다 */
   const pairFlash = usePairFlash(slide.pairs ?? null, true);
+  /** 규칙을 말하는 동안(움직이기 전) 말하는 칸들(예: 조각 윗색과 오른쪽 가운데)을 함께 깜빡인다 */
+  const hintFlash = usePairFlash(slide.hint && view.step === 0 && !view.move && !view.gliding ? [slide.hint] : null, true);
 
   // 장이 바뀌면 처음 모습으로 돌아간다
   useEffect(() => {
@@ -75,7 +105,7 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
   // 색을 다 센 뒤(세기가 없으면 바로) 설명(큰 문장 → 작은 글씨 → 짝 맞추기 말)을 말해 준다
   useEffect(() => {
     if (counting) return;
-    say([slide.text, `${slide.text}Note` as MessageKey, ...(slide.pairs ? [`${slide.text}Match` as MessageKey] : [])]);
+    say([slide.text, ...(slide.noNote ? [] : [`${slide.text}Note` as MessageKey]), ...(slide.pairs ? [`${slide.text}Match` as MessageKey] : [])]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [k, counting]);
 
@@ -89,27 +119,33 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
   // 멈춘 그림을 잠깐 보여 준 뒤 다음 회전을 튼다 (앞 절반은 차례로 돌리기, 뒤 절반은 거꾸로 되돌리기).
   // finish가 있으면 다 돌린 뒤 반짝이다가 처음 모습으로 돌아간다
   useEffect(() => {
-    const n = slide.moves.length;
-    if (counting || showAll || !n || view.move) return;
+    const n = slide.glide ? 1 : slide.moves.length;
+    if (counting || showAll || !n || view.move || view.gliding) return;
     if (slide.finish && view.step === n) {
       setFlash((f) => ({ cells: slide.finish!, id: (f?.id ?? 0) + 1 }));
-      const timer = setTimeout(() => setView({ state: slide.base ?? SOLVED, cells: slide.cells, move: null, id: view.id, step: 0 }), FINISH_MS);
+      const timer = setTimeout(() => setView({ state: slide.base ?? SOLVED, cells: slide.cells, move: null, gliding: false, id: view.id, step: 0 }), FINISH_MS);
       return () => clearTimeout(timer);
     }
+    // 조각 하나 옮기기 장면: 회전 대신 조각을 스르르 보낸다
+    if (slide.glide) return waitStill(slide, view.step, () => setView((v) => ({ ...v, gliding: true, id: v.id + 1 })));
     const move = view.step < n ? slide.moves[view.step] : invertMove(slide.moves[2 * n - 1 - view.step]);
-    const timer = setTimeout(() => setView((v) => ({ ...v, move, id: v.id + 1 })), slide.fast ? FAST_STILL_MS : STILL_MS);
-    return () => clearTimeout(timer);
+    return waitStill(slide, view.step, () => setView((v) => ({ ...v, move, id: v.id + 1 })));
   }, [view, slide, showAll, counting]);
 
   // 회전이 끝나면 돌린 뒤 모습과 옮겨 간 칸으로 바꾼다. 되돌려서 처음 모습이 되면 전부 밝히기부터 다시 반복한다
   function turned() {
+    if (view.gliding && slide.glide) {
+      const { from, to } = slide.glide;
+      return setView({ state: glideState(view.state, from, to), cells: to, move: null, gliding: false, id: view.id, step: 1 });
+    }
     if (!view.move) return;
     const step = slide.finish ? view.step + 1 : (view.step + 1) % (2 * slide.moves.length);
-    setView({ state: applyMove(view.state, view.move), cells: followCells(view.cells, view.move), move: null, id: view.id, step });
+    setView({ state: applyMove(view.state, view.move), cells: followCells(view.cells, view.move), move: null, gliding: false, id: view.id, step });
     if (step === 0 && slide.all) setShowAll(true);
   }
 
-  const finished = !!slide.finish && view.step === slide.moves.length;
+  const finished = !!slide.finish && view.step === (slide.glide ? 1 : slide.moves.length);
+  const glide = view.gliding && slide.glide ? { ...slide.glide, end: glideState(view.state, slide.glide.from, slide.glide.to) } : null;
   return (
     <>
       <div className="cube-stage">
@@ -117,17 +153,18 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
           key={replay}
           state={view.state}
           move={view.move}
+          glide={glide}
           playId={view.id}
-          duration={slide.fast ? FAST_TURN_MS : TURN_MS}
+          duration={glide ? GLIDE_MS : slide.calm ? CALM_TURN_MS : slide.fast ? FAST_TURN_MS : TURN_MS}
           lead={slide.fast ? FAST_LEAD_MS : undefined}
           highlight={counting ? slide.cells : showAll ? slide.all : finished ? slide.finish : view.cells}
           keepHighlight
           bright={slide.bright}
-          glow={!slide.fast || !view.move}
+          glow={!(slide.fast || slide.calm) || !(view.move || glide)}
           dim={!slide.flip && !slide.vivid}
           sticky={!!slide.flip}
           view={slide.flip ? { kind: 'flip', id: k + 1 } : null}
-          flash={countFlash ?? pairFlash ?? flash}
+          flash={countFlash ?? pairFlash ?? hintFlash ?? flash}
           onAnimationEnd={turned}
         />
         <button className="intro-replay" onClick={restart} aria-label={t('guideReplay')}>↺</button>
@@ -145,7 +182,7 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
           </strong>
         )}
         {showAll && !counting && <small>{t(`${slide.text}All` as MessageKey)}</small>}
-        {!counting && <small className="course-tip">{t(`${slide.text}Note` as MessageKey)}</small>}
+        {!counting && !slide.noNote && <small className="course-tip">{t(`${slide.text}Note` as MessageKey)}</small>}
         {slide.pairs && <small>{t(`${slide.text}Match` as MessageKey)}</small>}
       </Bubble>
       <button className="btn primary big" onClick={() => (last ? onDone() : setK(k + 1))}>

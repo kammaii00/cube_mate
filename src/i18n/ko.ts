@@ -3,12 +3,14 @@ import { lessonKo } from './lessonKo';
 import { checkKo } from './checkKo';
 import { rewardsKo } from './rewardsKo';
 import { courseKo } from './courseKo';
+import { layer2Ko } from './layer2Ko';
 
 export const ko = {
   ...lessonKo,
   ...rewardsKo,
   ...checkKo,
   ...courseKo,
+  ...layer2Ko,
   appName: 'Cube Mate',
   cubiTapHint: '큐비를 눌러 봐!',
   voiceOff: '큐비 목소리 끄기',

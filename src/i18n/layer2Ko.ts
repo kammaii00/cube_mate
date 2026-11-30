@@ -1,0 +1,45 @@
+// 큐브 배우기 섬 2층 섬 한국어 문구 — 큐비 반말. 키 이름 = 음성 파일 이름 (public/voice/<키>.mp3, 없으면 글자만)
+export const layer2Ko = {
+  island4Name: '2층 섬',
+  friend4: '콩콩',
+  courseRescued4: '콩콩을 구했어!',
+  // 화면 연습 레벨 이름
+  coursePuzzle_slide1: '미끄럼틀 춤', coursePuzzle_slideChoose: '오른쪽? 앞?', coursePuzzle_slideMatch: '색 맞추고 춤',
+  moveName_slideR: '🛝 오른쪽 미끄럼틀', moveName_slideF: '🛝 앞 미끄럼틀',
+  // 소개
+  introLayer2: '이번엔 2층을 맞출 거야!',
+  introLayer2Note: '노란색이 없는 두 색 조각을 4개 넣자!',
+  introSlideRight: '조각이 미끄럼틀 타듯 2층으로 쏙 내려가! 그래서 미끄럼틀 춤이야!',
+  introSlideRule: '조각의 윗색이 오른쪽 면의 가운데 색이랑 같으면 오른쪽으로 미끄럼틀!',
+  introSlideRuleNote: '위의 큐브처럼 넣을 자리는 항상 오른쪽 앞에 두고 잡아!',
+  introSlideFront: '조각의 윗색이 앞 면의 가운데랑 같으면 앞으로 미끄럼틀!',
+  introSlideFrontNote: '윗색 쪽으로 미끄러져 들어가!',
+  introSlideMatch: '색이 다르면 윗면을 돌려 맞춰!',
+  introSlideMatchNote: '맞추면 그때 춤!',
+  // 화면 연습
+  layer2Ask: '반짝이는 조각을 하늘색 자리에 넣어 봐!',
+  layer2TipSlide1: '반짝이는 버튼을 차례로 눌러!',
+  layer2TipChoose: '조각 윗색이 어느 가운데랑 같아? 그쪽으로 미끄럼틀!',
+  layer2TipMatch: '윗면을 돌려 색을 맞추고 춤!',
+  layer2Right: '쏙 들어갔어!',
+  layer2Away: '앗, 멀어졌어. 되돌려 볼까?',
+  // 같이 해 보기
+  pointEdge: '이 두 색 조각',
+  courseGoal3: '이 조각을 하늘색 자리에 넣자!',
+  courseGoalStuck3: '거꾸로 끼었어! 꺼냈다 다시 넣자!',
+  courseWhyEdgeSlot: '자리가 오른쪽 앞에 오게 큐브를 돌려!',
+  courseWhyEdgeTurnStuck: '끼인 조각이 오른쪽 앞에 오게 돌려!',
+  courseWhySetupMatch: '윗면을 돌려 옆 색을 맞추자!',
+  courseWhyEdgeFront: '윗색이 오른쪽이랑 같아! 오른쪽으로 미끄럼틀!',
+  courseWhyEdgeRight: '윗색이 앞이랑 같아! 앞으로 미끄럼틀!',
+  courseWhyEdgeStuck: '오른쪽 춤으로 꺼내자!',
+  // 진짜 큐브 연습
+  practiceGoal4: '1층을 만들고 두 색 조각 4개를 2층에 넣어!',
+  practiceTip4: '옆 색을 맞추고 미끄럼틀 춤!',
+  practiceCheck4: '2층까지 됐는지 확인하자!',
+  practiceSides3: '옆 두 줄도 그림이랑 같아?',
+  practiceSidesFix3: '옆 두 줄을 다시 맞춰 보자!',
+  practiceBefore3: '먼저 혼자 1층까지 만들어 봐!',
+  practiceNotYet3: '아직 1층이 안 됐어!',
+  practiceStageDone2: '1층 완성! 이제 2층이야!',
+};

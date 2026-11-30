@@ -6,12 +6,13 @@ import { ISLANDS, practiceLevel, puzzleOf } from '../../course/skills';
 import { MoveIcon } from '../../widgets/MoveIcon';
 import { PieceIcon } from '../../widgets/PieceIcon';
 
-/** 레벨 그림 한 장: 조각 그림(점선 빈자리 가능) 또는 돌리기 그림들, 오른손 춤(💃), 옆에 붙는 표시 */
+/** 레벨 그림 한 장: 조각 그림(점선 빈자리 가능) 또는 돌리기 그림들, 오른손 춤(💃)·미끄럼틀 춤(🛝), 옆에 붙는 표시 */
 interface Picture {
   colors?: Face[];
   slot?: boolean;
   moves?: Move[];
   dance?: boolean;
+  slide?: boolean;
   mark?: string;
 }
 /** 퀴즈: 찾기는 조각만, 집 찾기는 점선 빈자리 */
@@ -27,17 +28,20 @@ const PUZZLE_PICTURES: Record<PuzzleKind, Picture> = {
   dance1: { colors: ['U', 'F', 'R'], dance: true },
   danceMore: { colors: ['U', 'F', 'R'], dance: true, mark: '🔁' },
   bring: { moves: ['U'], dance: true },
+  slide1: { colors: ['F', 'R'], slide: true },
+  slideChoose: { colors: ['F', 'R'], slide: true, mark: '↔' },
+  slideMatch: { moves: ['U'], slide: true },
 };
 /** 돌리기 그림의 면 색 (노란색 위로 잡은 큐브: 위 노랑, 앞 초록, 오른쪽 주황) */
 const YELLOW_UP = { U: 'D', F: 'F', R: 'L' } as const;
 
-// 레벨 그림을 고른다 (진짜 연습은 꼭짓점 조각 + 🤝 같이 / ✋ 혼자)
+// 레벨 그림을 고른다 (진짜 연습은 꼭짓점 조각(2층 섬은 모서리 조각) + 🤝 같이 / ✋ 혼자)
 function pictureOf(island: number, level: number): Picture {
   const info = ISLANDS[island];
   if (info.kind === 'quiz') return QUIZ_PICTURES[level];
   const puzzle = puzzleOf(info, level);
   if (puzzle) return PUZZLE_PICTURES[puzzle];
-  return { colors: ['U', 'F', 'R'], mark: practiceLevel(info, level).together ? '🤝' : '✋' };
+  return { colors: info.stage === 3 ? ['F', 'R'] : ['U', 'F', 'R'], mark: practiceLevel(info, level).together ? '🤝' : '✋' };
 }
 
 
@@ -58,9 +62,10 @@ export function LevelPicture({ island, level, scale = 1 }: Props) {
       {pic.moves ? (
         pic.moves.map((m) => <MoveIcon key={m} move={m} colors={YELLOW_UP} size={pic.moves!.length > 1 ? small : big} />)
       ) : (
-        <PieceIcon colors={pic.colors ?? []} size={pic.dance ? small : big} empty={pic.slot} />
+        <PieceIcon colors={pic.colors ?? []} size={pic.dance || pic.slide ? small : big} empty={pic.slot} />
       )}
       {pic.dance && <em>💃</em>}
+      {pic.slide && <em>🛝</em>}
       {pic.mark && <em>{pic.mark}</em>}
     </span>
   );

@@ -9,13 +9,15 @@ import { followCells } from './pieces';
 export type GuideWhy =
   | 'petalBusy' | 'petalMove' | 'petalSide' | 'petalBottom'
   | 'turnColor' | 'setupPetal' | 'drop'
-  | 'turnSlot' | 'setupAbove' | 'cornerRight' | 'cornerFront' | 'cornerUp' | 'turnStuck' | 'cornerStuck';
+  | 'turnSlot' | 'setupAbove' | 'cornerRight' | 'cornerFront' | 'cornerUp' | 'turnStuck' | 'cornerStuck'
+  | 'edgeSlot' | 'edgeTurnStuck' | 'setupMatch' | 'edgeFront' | 'edgeRight' | 'edgeStuck';
 
-/** 같은 이유로 하는 회전 묶음 (dance면 오른손 춤을 reps번 춘다) */
+/** 같은 이유로 하는 회전 묶음 (dance면 오른손 춤을 reps번 춘다, slide면 2층 미끄럼틀 춤) */
 export interface GuideChunk {
   why: GuideWhy;
   moves: Move[];
   dance: boolean;
+  slide?: 'slideR' | 'slideF';
   reps: number;
   /** 맞춰야 하는 가운데 색 (흰 십자: 꽃잎 옆 색) */
   color?: string;
@@ -31,7 +33,12 @@ const SAME: Partial<Record<Chunk['why'], GuideWhy>> = {
   turnColor: 'turnColor', setupPetal: 'setupPetal', drop: 'drop',
   turnSlot: 'turnSlot', setupAbove: 'setupAbove', turnStuck: 'turnStuck',
   cornerRight: 'cornerRight', cornerFront: 'cornerFront', cornerUp: 'cornerUp', cornerStuck: 'cornerStuck',
+  setupMatch: 'setupMatch', edgeFront: 'edgeFront', edgeRight: 'edgeRight', edgeStuck: 'edgeStuck',
 };
+/** 2층 단계에서는 큐브 통째 돌리기 이유를 모서리 말로 바꾼다 */
+const EDGE_WHY: Partial<Record<GuideWhy, GuideWhy>> = { turnSlot: 'edgeSlot', turnStuck: 'edgeTurnStuck' };
+/** 2층 공식 → 미끄럼틀 춤 버튼 이름 */
+const SLIDES: Partial<Record<string, 'slideR' | 'slideF'>> = { toRight: 'slideR', toFront: 'slideF' };
 
 // 칸이 윗줄(위 줄을 돌리면 움직이는 칸)에 있는지
 function onTopLayer(cell: number): boolean {
@@ -68,7 +75,9 @@ function splitPetal(start: string, moves: Move[], piece: number[]): GuideChunk[]
 export function guideChunks(start: string, mission: Mission): GuideChunk[] {
   return mission.chunks.flatMap((c): GuideChunk[] => {
     if (c.why === 'petal') return splitPetal(applyMoves(start, movesBefore(mission, c)), c.moves, followAll(mission.piece, movesBefore(mission, c)));
-    return [{ why: SAME[c.why] ?? 'petalMove', moves: c.moves, dance: c.formula === 'right', reps: c.reps ?? 1, color: c.color }];
+    const why = SAME[c.why] ?? 'petalMove';
+    const slide = c.formula ? SLIDES[c.formula] : undefined;
+    return [{ why: (mission.stage === 3 && EDGE_WHY[why]) || why, moves: c.moves, dance: c.formula === 'right', slide, reps: c.reps ?? 1, color: c.color }];
   });
 }
 

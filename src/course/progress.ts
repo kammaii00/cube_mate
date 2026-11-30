@@ -2,6 +2,8 @@
 import { ISLANDS, WINS_PER_LEVEL } from './skills';
 
 const STORAGE_KEY = 'cube-mate-course2';
+/** 로컬 개발(npm run dev)에서는 테스트하기 쉽게 모든 섬과 레벨을 연다 (배포·단위 테스트에서는 그대로 잠금) */
+export const UNLOCK_ALL = import.meta.env.DEV && import.meta.env.MODE !== 'test';
 
 export interface CourseData {
   /** wins[섬][레벨] = 성공 횟수 (WINS_PER_LEVEL이면 별) */
@@ -55,7 +57,12 @@ export function islandDone(data: CourseData, island: number): boolean {
 
 // 섬이 열렸는지 (첫 섬이거나 앞 섬을 다 깼으면)
 export function islandOpen(data: CourseData, island: number): boolean {
-  return island === 0 || islandDone(data, island - 1);
+  return UNLOCK_ALL || island === 0 || islandDone(data, island - 1);
+}
+
+// 레벨 고르기에서 고를 수 있는 마지막 레벨 (다 깼거나 로컬 개발이면 전부)
+export function lastOpenLevel(data: CourseData, island: number): number {
+  return UNLOCK_ALL || islandDone(data, island) ? ISLANDS[island].levels.length - 1 : currentLevel(data, island);
 }
 
 // 섬에서 아직 별을 못 받은 첫 레벨 (다 받았으면 -1)

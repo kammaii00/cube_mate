@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { FACELETS, FACE_COLORS, FACE_NORMALS, type Face, type Vec3 } from '../core/faces';
 import { applyMove, parseMove, wholeTurns, type Move } from '../core/moves';
+import { glideTurn } from '../course/glide';
 import { MoveArrow } from './arrow';
 import { Pointer } from './pointer';
 import { StickerGlow } from './glow';
@@ -52,6 +53,8 @@ interface Animation {
   watchTo?: number;
   /** 반짝임 먼저 모드에서 아직 띄우지 않은 화살표와 띄울 시각 */
   pendingArrow?: { face: Face; turns: number; at: number } | null;
+  /** 조각 하나 옮기기: 가는 동안 큐브 밖으로 살짝 띄우는 방향 (다른 조각과 겹치지 않게) */
+  lift?: THREE.Vector3;
 }
 
 // 모서리가 둥근 사각형 스티커 모양을 만든다
@@ -334,6 +337,7 @@ export class CubeScene {
     for (const [cubie, home] of this.homes) {
       cubie.position.copy(home);
       cubie.quaternion.identity();
+      cubie.visible = true;
     }
     const axis = focus ? FACE_NORMALS[focus] : null;
     this.stickers.forEach((mesh, i) => {
@@ -397,6 +401,25 @@ export class CubeScene {
     });
   }
 
+  // 조각 하나만 스르르 옮긴다 (2층 미끄럼틀 소개): from 칸의 조각을 축 둘레로 90° 굴려 to 칸 자리로 보내고,
+  // 그동안 그 자리에 있던 조각은 숨긴다. 끝나면 end 모습이 된다. keep 칸만 선명하게 둔다
+  playGlide(state: string, from: number[], to: number[], end: string, duration: number, keep?: number[] | null): Promise<void> {
+    this.cancelAnimation();
+    this.paint(state, null, keep);
+    const cubieAt = (cell: number) => [...this.homes].find(([, home]) => home.equals(new THREE.Vector3(...FACELETS[cell].pos)))?.[0];
+    const mover = cubieAt(from[0]);
+    const turn = glideTurn(from[0], to[0]);
+    if (!mover || !turn) return Promise.resolve();
+    const hidden = cubieAt(to[0]);
+    if (hidden) hidden.visible = false;
+    const axis = new THREE.Vector3(...([0, 1, 2].map((k) => (k === turn.axis ? 1 : 0)) as Vec3));
+    const home = this.homes.get(mover)!;
+    const lift = axis.clone().multiplyScalar(0.6 * Math.sign(home.getComponent(turn.axis)) || 0.6);
+    return new Promise((resolve) => {
+      this.animation = { cubies: [mover], axis, angle: (turn.sign * Math.PI) / 2, start: performance.now(), duration, endState: end, lift, resolve };
+    });
+  }
+
   // 매 프레임: 화살표와 회전 애니메이션을 진행하고 화면을 그린다
   private tick(now: number): void {
     this.frameId = requestAnimationFrame(this.tick);
@@ -420,6 +443,7 @@ export class CubeScene {
       for (const cubie of anim.cubies) {
         cubie.position.copy(this.homes.get(cubie)!).applyAxisAngle(anim.axis, anim.angle * eased);
         cubie.quaternion.setFromAxisAngle(anim.axis, anim.angle * eased);
+        if (anim.lift) cubie.position.addScaledVector(anim.lift, Math.sin(Math.PI * eased));
       }
       this.outline.setRotation(anim.axis, anim.angle * eased);
       if (t >= 1) {

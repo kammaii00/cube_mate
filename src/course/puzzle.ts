@@ -8,11 +8,29 @@ export type PetalKind = 'side' | 'bottom' | 'busy';
 export type CrossKind = 'drop' | 'match';
 /** 1층 섬: 오른손 춤 한 번 / 들어갈 때까지 여러 번 / 자리 위로 데려와서 춤 */
 export type CornerKind = 'dance1' | 'danceMore' | 'bring';
-export type PuzzleKind = PetalKind | CrossKind | CornerKind;
+/** 2층 섬: 미끄럼틀 춤 한 번 / 오른쪽·앞 골라 보내기 / 윗면 돌려 색 맞추고 보내기 */
+export type Layer2Kind = 'slide1' | 'slideChoose' | 'slideMatch';
+export type PuzzleKind = PetalKind | CrossKind | CornerKind | Layer2Kind;
 
-/** 버튼 하나: 한 면 돌리기, 또는 오른손 춤(R U R' U' 네 번을 한 번에) */
-export type PuzzleButton = Move | 'dance';
+/** 버튼 하나: 한 면 돌리기, 또는 춤 하나를 한 번에 (오른손 춤, 오른쪽·앞 미끄럼틀 춤) */
+export type DanceButton = 'dance' | 'slideR' | 'slideF';
+export type PuzzleButton = Move | DanceButton;
 export const DANCE: Move[] = ['R', 'U', "R'", "U'"];
+/** 미끄럼틀 춤 (2층 섬): 오른쪽 = U R U' R' · U' F' U F, 앞 = U' F' U F · U R U' R' */
+export const SLIDE_MOVES: Record<'slideR' | 'slideF', Move[]> = {
+  slideR: ['U', 'R', "U'", "R'", "U'", "F'", 'U', 'F'],
+  slideF: ["U'", "F'", 'U', 'F', 'U', 'R', "U'", "R'"],
+};
+
+// 춤 버튼인지 (한 번 누르면 여러 회전을 빠르게 돈다)
+export function isDance(button: PuzzleButton): button is DanceButton {
+  return button === 'dance' || button === 'slideR' || button === 'slideF';
+}
+
+// 춤 버튼이 도는 회전들
+export function danceMoves(button: DanceButton): Move[] {
+  return button === 'dance' ? DANCE : SLIDE_MOVES[button];
+}
 
 export interface Puzzle {
   kind: PuzzleKind;
@@ -34,7 +52,7 @@ export interface Puzzle {
 
 // 버튼 하나가 실제로 돌리는 회전들 (undo면 거꾸로)
 export function buttonMoves(button: PuzzleButton, undo = false): Move[] {
-  const moves = button === 'dance' ? DANCE : [button];
+  const moves = isDance(button) ? danceMoves(button) : [button];
   return undo ? [...moves].reverse().map(invertMove) : moves;
 }
 

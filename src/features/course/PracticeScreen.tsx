@@ -1,4 +1,4 @@
-// 진짜 섞은 큐브 연습(흰 꽃·흰 십자·1층): 마구 섞기 → 같이 해 보기면 (앞 섬 단계는 먼저 혼자 만들고) 큐비한테 보여 주고
+// 진짜 섞은 큐브 연습(흰 꽃·흰 십자·1층·2층): 마구 섞기 → 같이 해 보기면 (앞 섬 단계는 먼저 혼자 만들고) 큐비한테 보여 주고
 // 조각마다 같이, 혼자 해 보기면 혼자 하기(막히면 보여 주고 한 조각 같이 하기) → 한 면 확인 → (옆 색 확인)
 import { useEffect, useMemo, useState } from 'react';
 import { SOLVED, emptyState } from '../../core/faces';
@@ -28,7 +28,7 @@ const DAISY = applyMoves(YELLOW_UP, parseAlg('F2 R2 B2 L2'));
 interface Props {
   /** 섬 번호 (제목·문구용) */
   island: number;
-  /** 초보자 풀이 단계 (0 흰 꽃, 1 흰 십자, 2 1층) */
+  /** 초보자 풀이 단계 (0 흰 꽃, 1 흰 십자, 2 1층, 3 2층) */
   stage: number;
   /** 혼자 해 보기 레벨이면 true. false(같이 해 보기)면 섞은 뒤 바로 보여 주고 조각마다 큐비가 이끈다 */
   alone: boolean;
@@ -65,7 +65,10 @@ export function PracticeScreen({ island, stage, alone, review, onWin, onBack }: 
   const [stageDone, setStageDone] = useState<{ done: number; next: 'hold' | 'guide' } | null>(null);
   const goal = useMemo(() => goalPicture(stage), [stage]);
   const prev = useMemo(() => goalPicture(Math.max(stage - 1, 0)), [stage]);
-  /** 같이 해 보기에서 혼자 만들 앞 단계가 있는지 (흰 십자·1층 섬) */
+  /** 옆 색 확인 문구 (2층은 옆 두 줄) */
+  const sides: MessageKey = stage === 3 ? 'practiceSides3' : 'practiceSides';
+  const sidesFix: MessageKey = stage === 3 ? 'practiceSidesFix3' : 'practiceSidesFix';
+  /** 같이 해 보기에서 혼자 만들 앞 단계가 있는지 (흰 십자·1층·2층 섬) */
   const first = !alone && stage > 0;
   /** 큐비한테 보여 주기에서 돌아갈 곳 */
   const retry: Phase = alone ? 'work' : first ? 'before' : 'mix';
@@ -77,7 +80,7 @@ export function PracticeScreen({ island, stage, alone, review, onWin, onBack }: 
     else if (phase === 'notYet') say(`practiceNotYet${stage}`);
     else if (phase === 'stageGo' && stageDone) say(`practiceStageDone${stageDone.done}`);
     else if (phase === 'work') say(note ? [note.key] : [`practiceGoal${island}`, `practiceTip${island}`]);
-    else if (phase === 'sides') say('practiceSides');
+    else if (phase === 'sides') say(sides);
     else if (phase === 'hold') say('practiceRehold');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
@@ -178,7 +181,7 @@ export function PracticeScreen({ island, stage, alone, review, onWin, onBack }: 
             <Cube3D state={goal.state} highlight={goal.highlight} />
             <div className="cube-caption">{t(goal.flipped ? 'stageFlipped' : 'stageGoalPic')}</div>
           </div>
-          <Bubble tone={note?.key === 'practiceCount' || note?.key === 'practiceSidesFix' ? 'warn' : 'normal'}>
+          <Bubble tone={note?.key === 'practiceCount' || note?.key === sidesFix ? 'warn' : 'normal'}>
             {note && <strong className="move-title">{t(note.key, note.params)}</strong>}
             <small>{t(`practiceGoal${island}` as MessageKey)}</small>
             <small className="course-tip">{t(`practiceTip${island}` as MessageKey)}</small>
@@ -235,15 +238,15 @@ export function PracticeScreen({ island, stage, alone, review, onWin, onBack }: 
         <>
           <div className="cube-stage">
             <Cube3D state={goal.state} highlight={goal.highlight} glow />
-            <div className="cube-caption">{t('stageFlipped')}</div>
+            <div className="cube-caption">{t(goal.flipped ? 'stageFlipped' : 'stageGoalPic')}</div>
           </div>
-          <Bubble><strong className="move-title">{t('practiceSides')}</strong></Bubble>
+          <Bubble><strong className="move-title">{t(sides)}</strong></Bubble>
           <div className="row">
             <button className="btn big" onClick={() => onWin(helped)}>⭕ {t('checkYes')}</button>
             <button
               className="btn big"
               onClick={() => {
-                setNote({ key: 'practiceSidesFix' });
+                setNote({ key: sidesFix });
                 setPhase('work');
               }}
             >

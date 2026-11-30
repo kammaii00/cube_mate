@@ -19,8 +19,13 @@ interface Props {
   onSoon: () => void;
 }
 
-/** 준비 중인 다음 섬의 팻말 주제 (2층·노란 십자·옆 색·꼭짓점·완성) */
-const SOON_TOPICS: Topic[] = ['layer2', 'ycross', 'side', 'corner', 'done'];
+/** 준비 중인 다음 섬의 팻말 주제와 이름 문구 (노란 십자·옆 색·꼭짓점·완성) */
+const SOON: { topic: Topic; name: MessageKey }[] = [
+  { topic: 'ycross', name: 'soonIsland1' },
+  { topic: 'side', name: 'soonIsland2' },
+  { topic: 'corner', name: 'soonIsland3' },
+  { topic: 'done', name: 'soonIsland4' },
+];
 /** 지도 맨 위 여백 */
 const TOP = 30;
 
@@ -60,9 +65,9 @@ export function CourseMap({ data, onPick, onLocked, onSoon }: Props) {
         onTap: () => (open ? onPick(island.id) : onLocked()),
       };
     }),
-    ...SOON_TOPICS.map((topic, k): Spot => ({
+    ...SOON.map(({ topic, name }, k): Spot => ({
       key: `soon${k}`,
-      name: t(`soonIsland${k}` as MessageKey),
+      name: t(name),
       topic,
       state: 'soon',
       friend: { shape: 'center', colors: ['U'] },

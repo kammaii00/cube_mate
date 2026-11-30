@@ -64,7 +64,10 @@ html.at-sea body { background: #8fd6f5 url("data:image/svg+xml,%3Csvg xmlns='htt
 /* 1층 화면 연습: 윗면 두 버튼 + 넓은 오른손 춤 버튼 */
 .move-grid.n1 { grid-template-columns: 1fr; }
 .move-grid.n3 { grid-template-columns: 1fr 1fr 2fr; }
-.dance-icons { display: flex; gap: 0; }
+.dance-icons { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.dance-icons > span { display: flex; }
+/* 2층 화면 연습: 윗면 두 버튼 + 넓은 미끄럼틀 춤 버튼 두 개 (두 칸씩) */
+.move-grid.slides { grid-template-columns: 1fr 1fr; }
 .move-btn.dance { justify-content: center; }
 /* 칭찬 도장: 받은 도장 + 점선 빈칸. 새 도장은 위에서 "쿵" 찍힌다 */
 .stamp-row { display: flex; align-items: center; gap: 4px; }

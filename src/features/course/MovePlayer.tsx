@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { FACE_COLORS, type Face } from '../../core/faces';
 import { parseMove, statesAlong, wholeTurns, type Move } from '../../core/moves';
 import type { GuideChunk } from '../../course/guide';
+import { DANCE, SLIDE_MOVES } from '../../course/puzzle';
 import { useI18n, type MessageKey } from '../../i18n';
 import { Cube3D } from '../../render/Cube3D';
 import { useSay } from '../../voice/voice';
@@ -44,6 +45,11 @@ function turnVoice(move: Move, first: boolean): string[] {
 function turnKey(move: Move, first: boolean): string {
   const half = parseMove(move).turns === 2;
   return first ? (half ? 'guideTurn2' : 'guideTurn') : half ? 'guideThen2' : 'guideThen';
+}
+
+// 묶음의 춤 동작들 (미끄럼틀 춤 8칸, 아니면 오른손 춤 4칸)
+function danceSteps(chunk: GuideChunk) {
+  return chunk.slide ? SLIDE_MOVES[chunk.slide] : DANCE;
 }
 
 // 지금 큐브의 위·앞·오른쪽 가운데 색 (춤 그림 색칠용)
@@ -125,7 +131,7 @@ export function MovePlayer({ start, moves, intro, stepLabel, chunks, goal, onDon
         {step === 0 && !again && !goal && <small>{t(intro)}</small>}
         {why ? <strong className="move-title">{t(why)}</strong> : <strong className="move-title">{title}</strong>}
         {why ? <span className="move-sub">{title}</span> : chunk && <small className="course-tip">{t(whyKey(chunk))}</small>}
-        {chunk?.dance && <DanceStrip at={pos % 4} round={Math.floor(pos / 4) + 1} rounds={chunk.reps} colors={centersOf(states[step])} />}
+        {chunk && (chunk.dance || chunk.slide) && <DanceStrip steps={danceSteps(chunk)} at={pos % danceSteps(chunk).length} round={Math.floor(pos / danceSteps(chunk).length) + 1} rounds={chunk.reps} colors={centersOf(states[step])} />}
         {how && <button className="link how-to" onClick={() => setReview(how.slide)}>📖 {t('courseHowTo', { name: t(how.name) })}</button>}
       </Bubble>
       <button className="btn primary big" onClick={() => goTo(step + 1)}>{t('guideNext')} ▶</button>
