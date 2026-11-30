@@ -30,8 +30,15 @@ export interface Slide {
   calm?: boolean;
   /** 회전 대신 조각 하나를 from 칸에서 to 칸 자리로 스르르 옮긴다 (미끄럼틀 춤 이름 소개) */
   glide?: { from: number[]; to: number[] };
+  /** 움직이기 전 멈춘 그림에서 이름표 화살표로 가리킬 조각 (예: 꼭짓점 친구) */
+  point?: { cells: number[]; label: MessageKey };
   /** 처음 말하는 동안(움직이기 전) 함께 깜빡일 칸 (예: 조각 윗색과 같은 색 가운데) */
   hint?: number[];
+  /** 큐브 아래에 춤 동작 그림 줄을 보여 주고 지금 동작을 밝힌다 (cheer: 칸 아래에 구호, number: 번호) */
+  strip?: 'cheer' | 'dance' | 'number';
+  /** 그림 줄에 보여 줄 동작: moves 중 몇 번째부터(앞의 준비 동작은 뺀다), 몇 개씩(여러 번 반복하는 춤은 한 번 분량) */
+  stripFrom?: number;
+  stripLen?: number;
   /** 작은 글씨(…Note) 문구가 없는 장면 */
   noNote?: boolean;
   /** 제목 옆 색 점 개수 (한 색 1, 두 색 2, 세 색 3) */
@@ -70,7 +77,7 @@ const dance = (times: number, top: Move[] = []) => {
   const setup = [...Array.from({ length: times }, () => UNDANCE).flat(), ...top];
   const moves = [...top.map(invertMove).reverse(), ...Array.from({ length: times }, () => DANCE).flat()];
   const base = keepWhite(applyMoves(YELLOW_UP, setup), () => true);
-  return { base, cells: follow(DFR, setup), moves, finish: DFR, fast: true, vivid: true };
+  return { base, cells: follow(DFR, setup), moves, finish: DFR, fast: true, vivid: true, strip: 'dance' as const, stripFrom: top.length, stripLen: DANCE.length };
 };
 
 /** 2층: 윗층(노란색 붙은 조각)은 회색. 2층 모서리를 미끄럼틀 춤을 거꾸로 춰서 뺀 모습에서 다시 춤으로 넣는다 */
@@ -83,12 +90,24 @@ const slide = (steps: Move[], top: Move[] = [], center?: number) => {
   // 규칙 장면: 조각의 윗색 칸과, 그 색과 같은 가운데(보낼 쪽)를 말하는 동안 함께 반짝인다
   const hint = center === undefined ? undefined : [cells.find((i) => i < 9)!, center];
   // 넣을 자리(오른쪽 앞 2층)는 화면 연습처럼 하늘색으로 칠해 보여 준다
-  return { base: paintSlot(grayTop(state), FR), cells, moves: [...top.map(invertMove).reverse(), ...steps], finish: FR, calm: true, vivid: true, hint };
+  return { base: paintSlot(grayTop(state), FR), cells, moves: [...top.map(invertMove).reverse(), ...steps], finish: FR, calm: true, vivid: true, hint, strip: 'cheer' as const, stripFrom: top.length, stripLen: steps.length };
+};
+
+/** 짝꿍 이야기: 미끄럼틀 춤 앞 4동작은 흰 꼭짓점 친구를 불러 조각 옆에 앉히고(call), 뒤 4동작은 둘이 손잡고 같이 내려간다(down) */
+const pair = (part: 'call' | 'down', steps: Move[] = SLIDE_RIGHT) => {
+  const { state, cells, corner } = layer2Setup(steps, [], () => 0);
+  const half = steps.slice(0, 4);
+  const start = part === 'call' ? state : applyMoves(state, half);
+  const both = part === 'call' ? [...cells, ...corner] : follow([...cells, ...corner], half);
+  const moves = part === 'call' ? half : steps.slice(4);
+  const finish = follow(both, moves);
+  const point = part === 'call' ? { cells: corner, label: 'pointCornerFriend' as const } : undefined;
+  return { base: paintSlot(grayTop(start), FR), cells: both, moves, finish, calm: true, vivid: true, point, strip: 'cheer' as const };
 };
 
 /** 미끄럼틀 춤 이름 소개: 위 앞에 있는 조각이 춤 없이 스르르 2층 자리로 미끄러져 들어가는 모습만 보여 준다 */
-const glide = () => {
-  const { state, cells } = layer2Setup(SLIDE_RIGHT, [], () => 0);
+const glide = (steps: Move[] = SLIDE_RIGHT) => {
+  const { state, cells } = layer2Setup(steps, [], () => 0);
   return { base: paintSlot(grayTop(state), FR), cells, moves: [], glide: { from: cells, to: FR }, finish: FR, calm: true, vivid: true };
 };
 
@@ -109,7 +128,12 @@ export const SLIDES = {
   cornerDanceMore: { ...dance(3), text: 'introCornerDanceMore' },
   cornerBring: { ...dance(1, ["U'"]), text: 'introCornerBring' },
   layer2: { base: grayTop(YELLOW_UP), cells: MIDDLE_EDGES, moves: [], vivid: true, text: 'introLayer2' },
-  slideGlide: { ...glide(), text: 'introSlideRight', noNote: true },
+  slideGlide: { ...glide(), text: 'introSlideRight' },
+  pairCall: { ...pair('call'), text: 'introPairCall' },
+  pairDown: { ...pair('down'), text: 'introPairDown' },
+  slideGlideFront: { ...glide(SLIDE_FRONT), text: 'introFrontStart' },
+  pairCallFront: { ...pair('call', SLIDE_FRONT), text: 'introPairCall' },
+  pairDownFront: { ...pair('down', SLIDE_FRONT), text: 'introPairDown' },
   slideRight: { ...slide(SLIDE_RIGHT, [], R_CENTER), text: 'introSlideRule' },
   slideFront: { ...slide(SLIDE_FRONT, [], F_CENTER), text: 'introSlideFront' },
   slideMatch: { ...slide(SLIDE_RIGHT, ['U']), text: 'introSlideMatch' },

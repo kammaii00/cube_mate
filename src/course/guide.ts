@@ -10,7 +10,7 @@ export type GuideWhy =
   | 'petalBusy' | 'petalMove' | 'petalSide' | 'petalBottom'
   | 'turnColor' | 'setupPetal' | 'drop'
   | 'turnSlot' | 'setupAbove' | 'cornerRight' | 'cornerFront' | 'cornerUp' | 'turnStuck' | 'cornerStuck'
-  | 'edgeSlot' | 'edgeTurnStuck' | 'setupMatch' | 'edgeFront' | 'edgeRight' | 'edgeStuck';
+  | 'edgeSlot' | 'edgeTurnStuck' | 'setupMatch' | 'edgeFront' | 'edgeRight' | 'edgeStuck' | 'pairDown' | 'pairDownFront';
 
 /** 같은 이유로 하는 회전 묶음 (dance면 오른손 춤을 reps번 춘다, slide면 2층 미끄럼틀 춤) */
 export interface GuideChunk {
@@ -18,6 +18,8 @@ export interface GuideChunk {
   moves: Move[];
   dance: boolean;
   slide?: 'slideR' | 'slideF';
+  /** 춤의 일부만 하는 묶음의 동작들 (짝꿍 이야기: 미끄럼틀 춤 앞 4동작 / 뒤 4동작) */
+  steps?: Move[];
   reps: number;
   /** 맞춰야 하는 가운데 색 (흰 십자: 꽃잎 옆 색) */
   color?: string;
@@ -77,6 +79,14 @@ export function guideChunks(start: string, mission: Mission): GuideChunk[] {
     if (c.why === 'petal') return splitPetal(applyMoves(start, movesBefore(mission, c)), c.moves, followAll(mission.piece, movesBefore(mission, c)));
     const why = SAME[c.why] ?? 'petalMove';
     const slide = c.formula ? SLIDES[c.formula] : undefined;
+    // 2층 미끄럼틀 춤으로 조각을 넣을 때: "꼭짓점 친구 불러오기"(앞 4동작)와 "손잡고 같이 내려가기"(뒤 4동작) 두 묶음으로 나눈다
+    if (slide && (why === 'edgeFront' || why === 'edgeRight')) {
+      const [call, down] = [c.moves.slice(0, 4), c.moves.slice(4)];
+      return [
+        { why, moves: call, dance: false, steps: call, reps: 1 },
+        { why: why === 'edgeRight' ? 'pairDownFront' : 'pairDown', moves: down, dance: false, steps: down, reps: 1 },
+      ];
+    }
     return [{ why: (mission.stage === 3 && EDGE_WHY[why]) || why, moves: c.moves, dance: c.formula === 'right', slide, reps: c.reps ?? 1, color: c.color }];
   });
 }

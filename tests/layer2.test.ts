@@ -1,7 +1,11 @@
 // 2층 섬 테스트: 화면 연습 문제(미끄럼틀 춤)가 풀리고, 모서리가 제대로 놓여 있는지
 import { describe, expect, it } from 'vitest';
 import { glideState } from '../src/course/glide';
-import { FR, SLIDE_RIGHT, TOP_LAYER, layer2Setup, makeLayer2 } from '../src/course/layer2';
+import { FR, SLIDE_FRONT, SLIDE_RIGHT, TOP_LAYER, cheerOf, layer2Setup, makeLayer2 } from '../src/course/layer2';
+import { followCells } from '../src/course/pieces';
+
+/** 윗층 칸 */
+const TOP_CELLS = TOP_LAYER;
 import { YELLOW_UP } from '../src/course/petal';
 import { nextButton, press } from '../src/course/puzzle';
 import { applyMoves } from '../src/core/moves';
@@ -56,7 +60,9 @@ describe('2층 같이 해 보기', () => {
       for (const piece of edges) {
         const whys = new Set(piece.chunks.map((c) => c.why));
         expect(whys.has('turnSlot') || whys.has('turnStuck')).toBe(false);
-        expect(piece.chunks.some((c) => c.slide)).toBe(true);
+        expect(piece.chunks.some((c) => c.slide || c.steps)).toBe(true);
+        // 미끄럼틀 춤으로 넣을 때는 "세 색 친구 불러오기" 4동작 뒤에 "손잡고 같이 내려가기" 4동작
+        if (whys.has('edgeFront') || whys.has('edgeRight')) expect(piece.chunks.filter((c) => c.why === 'pairDown' || c.why === 'pairDownFront').every((c) => c.moves.length === 4)).toBe(true);
       }
     }
   });
@@ -73,5 +79,37 @@ describe('조각 하나 스르르 옮기기 (미끄럼틀 소개)', () => {
     const end = glideState(state, cells, FR);
     expect(FR.map((i) => end[i])).toEqual(FR.map((i) => solved[i]));
     expect(cells.every((i) => end[i] === 'X')).toBe(true);
+  });
+});
+
+describe('짝꿍 이야기', () => {
+  it('미끄럼틀 춤 앞 4동작 뒤에 세 색 친구가 두 색 조각 바로 옆(윗층)에 온다', () => {
+    for (const dance of [SLIDE_RIGHT, SLIDE_FRONT]) {
+      const { state, corner } = layer2Setup(dance, [], () => 0);
+      const after = corner.map((c) => c); // 칸 번호를 따라간다
+      const moved = dance.slice(0, 4).reduce((cells, m) => followCells(cells, m), after);
+      expect(moved.every((i) => TOP_CELLS.includes(i))).toBe(true);
+      expect(applyMoves(state, dance).length).toBe(54);
+    }
+  });
+});
+
+describe('앞 미끄럼틀 춤 레슨', () => {
+  it('앞 미끄럼틀 연습도 8버튼을 차례로 누르면 풀리고, 세 색 친구가 함께 반짝인다', () => {
+    const puzzle = makeLayer2('slideFront', seeded(4));
+    expect(puzzle.buttons).toHaveLength(8);
+    expect(puzzle.story).toBe(true);
+    expect(puzzle.cells.length).toBe(5);
+    const state = puzzle.buttons.reduce((s, b) => press(s, b), puzzle.state);
+    expect(puzzle.goal(state)).toBe(true);
+  });
+});
+
+describe('미끄럼틀 춤 구호', () => {
+  it('오른쪽 춤은 왼쪽 비켜·올려·돌아와·내려 / 오른쪽 비켜·기울여·돌아와·세워', () => {
+    expect(SLIDE_RIGHT.map((_, i) => cheerOf(SLIDE_RIGHT, i))).toEqual(['cheerAwayLeft', 'cheerRaise', 'cheerBack', 'cheerDown', 'cheerAwayRight', 'cheerTilt', 'cheerBack', 'cheerStand']);
+  });
+  it('왼쪽 춤은 앞 마디 구호가 먼저, 오른쪽 마디 구호가 나중', () => {
+    expect(SLIDE_FRONT.map((_, i) => cheerOf(SLIDE_FRONT, i))).toEqual(['cheerAwayRight', 'cheerTilt', 'cheerBack', 'cheerStand', 'cheerAwayLeft', 'cheerRaise', 'cheerBack', 'cheerDown']);
   });
 });

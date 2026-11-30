@@ -28,7 +28,8 @@ const PUZZLE_PICTURES: Record<PuzzleKind, Picture> = {
   dance1: { colors: ['U', 'F', 'R'], dance: true },
   danceMore: { colors: ['U', 'F', 'R'], dance: true, mark: '🔁' },
   bring: { moves: ['U'], dance: true },
-  slide1: { colors: ['F', 'R'], slide: true },
+  slide1: { colors: ['F', 'R'], slide: true, mark: '→' },
+  slideFront: { colors: ['F', 'R'], slide: true, mark: '←' },
   slideChoose: { colors: ['F', 'R'], slide: true, mark: '↔' },
   slideMatch: { moves: ['U'], slide: true },
 };

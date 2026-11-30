@@ -70,7 +70,7 @@ export const ISLANDS: Island[] = [
     // 2층에 들어가는 조각처럼 노란색이 없는 초록·빨강 모서리 친구 (콩콩)
     friend: { shape: 'edge', colors: ['F', 'R'] },
     stage: 3,
-    levels: [{ puzzle: 'slide1' }, { puzzle: 'slideChoose' }, { puzzle: 'slideMatch' }, ...PRACTICE_LEVELS],
+    levels: [{ puzzle: 'slide1' }, { puzzle: 'slideFront' }, { puzzle: 'slideChoose' }, { puzzle: 'slideMatch' }, ...PRACTICE_LEVELS],
   },
 ];
 

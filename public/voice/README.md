@@ -64,27 +64,36 @@
 - 결과: courseGood1~3, courseGoodHint, courseReviewDone("복습 끝! 잘 기억하고 있네!"), courseStar("별을 받았어!"), courseLeft1("한 번만 더 하면 별!"), courseLeft2("두 번 더 하면 별!"), courseLeft3("세 번 하면 별!"), courseRescued0~3
 같이 돌리기 안내는 빨리 맞추기 녹음(guideTurn 등)을 그대로 씁니다.
 
-## 2층 섬 음성 — 2026-11-30 짧게 고침 (녹음 전, 35개)
+## 2층 섬 음성 — 2026-11-30 오른쪽/왼쪽 미끄럼틀 춤 레슨 (한국어 녹음 적용 51개: audios/audio_248~298 → public/voice/<키>.mp3, 영어는 아직 녹음 전)
 한국어는 public/voice/<파일>, 영어는 public/voice/en/<파일>. 파일이 없으면 글자만 나옵니다.
 | 파일 이름 | 한국어 | English |
 |---|---|---|
 | introLayer2.mp3 | 이번엔 2층을 맞출 거야! | Now, the second layer! |
 | introLayer2Note.mp3 | 노란색이 없는 두 색 조각을 4개 넣자! | Put in the 4 pieces with no yellow! |
 | introSlideRight.mp3 | 조각이 미끄럼틀 타듯 2층으로 쏙 내려가! 그래서 미끄럼틀 춤이야! | The piece slides down into the second layer, like on a slide! That's the slide dance! |
-| introSlideRule.mp3 | 조각의 윗색이 오른쪽 면의 가운데 색이랑 같으면 오른쪽으로 미끄럼틀! | Top color matches the right center? Slide right! |
-| introSlideRuleNote.mp3 | 위의 큐브처럼 넣을 자리는 항상 오른쪽 앞에 두고 잡아! | Like the cube above, always hold the spot to fill at the front-right! |
-| introSlideFront.mp3 | 조각의 윗색이 앞 면의 가운데랑 같으면 앞으로 미끄럼틀! | Top color matches the front center? Slide front! |
-| introSlideFrontNote.mp3 | 윗색 쪽으로 미끄러져 들어가! | It slides toward its top color! |
-| introSlideMatch.mp3 | 색이 다르면 윗면을 돌려 맞춰! | Colors don't match? Turn the top! |
+| introSlideRightNote.mp3 | 미끄럼틀 춤을 추려면 두 단계가 필요해! | The slide dance takes two steps! |
+| introPairCall.mp3 | 먼저, 조각이 들어갈 자리의 아래에 있는 세 색 친구를 옆에 불러와! | First, call the three-color friend from under the spot to sit next to the piece! |
+| introPairCallNote.mp3 | 네 번 돌리면 둘이 나란히 붙어. 짝꿍 완성! | Four turns and they're side by side. Partners! |
+| introPairDown.mp3 | 짝꿍이 손잡고 같이 미끄럼틀을 타고 내려가! | The partners hold hands and slide down together! |
+| introPairDownNote.mp3 | 세 색 친구도 두 색 조각도 제자리에 쏙! | Both pieces pop into place! |
+| introFrontStart.mp3 | 이번엔 왼쪽 미끄럼틀 춤! 조각이 왼쪽으로 미끄러져 내려가! | Now, the left slide dance! The piece slides down to the left! |
+| introFrontStartNote.mp3 | 오른쪽 미끄럼틀 춤이랑 순서만 약간 달라! | Just like the right slide dance, in a slightly different order! |
+| introSlideRule.mp3 | 조각이 오른쪽으로 굴러 내려가려면 오른쪽 미끄럼틀! | To roll the piece down to the right, slide right! |
+| introSlideRuleNote.mp3 | 위 큐브의 하늘색 부분처럼 넣을 자리는 항상 오른쪽 앞에 두고 잡아! | Like the sky-blue spot on the cube above, always hold the spot to fill at the front-right! |
+| introSlideFront.mp3 | 조각이 왼쪽으로 굴러 내려가려면 왼쪽 미끄럼틀! | To roll the piece down to the left, slide left! |
+| introSlideFrontNote.mp3 | 왼쪽으로 미끄러져 들어가! | It slides to the left! |
+| introSlideMatch.mp3 | 색이 다르면 윗면을 돌려서 맞춰! | Colors don't match? Turn the top! |
 | introSlideMatchNote.mp3 | 맞추면 그때 춤! | Then dance! |
-| coursePuzzle_slide1.mp3 | 미끄럼틀 춤 | Slide dance |
-| coursePuzzle_slideChoose.mp3 | 오른쪽? 앞? | Right or front? |
+| coursePuzzle_slide1.mp3 | 오른쪽 미끄럼틀 춤 | Right slide dance |
+| coursePuzzle_slideFront.mp3 | 왼쪽 미끄럼틀 춤 | Left slide dance |
+| coursePuzzle_slideChoose.mp3 | 오른쪽? 왼쪽? | Right or left? |
 | coursePuzzle_slideMatch.mp3 | 색 맞추고 춤 | Match and slide |
 | layer2Ask.mp3 | 반짝이는 조각을 하늘색 자리에 넣어 봐! | Put the shiny piece in the blue spot! |
-| layer2TipSlide1.mp3 | 반짝이는 버튼을 차례로 눌러! | Tap the shiny buttons in order! |
-| layer2TipChoose.mp3 | 조각 윗색이 어느 가운데랑 같아? 그쪽으로 미끄럼틀! | Which center matches the top color? Slide that way! |
-| layer2TipMatch.mp3 | 윗면을 돌려 색을 맞추고 춤! | Turn the top to match, then dance! |
+| layer2TipSlide1.mp3 | 구호와 함께 연습하면 기억하기 쉬울 거야! | Practice with the chants and it's easier to remember! |
+| layer2TipChoose.mp3 | 조각이 어느 쪽으로 굴러 내려가야 하는지 봐! | Look which way the piece should roll down! |
+| layer2TipMatch.mp3 | 윗면을 돌려 색을 맞추고 춤을 춰! | Turn the top to match, then dance! |
 | layer2Right.mp3 | 쏙 들어갔어! | It's in! |
+| layer2PairDone.mp3 | 짝꿍 완성! 이제 손잡고 같이 내려가자! | Partners! Now hold hands and slide down together! |
 | layer2Away.mp3 | 앗, 멀어졌어. 되돌려 볼까? | Oops! Undo it? |
 | practiceBefore3.mp3 | 먼저 혼자 1층까지 만들어 봐! | First, make the first layer! |
 | practiceNotYet3.mp3 | 아직 1층이 안 됐어! | The first layer isn't done yet! |
@@ -94,8 +103,8 @@
 | courseWhyEdgeSlot.mp3 | 자리가 오른쪽 앞에 오게 큐브를 돌려! | Turn the cube so the spot is front-right! |
 | courseWhyEdgeTurnStuck.mp3 | 끼인 조각이 오른쪽 앞에 오게 돌려! | Turn the cube so the stuck piece is front-right! |
 | courseWhySetupMatch.mp3 | 윗면을 돌려 옆 색을 맞추자! | Turn the top to match the side color! |
-| courseWhyEdgeFront.mp3 | 윗색이 오른쪽이랑 같아! 오른쪽으로 미끄럼틀! | Top matches the right! Slide right! |
-| courseWhyEdgeRight.mp3 | 윗색이 앞이랑 같아! 앞으로 미끄럼틀! | Top matches the front! Slide front! |
+| courseWhyEdgeFront.mp3 | 조각이 오른쪽으로 굴러 내려가야 해! 먼저 세 색 친구를 불러오자! | The piece has to roll down to the right! First, call the three-color friend! |
+| courseWhyEdgeRight.mp3 | 조각이 왼쪽으로 굴러 내려가야 해! 먼저 세 색 친구를 불러오자! | The piece has to roll down to the left! First, call the three-color friend! |
 | courseWhyEdgeStuck.mp3 | 오른쪽 춤으로 꺼내자! | Slide right to pull it out! |
 | practiceGoal4.mp3 | 1층을 만들고 두 색 조각 4개를 2층에 넣어! | Make the first layer, then fill the second! |
 | practiceTip4.mp3 | 옆 색을 맞추고 미끄럼틀 춤! | Match the side color, then slide! |
@@ -103,6 +112,13 @@
 | practiceSides3.mp3 | 옆 두 줄도 그림이랑 같아? | Do the two side rows match? |
 | practiceSidesFix3.mp3 | 옆 두 줄을 다시 맞춰 보자! | Let's fix the two side rows! |
 | courseRescued4.mp3 | 콩콩을 구했어! | You saved Kongkong! |
+| cheerAwayLeft.mp3 | 왼쪽 비켜! | Away left! |
+| cheerRaise.mp3 | 올려! | Up! |
+| cheerTilt.mp3 | 기울여! | Tilt! |
+| cheerBack.mp3 | 돌아와! | Back! |
+| cheerDown.mp3 | 내려! | Down! |
+| cheerStand.mp3 | 세워! | Stand! |
+| cheerAwayRight.mp3 | 오른쪽 비켜! | Away right! |
 
 ## 조각 이름 바꾸기 — 2026-11-29 (다시 녹음 + 새 음성)
 모서리 → 두 색 조각, 꼭짓점 → 세 색 조각, 가운데 조각 → 한 색 조각, 집 → 제자리로 바꾸면서 이미 녹음된 대사가 달라졌습니다. 아래 파일을 새 대사로 다시 녹음해 같은 이름으로 덮어쓰면 됩니다. 다시 녹음하기 전까지는 옛 녹음(옛 이름)이 그대로 나옵니다. 2층 섬 대사는 위 표를 새 이름으로 고쳐 두었습니다.
@@ -121,7 +137,7 @@
 | courseQuiz2.mp3 | ✔ 두 색 조각 제자리 찾기 | ✔ Where does it belong? |
 | introLayer.mp3 | ✔ 이번엔 흰색이 있는 세 색 조각 4개를 아래에 넣어서 1층을 완성할 거야! | Now let's finish the bottom layer! |
 | introLayerNote.mp3 | ✔ 흰 십자 사이사이에 넣으면 1층 완성! 옆 첫 줄 색도 맞아. | ✔ Put the four three-color pieces with white between the cross pieces. The first row on each side matches too! |
-| introCornerDance1.mp3 | ✔ 세 색 조각을 쏙 넣는 마법 동작이 있어. 이름은 오른손 춤! 오른쪽 줄 올리고, 위 줄 밀고, 내리고, 당기고! | Let's learn the right-hand dance! Right side up, top left, right side down, top right! |
+| introCornerDance1.mp3 | ✔ 세 색 조각을 쏙 넣는 마법 동작이 있어. 이름은 오른손 춤! | Let's learn the right-hand dance! |
 | introCornerDance1Note.mp3 | ✔ 초록색이 있는 세 색 조각이 어떻게 움직이는지 잘 봐! | ✔ If the three-color piece is right above the spot to fill and white faces right, one dance pops it in! |
 | introCornerBring.mp3 | ✔ 세 색 조각이 다른 곳에 있으면 윗면을 돌려서 데려와! | ✔ If the three-color piece is somewhere else, turn the top to bring it over! |
 | cornerAsk.mp3 | ✔ 반짝이는 세 색 조각을 하늘색 자리에 넣어 봐! | ✔ Put the shiny three-color piece into the sky-blue spot! |
@@ -167,3 +183,4 @@
 | courseWhyTurnSlot.mp3 | ✔ 넣을 자리를 오른쪽 앞으로 돌리자! | ✔ Turn the spot to fill to the front-right! |
 
 - 2026-11-29: 위 표 한국어 47개를 새로 녹음해 교체함(audios/추가 → audios/audio_201~247, public/voice/<키>.mp3). 영어 음성은 아직 옛 녹음.
+- 2026-11-30: 1층 introCornerDance1("세 색 조각을 쏙 넣는 마법 동작이 있어. 이름은 오른손 춤!") 한국어를 새로 녹음해 교체함(audios/audio_299). 영어 음성은 새 문장으로 아직 녹음 전.

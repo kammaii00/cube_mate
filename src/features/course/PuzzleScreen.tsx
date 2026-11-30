@@ -1,10 +1,12 @@
 // 화면 연습 하나: 화면 속 큐브를 돌리기 버튼(또는 오른손 춤·미끄럼틀 춤)으로 돌려 반짝이는 조각을 제자리로 보낸다 (흰 꽃·흰 십자·1층·2층)
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import type { Face } from '../../core/faces';
 import { applyMove, type Move } from '../../core/moves';
 import { makePuzzle } from '../../course/makePuzzle';
 import { followCells } from '../../course/pieces';
-import { buttonMoves, danceMoves, isDance, nextButton, paintSlot, type PuzzleButton, type PuzzleKind } from '../../course/puzzle';
+import { cheerOf, danceCheer } from '../../course/cheer';
+import { DanceStrip } from './DanceStrip';
+import { buttonMoves, danceMoves, isDance, nextButton, paintSlot, type DanceButton, type PuzzleButton, type PuzzleKind } from '../../course/puzzle';
 import { WINS_PER_LEVEL } from '../../course/skills';
 import { useI18n, type MessageKey } from '../../i18n';
 import { Cube3D } from '../../render/Cube3D';
@@ -15,7 +17,8 @@ import { MoveIcon } from '../../widgets/MoveIcon';
 
 /** 화면 회전 한 번 시간, 오른손 춤 안의 회전 한 번 시간, 맞힌 뒤 다음으로 넘어가기 전 시간(ms) */
 const TURN_MS = 650;
-const DANCE_MS = 420;
+/** 춤 버튼(오른손 춤·미끄럼틀 춤) 안의 회전 한 번 시간(ms): 1층·2층 모두 같은 속도로, 버튼 안 구호 그림을 눈으로 따라갈 수 있게 */
+const DANCE_MS = 800;
 const DANCE_LEAD_MS = 150;
 const NEXT_MS = 1300;
 /** 이만큼 멀어지는 쪽으로 돌리면 눌러야 할 버튼을 반짝여 알려 준다 */
@@ -36,6 +39,7 @@ const TEXT: Record<PuzzleKind, { ask: MessageKey; right: MessageKey; away: Messa
   danceMore: { ...CORNER, tip: 'cornerTipDanceMore' },
   bring: { ...CORNER, tip: 'cornerTipBring' },
   slide1: { ...LAYER2, tip: 'layer2TipSlide1' },
+  slideFront: { ...LAYER2, tip: 'layer2TipSlide1' },
   slideChoose: { ...LAYER2, tip: 'layer2TipChoose' },
   slideMatch: { ...LAYER2, tip: 'layer2TipMatch' },
 };
@@ -80,12 +84,19 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
   /** 지금 모습, 반짝이는 칸, 남은 회전들(맨 앞이 지금 도는 것), 버튼 누르기 전 모습, 지금까지 누른 버튼들 */
   const [cube, setCube] = useState({ state: puzzle.state, cells: puzzle.cells, queue: [] as Move[], from: puzzle.state, id: 0, history: [] as PuzzleButton[], undoing: false, dance: false });
   const [away, setAway] = useState(0);
-  const [note, setNote] = useState<'away' | 'reset' | null>(null);
+  const [note, setNote] = useState<'away' | 'reset' | 'pair' | null>(null);
   const [done, setDone] = useState(false);
+  /** 방금 누른 춤 버튼 (큐브 아래에 그 춤의 동작 그림 줄을 보여 준다) */
+  const [formula, setFormula] = useState<DanceButton | null>(null);
+  /** 버튼 영역 높이: 버튼이 커졌다 접혀도 아래가 밀리지 않게 누를 때 잰 높이를 지킨다 */
+  const zoneRef = useRef<HTMLDivElement>(null);
+  const [lockHeight, setLockHeight] = useState(0);
   const move = cube.queue[0] ?? null;
   /** 순서대로 누르는 연습에서 지금까지 차례대로 눌렀는지 */
   const onTrack = cube.history.every((b, i) => b === puzzle.buttons[i]);
   const busy = !!move || done;
+  /** 춤 버튼 하나(미끄럼틀·오른손 춤)가 돌아가는 중이면 그 버튼이 커진다 */
+  const bigDance = !!formula && !!move;
 
   // 문제가 나오면 무엇을 할지 말해 준다
   useEffect(() => {
@@ -93,10 +104,21 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // 순서대로 누르는 춤 연습에서 i번째 버튼의 구호 (2층 짝꿍 이야기 / 1층 오른손 춤 한 번)
+  function cheerKey(i: number) {
+    if (puzzle.story) return cheerOf(puzzle.buttons as Move[], i);
+    return kind === 'dance1' ? danceCheer(puzzle.buttons[i] as Move) : null;
+  }
+
   // 버튼 하나를 누른다 (undo면 기록에서 빼고 거꾸로 돌리고, 아니면 기록에 더한다)
   function tap(button: PuzzleButton, undo = false) {
     if (busy) return;
     const history = undo ? cube.history.slice(0, -1) : [...cube.history, button];
+    setFormula(!undo && isDance(button) ? button : null);
+    if (!undo && isDance(button)) setLockHeight(zoneRef.current?.offsetHeight ?? 0);
+    // 짝꿍 이야기 춤: 버튼을 누를 때마다 큐비가 그 동작의 구호를 따라 부른다 (비켜! 올려! 돌아와! 내려!)
+    const cheer = !undo && puzzle.guided ? cheerKey(cube.history.length) : null;
+    if (cheer) say(cheer);
     setCube((c) => ({ ...c, queue: buttonMoves(button, undo), from: c.state, id: c.id + 1, history, undoing: undo, dance: isDance(button) }));
   }
 
@@ -121,6 +143,11 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
   // 순서대로 누르는 연습: 순서대로 다 눌렀으면 성공, 순서가 틀렸으면 되돌리라고 알려 준다
   function stepDone() {
     if (onTrack && cube.history.length === puzzle.buttons.length) return right();
+    // 짝꿍 이야기: 앞 4동작을 다 추면 꼭짓점 친구가 조각 옆에 왔다고 알려 준다
+    if (puzzle.story && onTrack && !cube.undoing && cube.history.length === 4) {
+      setNote('pair');
+      return say('layer2PairDone');
+    }
     if (cube.undoing || onTrack) return setNote(null);
     setAway((n) => n + 1);
     showNote('away');
@@ -145,6 +172,7 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
     if (busy) return;
     setCube((c) => ({ ...c, state: puzzle.state, cells: puzzle.cells, queue: [], id: c.id + 1, history: [], undoing: false }));
     setNote(null);
+    setFormula(null);
   }
 
   const last = cube.history[cube.history.length - 1];
@@ -153,7 +181,7 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
   const hint = done || move || puzzle.guided ? null : away >= HINT_AFTER ? nextButton(cube.state, puzzle) : null;
   const centers = { U: cube.state[4], F: cube.state[22], R: cube.state[13] } as { U: Face; F: Face; R: Face };
   const filled = wins + (done && (review || away < HINT_AFTER) ? 1 : 0);
-  const title = done ? text.right : note === 'away' ? text.away : note === 'reset' ? 'petalReset' : text.ask;
+  const title = done ? text.right : note === 'away' ? text.away : note === 'reset' ? 'petalReset' : note === 'pair' ? 'layer2PairDone' : text.ask;
   return (
     <>
       <div className="quiz-progress" aria-label={`${filled}/${WINS_PER_LEVEL}`}>
@@ -163,20 +191,40 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
         {/* 끌어서 뒤를 봐도 손을 떼면 처음 방향으로 돌아온다 (버튼 화살표가 보이는 방향과 맞아야 해서 고정하지 않는다) */}
         <Cube3D state={paintSlot(cube.state, puzzle.slot)} move={move} playId={cube.id} duration={cube.dance ? DANCE_MS : TURN_MS} lead={cube.dance ? DANCE_LEAD_MS : undefined} highlight={cube.cells} glow={!move} dim={false} onAnimationEnd={turned} />
       </div>
-      <Bubble tone={done ? 'good' : note ? 'warn' : 'normal'}>
+      <Bubble tone={done || note === 'pair' ? 'good' : note ? 'warn' : 'normal'}>
         <strong className="move-title">{t(title)}</strong>
         {!done && <small className="course-tip">{t(text.tip)}</small>}
       </Bubble>
-      <div className={`move-grid n${puzzle.buttons.length}${puzzle.buttons.some((b) => b === 'slideR') ? ' slides' : ''}`}>
-        {puzzle.buttons.map((b, i) => (
-          <button key={i} className={`move-btn${(puzzle.guided ? hintAt === i : hint === b) ? ' hint' : ''}${isDance(b) ? ' dance' : ''}`} disabled={busy} onClick={() => tap(b)} aria-label={t(buttonName(b))}>
-            <DanceIcons button={b} colors={centers} />
-            <small>{puzzle.guided ? `${i + 1}. ` : ''}{t(buttonName(b))}</small>
-          </button>
-        ))}
+      {/* 춤 버튼을 누르면 그 버튼만 커져서 동작 그림과 구호를 보여 주고 (지금 동작이 밝아진다), 다른 버튼은 춤이 끝날 때까지 사라진다 */}
+      <div className={`move-zone${puzzle.buttons.some(isDance) ? ' has-dance' : ''}`} ref={zoneRef} style={bigDance && lockHeight ? { minHeight: lockHeight } : undefined}>
+        {bigDance && formula ? (
+          <div className="dance-big">
+            <DanceStrip
+              steps={danceMoves(formula)}
+              words={danceMoves(formula).map((m, i) => t(formula === 'dance' ? danceCheer(m) : cheerOf(danceMoves(formula), i)))}
+              at={danceMoves(formula).length - cube.queue.length}
+              round={1}
+              rounds={1}
+              colors={centers}
+            />
+          </div>
+        ) : (
+        <div className={`move-grid n${puzzle.buttons.length}${puzzle.buttons.some((b) => b === 'slideR') ? ' slides' : ''}`}>
+          {puzzle.buttons.map((b, i) => (
+            <Fragment key={i}>
+              {/* 짝꿍 이야기: 앞 4개·뒤 4개 줄 위에 그 줄이 하는 일을 적는다 */}
+              {puzzle.story && i % 4 === 0 && <div className="story-label">{t(i === 0 ? 'pairCallLabel' : 'pairDownLabel')}</div>}
+              <button className={`move-btn${(puzzle.guided ? hintAt === i : hint === b) ? ' hint' : ''}${isDance(b) ? ' dance' : ''}`} disabled={busy} onClick={() => tap(b)} aria-label={t(buttonName(b))}>
+                <DanceIcons button={b} colors={centers} />
+                <small>{cheerKey(i) ? `${i + 1}. ${t(cheerKey(i)!)}` : `${puzzle.guided ? `${i + 1}. ` : ''}${t(buttonName(b))}`}</small>
+              </button>
+            </Fragment>
+          ))}
+        </div>
+        )}
       </div>
       <div className="view-buttons">
-        <button className={`btn small${note ? ' pulse' : ''}`} disabled={busy || !last} onClick={() => last && tap(last, true)}>↶ {t('petalUndo')}</button>
+        <button className={`btn small${note === 'away' || note === 'reset' ? ' pulse' : ''}`} disabled={busy || !last} onClick={() => last && tap(last, true)}>↶ {t('petalUndo')}</button>
         <button className={`btn small${note === 'reset' ? ' pulse' : ''}`} disabled={busy} onClick={restart}>{t('petalRestart')}</button>
         <button className="btn small" onClick={onIntro}>❓ {t('petalIntro')}</button>
       </div>

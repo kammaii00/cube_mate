@@ -44,9 +44,11 @@ const WHY: Record<GuideWhy, { key: MessageKey; slide?: SlideId }> = {
   edgeSlot: { key: 'courseWhyEdgeSlot', slide: 'slideMatch' },
   edgeTurnStuck: { key: 'courseWhyEdgeTurnStuck' },
   setupMatch: { key: 'courseWhySetupMatch', slide: 'slideMatch' },
-  edgeFront: { key: 'courseWhyEdgeFront', slide: 'slideRight' },
-  edgeRight: { key: 'courseWhyEdgeRight', slide: 'slideFront' },
+  edgeFront: { key: 'courseWhyEdgeFront', slide: 'pairCall' },
+  edgeRight: { key: 'courseWhyEdgeRight', slide: 'pairCallFront' },
   edgeStuck: { key: 'courseWhyEdgeStuck', slide: 'slideRight' },
+  pairDown: { key: 'layer2PairDone', slide: 'pairDown' },
+  pairDownFront: { key: 'layer2PairDone', slide: 'pairDownFront' },
 };
 
 /** 소개 장면의 이름 (화면 연습 레벨 이름과 같다) */
@@ -55,6 +57,7 @@ const SLIDE_NAME: Partial<Record<SlideId, MessageKey>> = {
   crossDrop: 'coursePuzzle_drop', crossMatch: 'coursePuzzle_match',
   cornerDance1: 'coursePuzzle_dance1', cornerDanceMore: 'coursePuzzle_danceMore', cornerBring: 'coursePuzzle_bring',
   slideRight: 'moveName_slideR', slideFront: 'moveName_slideF', slideMatch: 'coursePuzzle_slideMatch',
+  pairCall: 'pairCallLabel', pairDown: 'pairDownLabel', pairCallFront: 'pairCallLabel', pairDownFront: 'pairDownLabel',
 };
 
 // 묶음 하나의 이유 문구 키

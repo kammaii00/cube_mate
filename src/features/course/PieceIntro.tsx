@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { SOLVED } from '../../core/faces';
 import { applyMove, invertMove, type Move } from '../../core/moves';
+import { cheerOf, danceCheer } from '../../course/cheer';
 import { glideState } from '../../course/glide';
 import { followCells, homeFace } from '../../course/pieces';
 import type { Face } from '../../core/faces';
@@ -10,6 +11,7 @@ import { Cube3D } from '../../render/Cube3D';
 import { isSpeaking, useSay } from '../../voice/voice';
 import { Bubble } from '../../widgets/Bubble';
 import { ColorDots } from '../../widgets/ColorDots';
+import { DanceStrip } from './DanceStrip';
 import { SLIDES, type Slide, type SlideId } from './introSlides';
 import { useCounting, usePairFlash } from './useCellFlash';
 
@@ -58,6 +60,29 @@ function waitStill(slide: Slide, step: number, next: () => void): () => void {
     next();
   }, 100);
   return () => clearInterval(timer);
+}
+
+// 춤 동작 그림 줄: 보여 줄 동작들(준비 동작 뒤, 한 번 분량)을 그리고 지금 동작을 밝힌다. 칸 크기는 늘 같다
+function IntroStrip({ slide, step, state }: { slide: Slide; step: number; state: string }) {
+  const { t } = useI18n();
+  const from = slide.stripFrom ?? 0;
+  const len = slide.stripLen ?? slide.moves.length - from;
+  const steps = slide.moves.slice(from, from + len);
+  const idx = step - from;
+  const finished = step >= slide.moves.length;
+  const words = slide.strip === 'number' ? undefined : steps.map((m, i) => t(slide.strip === 'dance' ? danceCheer(m) : cheerOf(steps, i)));
+  return (
+    <div className="intro-strip">
+      <DanceStrip
+        steps={steps}
+        words={words}
+        at={finished ? len : idx < 0 ? -1 : idx % len}
+        round={idx < 0 ? 1 : Math.floor(idx / len) + 1}
+        rounds={Math.ceil((slide.moves.length - from) / len)}
+        colors={{ U: state[4] as Face, F: state[22] as Face, R: state[13] as Face }}
+      />
+    </div>
+  );
 }
 
 // 소개를 한 장씩 보여 주고, 마지막 장에서 "시작하기"로 끝낸다
@@ -165,10 +190,13 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
           sticky={!!slide.flip}
           view={slide.flip ? { kind: 'flip', id: k + 1 } : null}
           flash={countFlash ?? pairFlash ?? hintFlash ?? flash}
+          marks={slide.point && view.step === 0 && !view.move && !view.gliding ? { piece: slide.point.cells, label: { text: t(slide.point.label) } } : null}
           onAnimationEnd={turned}
         />
         <button className="intro-replay" onClick={restart} aria-label={t('guideReplay')}>↺</button>
       </div>
+      {/* 춤 동작 그림 줄: 연습 화면의 버튼과 같은 그림을 늘어놓고 지금 동작만 밝힌다 */}
+      {slide.strip && <IntroStrip slide={slide} step={view.step} state={view.state} />}
       <Bubble>
         {counting ? (
           <strong className="move-title intro-count">

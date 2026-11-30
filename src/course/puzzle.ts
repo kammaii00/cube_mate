@@ -9,10 +9,10 @@ export type CrossKind = 'drop' | 'match';
 /** 1층 섬: 오른손 춤 한 번 / 들어갈 때까지 여러 번 / 자리 위로 데려와서 춤 */
 export type CornerKind = 'dance1' | 'danceMore' | 'bring';
 /** 2층 섬: 미끄럼틀 춤 한 번 / 오른쪽·앞 골라 보내기 / 윗면 돌려 색 맞추고 보내기 */
-export type Layer2Kind = 'slide1' | 'slideChoose' | 'slideMatch';
+export type Layer2Kind = 'slide1' | 'slideFront' | 'slideChoose' | 'slideMatch';
 export type PuzzleKind = PetalKind | CrossKind | CornerKind | Layer2Kind;
 
-/** 버튼 하나: 한 면 돌리기, 또는 춤 하나를 한 번에 (오른손 춤, 오른쪽·앞 미끄럼틀 춤) */
+/** 버튼 하나: 한 면 돌리기, 또는 춤 하나를 한 번에 (오른손 춤, 오른쪽·왼쪽 미끄럼틀 춤) */
 export type DanceButton = 'dance' | 'slideR' | 'slideF';
 export type PuzzleButton = Move | DanceButton;
 export const DANCE: Move[] = ['R', 'U', "R'", "U'"];
@@ -42,6 +42,8 @@ export interface Puzzle {
   buttons: PuzzleButton[];
   /** 조각이 들어갈 빈자리 칸 (비어 있는 동안 하늘색으로 칠한다) */
   slot?: number[];
+  /** 미끄럼틀 춤 짝꿍 이야기: 8버튼을 "① 꼭짓점 친구 불러오기 / ② 손잡고 같이 내려가기" 두 줄로 나눠 보여 준다 */
+  story?: boolean;
   /** true면 buttons를 그 순서대로 하나씩 다 눌러야 성공: 차례인 버튼이 처음부터 늘 반짝인다 (오른손 춤을 한 동작씩 배울 때) */
   guided?: boolean;
   /** 다 됐는지 */

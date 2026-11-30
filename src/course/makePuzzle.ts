@@ -7,7 +7,7 @@ import type { CornerKind, CrossKind, Layer2Kind, PetalKind, Puzzle, PuzzleKind }
 
 const PETALS: PuzzleKind[] = ['side', 'bottom', 'busy'];
 const CROSSES: PuzzleKind[] = ['drop', 'match'];
-const LAYER2: PuzzleKind[] = ['slide1', 'slideChoose', 'slideMatch'];
+const LAYER2: PuzzleKind[] = ['slide1', 'slideFront', 'slideChoose', 'slideMatch'];
 
 // 종류에 맞는 문제 하나를 만든다
 export function makePuzzle(kind: PuzzleKind, rand = Math.random): Puzzle {

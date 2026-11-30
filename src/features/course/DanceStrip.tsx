@@ -8,6 +8,8 @@ import { MoveIcon } from '../../widgets/MoveIcon';
 interface Props {
   /** 춤 동작들 (없으면 오른손 춤) */
   steps?: Move[];
+  /** 동작마다 번호 대신 보여 줄 구호 (미끄럼틀 춤) */
+  words?: string[];
   /** 지금 동작 번호 (0부터) */
   at: number;
   /** 몇 번째 춤인지와 모두 몇 번 추는지 */
@@ -18,14 +20,14 @@ interface Props {
 }
 
 // 춤 동작 칸들을 번호와 함께 그리고, 지금 칸만 반짝인다
-export function DanceStrip({ steps = DANCE, at, round, rounds, colors }: Props) {
+export function DanceStrip({ steps = DANCE, words, at, round, rounds, colors }: Props) {
   const { t } = useI18n();
   return (
     <div className="dance-strip">
       {steps.map((m, i) => (
         <span key={i} className={`dance-step${i === at ? ' now' : i < at ? ' done' : ''}`}>
           <MoveIcon move={m} colors={colors} size={34} />
-          <small>{i + 1}</small>
+          <small>{words ? words[i] : i + 1}</small>
         </span>
       ))}
       {rounds > 1 && <small className="dance-round">{t('courseWhyDanceNow', { r: round, n: rounds })}</small>}

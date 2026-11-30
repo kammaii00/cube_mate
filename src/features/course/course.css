@@ -107,7 +107,8 @@ html.at-sea body { background: #8fd6f5 url("data:image/svg+xml,%3Csvg xmlns='htt
 .dance-strip { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 .dance-step { display: flex; flex-direction: column; align-items: center; padding: 2px 4px; border: 2px solid transparent; border-radius: 10px; opacity: 0.5; }
 .dance-step small { font: 400 12px var(--display); }
-.dance-step.done { opacity: 0.8; }
+/* (전체 화면용 .done 규칙의 간격·가운데 정렬이 섞여 들어오지 않게 막는다) */
+.dance-step.done { opacity: 0.8; gap: 0; justify-content: flex-start; }
 .dance-step.now { opacity: 1; border-color: var(--ink); background: #fff4b8; animation: btn-glow 1s ease-in-out infinite; }
 .dance-round { font: 400 13px var(--display); color: var(--ink); }
 /* 단계 제목: 새 단계 전에 가운데에 크게 떴다가 사라진다 */
@@ -127,3 +128,21 @@ html.at-sea body { background: #8fd6f5 url("data:image/svg+xml,%3Csvg xmlns='htt
 .color-dots > span { border-radius: 50%; border: 2px solid #1b2440; box-sizing: border-box; }
 .intro-count { font-size: 1.6em; }
 .friend-kind { font-weight: 800; font-size: 1.15em; margin: 4px 0; }
+/* 2층 짝꿍 이야기: 8버튼 두 줄 위의 설명 (① 꼭짓점 친구 불러오기 / ② 손잡고 같이 내려가기) */
+.story-label { grid-column: 1 / -1; font: 400 13px var(--display); color: var(--ink); text-align: left; padding: 0 4px; margin-bottom: -4px; }
+/* 소개 장면의 춤 동작 그림 줄: 4칸씩 줄지은 고정 칸 (밝아져도 칸·줄 높이가 변하지 않는다) */
+.intro-strip { min-height: 62px; }
+.intro-strip .dance-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 0; align-items: start; }
+.intro-strip .dance-step { height: 62px; justify-content: flex-start; }
+.intro-strip .dance-step small { white-space: nowrap; }
+.intro-strip .dance-round { grid-column: 1 / -1; text-align: center; }
+/* 연습 화면에서 춤 버튼을 누르면 그 버튼만 커진다: 4칸씩 줄지은 고정 칸에 동작 그림과 구호 (버튼 영역 높이는 그대로 지킨다) */
+.move-zone { display: flex; flex-direction: column; justify-content: center; }
+.move-zone.has-dance { min-height: 116px; }
+.dance-big { border: 3px solid var(--ink); border-radius: 16px; background: #fff4b8; box-shadow: 0 4px 0 var(--ink); padding: 8px 6px; }
+.dance-big .dance-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin-top: 0; align-items: start; }
+.dance-big .dance-step { height: 46px; padding: 1px 2px; justify-content: flex-start; background: transparent; }
+.dance-big .dance-step svg { width: 26px; height: 26px; }
+.dance-big .dance-step.now { background: #fff; }
+.dance-big .dance-step small { white-space: nowrap; line-height: 1.1; }
+.dance-step svg { flex: none; }

@@ -28,7 +28,7 @@ interface Props {
  * 조각 알기: 모서리 찾기 전엔 가운데·모서리, 꼭짓점 찾기 전엔 꼭짓점, 집 찾기 전엔 집.
  * 흰 꽃: 흰 꽃 모습과 옆 꽃잎 올리기, 아래 꽃잎, 자리 비우기.
  * 흰 십자: 흰 십자 모습과 꽃잎 내리기, 색 맞춰 내리기. 1층: 1층 모습과 오른손 춤 한 번, 여러 번, 데려와서 춤.
- * 2층: 2층 모습과 오른쪽 미끄럼틀 춤, 앞 미끄럼틀 춤, 색 맞춰 보내기 */
+ * 2층: 2층 모습·스르르 미끄럼틀·세 색 친구 불러오기·손잡고 내려가기, 오른쪽·왼쪽 미끄럼틀 규칙, 색 맞춰 보내기 */
 const INTRO: Record<number, SlideId[]> = {
   0: ['center', 'edge'],
   1: ['corner'],
@@ -41,9 +41,10 @@ const INTRO: Record<number, SlideId[]> = {
   30: ['layer', 'cornerDance1'],
   31: ['cornerDanceMore'],
   32: ['cornerBring'],
-  40: ['layer2', 'slideGlide', 'slideRight'],
-  41: ['slideFront'],
-  42: ['slideMatch'],
+  40: ['layer2', 'slideGlide', 'pairCall', 'pairDown'],
+  41: ['slideGlideFront', 'pairCallFront', 'pairDownFront'],
+  42: ['slideRight', 'slideFront'],
+  43: ['slideMatch'],
 };
 const introId = (island: number, level: number) => island * 10 + level;
 /** 진짜 큐브 연습에서 막혔을 때 다시 볼 소개 (섬마다 화면 연습에서 배운 방법들) */
@@ -51,7 +52,7 @@ const REVIEW: Record<number, SlideId[]> = {
   1: ['petalSide', 'petalBottom', 'petalBusy'],
   2: ['crossDrop', 'crossMatch'],
   3: ['cornerDance1', 'cornerDanceMore', 'cornerBring'],
-  4: ['slideRight', 'slideFront', 'slideMatch'],
+  4: ['pairCall', 'pairDown', 'pairCallFront', 'pairDownFront', 'slideRight', 'slideFront', 'slideMatch'],
 };
 
 /** 단계 제목 카드 옵션 */
@@ -199,7 +200,10 @@ export function CourseScreen({ onHome }: Props) {
       {phase.name === 'title' && (
         <LevelTitle island={phase.island} level={phase.level} nextUp={!!phase.nextUp} newIsland={!!phase.newIsland} onDone={() => play(phase.island, phase.level)} />
       )}
-      {phase.name === 'intro' && <PieceIntro slides={INTRO[introId(phase.island, phase.level)]} onDone={() => introDone(phase.island, phase.level)} />}
+      {phase.name === 'intro' && (
+        // 소개 끝 버튼: 조각 알기 섬은 "찾으러 가자!", 다른 섬은 "해 보자!" (화면 연습으로 간다)
+        <PieceIntro slides={INTRO[introId(phase.island, phase.level)]} onDone={() => introDone(phase.island, phase.level)} doneLabel={ISLANDS[phase.island].kind === 'quiz' ? 'introStart' : 'introTry'} />
+      )}
       {phase.name === 'play' && puzzleOf(ISLANDS[phase.island], phase.level) && (
         <PuzzleScreen
           key={phase.no}
