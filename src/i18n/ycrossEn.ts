@@ -10,7 +10,7 @@ export const ycrossEn: Record<keyof typeof ycrossKo, string> = {
   coursePuzzle_sandwichDot: 'Only the center is yellow',
   moveName_sandwich: '🥪 Sandwich dance',
   introYCross: "Now let's make a yellow cross on top of the third layer!",
-  introHold: 'Holding the cube the right way is important!',
+  introHold: 'Holding the cube the right way is important! Look at the top of the cube!',
   introHoldNote: 'Hold it so there is yellow on your left and no yellow on your side!',
   introHoldDot: 'If only the center is yellow, you can hold it any way!',
   introSandwich: 'This is the sandwich dance that makes the yellow cross!',

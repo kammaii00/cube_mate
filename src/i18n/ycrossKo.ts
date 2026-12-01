@@ -10,7 +10,7 @@ export const ycrossKo = {
   moveName_sandwich: '🥪 샌드위치 춤',
   // 첫 레슨 소개: 목표 → 바르게 잡기(왼쪽 가운데 노랑, 내 쪽 가운데 노랑 아님) → 가운데만 노랄 때 → 샌드위치 춤
   introYCross: '이번엔 3층 윗면에 노란 십자를 만들 거야!',
-  introHold: '큐브를 바르게 잡는 게 중요해!',
+  introHold: '큐브를 바르게 잡는 게 중요해! 큐브의 위쪽을 잘 봐!',
   introHoldNote: '왼쪽에 노란색이 있고, 내 쪽에는 노란색이 없게 잡아!',
   introHoldDot: '가운데만 노란색이면 아무렇게나 잡아도 돼!',
   introSandwich: '노란 십자를 만들어 주는 샌드위치 춤이야!',
