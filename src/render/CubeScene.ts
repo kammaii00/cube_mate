@@ -9,10 +9,6 @@ import { Pointer } from './pointer';
 import { StickerGlow } from './glow';
 import { LayerOutline } from './outline';
 
-/** 윗면을 보여 줄 때 큐브를 앞으로 기울이는 각도 (라디안, 노란 십자 '위쪽을 잘 봐') */
-const TOP_PITCH = 0.8;
-/** 윗면을 보여 줄 때 앞면이 정면(아래쪽)에 오게 돌리는 각도 (라디안: 처음 보는 비스듬한 방향을 바로잡는다) */
-const TOP_YAW = Math.PI / 4;
 
 const UNSET_COLOR = '#b9c4d6';
 /** 'S' 칸 색: 누를 수 있는 빈자리 (연한 하늘색) */
@@ -27,6 +23,9 @@ const SOFT_PULSE_COLOR = new THREE.Color('#3fa2e3');
 const DIM_COLOR = new THREE.Color('#8a94ad');
 const VIEW_DIRECTION = new THREE.Vector3(0.62, 0.55, 0.9).normalize();
 const VIEW_POSITION = VIEW_DIRECTION.clone().multiplyScalar(9.8);
+/** 윗면을 정면으로 보여 줄 때의 큐브 방향 (노란 십자 '위쪽을 잘 봐'): 윗면이 카메라를 똑바로 보고, 앞면이 화면 아래쪽에 오게.
+ * 위(0,1,0)를 앞으로 pitch만큼 기울인 뒤 yaw만큼 돌리면 카메라 방향이 되도록 고른다 */
+const TOP_VIEW = { yaw: Math.atan2(VIEW_DIRECTION.x, VIEW_DIRECTION.z), pitch: Math.acos(VIEW_DIRECTION.y) };
 /** 화살표만 먼저 보여주고 회전을 시작하기까지 기다리는 시간(ms) */
 const LEAD_TIME = 800;
 /** 반짝임 먼저 보여주기: 돌릴 줄 테두리만 반짝이는 시간(ms), 그 뒤 화살표가 나오고 조금 있다 돈다 */
@@ -102,6 +101,8 @@ export class CubeScene {
   private drag = { yaw: 0, pitch: 0, active: false, x: 0, y: 0 };
   /** true면 끌어서 돌린 방향을 손을 떼도 그대로 둔다 (퀴즈에서 뒤쪽 조각을 누를 수 있게) */
   private sticky = false;
+  /** 끌어 돌리다 손을 떼면 돌아갈 방향 (윗면 보기처럼 고정된 보기일 때만, 아니면 null) */
+  private viewHome: { yaw: number; pitch: number } | null = null;
   /** 흐리게 하지 않고 늘 밝게 둘 칸 (예: 꽃잎 소개의 노란 가운데와 꽃잎 자리) */
   private bright = new Set<number>();
   /** 버튼으로 돌려 보기할 때 부드럽게 따라갈 목표 방향 (sticky일 때만) */
@@ -199,7 +200,8 @@ export class CubeScene {
   private onUp = (e: PointerEvent): void => {
     const tapped = this.drag.active && this.press.moved < 8;
     this.drag.active = false;
-    this.viewGoal = { yaw: this.drag.yaw, pitch: this.drag.pitch };
+    // 고정 보기(윗면 보기)면 손을 떼면 그 방향으로 돌아가고, 아니면 끈 방향을 그대로 둔다
+    this.viewGoal = this.viewHome ?? { yaw: this.drag.yaw, pitch: this.drag.pitch };
     if (tapped && this.pickListener && e.type === 'pointerup') {
       const cell = this.pickAt(e.clientX, e.clientY);
       if (cell !== null) this.pickListener(cell);
@@ -209,14 +211,18 @@ export class CubeScene {
   // 끌어서 돌린 방향을 그대로 둘지 정한다 (끄면 처음 방향으로 돌아간다)
   setSticky(on: boolean): void {
     this.sticky = on;
-    if (!on) this.viewGoal = { yaw: 0, pitch: 0 };
+    if (!on) {
+      this.viewGoal = { yaw: 0, pitch: 0 };
+      this.viewHome = null;
+    }
   }
 
   // 버튼으로 큐브 보는 방향을 바꾼다: 옆으로 90°, 위아래 뒤집기, 윗면이 잘 보이게 앞으로 기울이기, 처음 방향
   turnView(kind: 'side' | 'flip' | 'top' | 'reset'): void {
     const goal = this.viewGoal;
+    this.viewHome = kind === 'top' ? TOP_VIEW : null;
     if (kind === 'reset') this.viewGoal = { yaw: 0, pitch: 0 };
-    else if (kind === 'top') this.viewGoal = { yaw: TOP_YAW, pitch: TOP_PITCH };
+    else if (kind === 'top') this.viewGoal = TOP_VIEW;
     else if (kind === 'side') this.viewGoal = { ...goal, yaw: goal.yaw + Math.PI / 2 };
     else this.viewGoal = { ...goal, pitch: Math.abs(goal.pitch) > 1 ? 0 : Math.PI };
   }
