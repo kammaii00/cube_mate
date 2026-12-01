@@ -69,9 +69,6 @@ export function makeYCross(kind: YCrossKind, rand = Math.random): Puzzle {
   return { ...base, distance: (s) => stepsTo(s, buttons, isYellowCross, kind === 'sandwichDot' ? 7 : 5) };
 }
 
-/** 노란 모양 순서 (샌드위치 춤을 출 때마다 다음으로) */
-export const YSHAPES: YShape[] = ['dot', 'l', 'line', 'cross'];
-
 // 배운 방법(윗면 돌려 맞춰 잡고 샌드위치 춤)으로 노란 십자까지 가는 회전들 (소개 장면용)
 export function ycrossPath(state: string): Move[] {
   const buttons: PuzzleButton[] = ['U', "U'", 'sandwich'];

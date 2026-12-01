@@ -163,10 +163,3 @@ html.at-sea body { background: #8fd6f5 url("data:image/svg+xml,%3Csvg xmlns='htt
 .dance-strip.sandwich .dance-round { flex-basis: 100%; }
 .dance-icons.sandwich { flex-direction: row; align-items: center; gap: 1px; }
 .dance-icons-group { display: flex; border: 2px dashed #e08a00; border-radius: 8px; padding: 1px; }
-/* 노란 모양 그림 줄: 점 → 꺾인 모양 → 막대 → 십자, 지금 모양만 밝게 */
-.yshape-row { display: flex; justify-content: center; align-items: center; gap: 2px; margin: 2px 0; }
-.yshape-wrap { display: flex; align-items: center; gap: 2px; }
-.yshape-arrow { font-size: 11px; opacity: 0.7; white-space: nowrap; }
-.yshape { display: flex; flex-direction: column; align-items: center; padding: 3px 4px; border: 2px solid transparent; border-radius: 10px; opacity: 0.45; }
-.yshape small { font: 400 11px var(--display); white-space: nowrap; }
-.yshape.now { opacity: 1; border-color: var(--ink); background: #fff4b8; }

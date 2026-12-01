@@ -53,8 +53,6 @@ export interface Slide {
   /** 그림 줄에 보여 줄 동작: moves 중 몇 번째부터(앞의 준비 동작은 뺀다), 몇 개씩(여러 번 반복하는 춤은 한 번 분량) */
   stripFrom?: number;
   stripLen?: number;
-  /** 큐브 아래에 노란 모양 그림 줄(점 → 꺾인 모양 → 막대 → 십자)을 보여 주고 지금 모양을 밝힌다 (노란 십자 섬) */
-  shapes?: boolean;
   /** 작은 글씨(…Note) 문구가 없는 장면 */
   noNote?: boolean;
   /** 작은 글씨 문구를 …Note 대신 이 문구로 (같은 큰 글씨를 다른 장면에서 쓸 때) */
@@ -144,21 +142,24 @@ const ycross = (setup: Move[], moves: Move[], from = 0, fast = false) => {
   return { base, cells: yellowCells(base), moves, finish: yellowCells(applyMoves(base, moves)), vivid: true, ...speed, strip: 'cheer' as const, stripFrom: from, stripLen: SANDWICH.length };
 };
 
-/** 노란 십자 소개: 가로 막대에서 옆(앞·뒤)을 보는 노란 두 색 조각 둘이 차례로 제자리에서 뒤집혀 노란색이 위로 온다 */
-const yflip = () => {
-  const base = yellowEdgesOnly(applyMoves(YELLOW_UP, UNSANDWICH));
-  const pieces = [[7, 19], [1, 46]];
-  return { base, cells: pieces.flat(), moves: [], glide: pieces.map((p) => ({ from: p, to: p })), finish: [1, 3, 5, 7], calm: true, vivid: true };
+/** 노란 점 모습(가운데만 노랑): 다 맞춘 모습에서 샌드위치 춤 두 번 → 윗면 한 번 → 춤 한 번 */
+const DOT_SETUP: Move[] = [...SANDWICH, ...SANDWICH, 'U', ...SANDWICH];
+/** 바르게 잡은 모습: 왼쪽 가운데와 뒤 가운데가 노랑 (십자에서 샌드위치 춤을 두 번 거꾸로) */
+const HELD_SETUP: Move[] = [...UNSANDWICH, ...UNSANDWICH];
+/** 바르게 잡기에서 보는 두 칸: 왼쪽 가운데(노랑이어야 함)와 내 쪽(앞) 가운데(노랑이 아니어야 함) */
+const HOLD_CELLS = [3, 7];
+
+// 멈춘 그림 한 장 (노란 칸만 색, 말하는 동안 hint 칸이 깜빡인다)
+const ystill = (setup: Move[], hint?: number[]) => {
+  const base = yellowEdgesOnly(applyMoves(YELLOW_UP, setup));
+  return { base, cells: yellowCells(base), moves: [], vivid: true, hint };
 };
 
-/** 노란 점 모습: 다 맞춘 모습에서 샌드위치 춤 두 번 → 윗면 한 번 → 춤 한 번 */
-const DOT_SETUP: Move[] = [...SANDWICH, ...SANDWICH, 'U', ...SANDWICH];
-
-/** 노란 모양 네 가지 소개: 점에서 배운 방법대로 춤추며 꺾인 모양 → 막대 → 십자로 바뀌는 모습 (아래 그림 줄이 지금 모양을 밝힌다) */
-const yshapes = () => {
+/** 가운데만 노랄 때: 아무 데서나 춤추고, 그다음은 바르게 잡고 또 춤 (배운 방법대로 십자까지, 그림 줄 없이 빠르게) */
+const ydot = () => {
   const base = yellowEdgesOnly(applyMoves(YELLOW_UP, DOT_SETUP));
   const moves = ycrossPath(base);
-  return { base, cells: yellowCells(base), moves, finish: yellowCells(applyMoves(base, moves)), vivid: true, fast: true, shapes: true };
+  return { base, cells: yellowCells(base), moves, finish: yellowCells(applyMoves(base, moves)), vivid: true, fast: true, hint: [4] };
 };
 
 export const SLIDES = {
@@ -190,11 +191,12 @@ export const SLIDES = {
   slideFront: { ...slide(SLIDE_FRONT, [], F_CENTER), text: 'introSlideFront' },
   slideMatch: { ...slide(SLIDE_RIGHT, ['U']), text: 'introSlideMatch' },
   // 노란 십자 첫 레슨: ① 목표(막대에서 옆 노란색이 뒤집혀 십자) → ② 그걸 해 주는 샌드위치 춤 → ③ 막대가 아니어도 춤출 때마다 모양이 바뀜
-  ycFlip: { ...yflip(), shapes: true, text: 'introYCross', note: 'introYFlip' },
-  ycSandwich: { ...ycross(UNSANDWICH, SANDWICH), shapes: true, text: 'introSandwich' },
-  ycShapes: { ...yshapes(), text: 'introShapes' },
-  ycHoldLine: { ...ycross([...UNSANDWICH, 'U'], ["U'", ...SANDWICH], 1), text: 'introHoldLine' },
-  ycHoldL: { ...ycross([...UNSANDWICH, ...UNSANDWICH, 'U'], ["U'", ...SANDWICH, ...SANDWICH], 1, true), text: 'introHoldL' },
-  ycDot: { ...ycross(DOT_SETUP, SANDWICH), shapes: true, text: 'introDot' },
+  // 노란 십자 첫 레슨: 목표 → 바르게 잡기(왼쪽 가운데 노랑, 내 쪽 가운데 노랑 아님) → 가운데만 노랄 때 → 샌드위치 춤(십자가 될 때까지)
+  ycGoal: { ...ystill([]), cells: [1, 3, 4, 5, 7], noNote: true, text: 'introYCross' },
+  ycHold: { ...ystill(HELD_SETUP, HOLD_CELLS), text: 'introHold' },
+  ycHoldDot: { ...ystill(DOT_SETUP, [4]), noNote: true, text: 'introHoldDot' },
+  ycSandwich: { ...ycross(HELD_SETUP, [...SANDWICH, ...SANDWICH]), text: 'introSandwich' },
+  ycHoldTurn: { ...ycross([...HELD_SETUP, 'U'], ["U'", ...SANDWICH, ...SANDWICH], 1, true), hint: HOLD_CELLS, text: 'introHoldTurn' },
+  ycDot: { ...ydot(), text: 'introDot' },
 } satisfies Record<string, Slide>;
 export type SlideId = keyof typeof SLIDES;
