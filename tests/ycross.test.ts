@@ -33,9 +33,9 @@ describe('샌드위치 춤', () => {
 });
 
 describe('노란 십자 화면 연습', () => {
-  it('춤 한 번 문제는 6버튼을 차례로 누르면 노란 십자', () => {
+  it('춤 한 번 문제는 기울여 · 오른손 춤 · 세워 3버튼을 차례로 누르면 노란 십자', () => {
     const puzzle = makeYCross('sandwich1', seeded(2));
-    expect(puzzle.buttons).toHaveLength(6);
+    expect(puzzle.buttons).toEqual(['F', 'dance', "F'"]);
     expect(puzzle.goal(puzzle.state)).toBe(false);
     expect(puzzle.goal(puzzle.buttons.reduce((s, b) => press(s, b), puzzle.state))).toBe(true);
   });

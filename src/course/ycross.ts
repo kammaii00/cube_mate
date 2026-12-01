@@ -39,9 +39,9 @@ export function yellowCells(state: string): number[] {
   return [...state].flatMap((c, i) => (c === YELLOW && i % 9 !== 4 ? [i] : []));
 }
 
-/** 종류마다 누를 수 있는 버튼: 춤 한 번은 샌드위치 춤을 6동작으로 나눠 차례로, 나머지는 윗면 돌리기와 샌드위치 춤 */
+/** 종류마다 누를 수 있는 버튼: 춤 한 번은 기울여 · 오른손 춤(한 덩어리) · 세워 차례로, 나머지는 윗면 돌리기와 샌드위치 춤 */
 const BUTTONS: Record<YCrossKind, PuzzleButton[]> = {
-  sandwich1: SANDWICH,
+  sandwich1: ['F', 'dance', "F'"],
   sandwichHold: ['U', "U'", 'sandwich'],
   sandwichDot: ['U', "U'", 'sandwich'],
 };
@@ -64,7 +64,7 @@ export function makeYCross(kind: YCrossKind, rand = Math.random): Puzzle {
   const cells = yellowCells(state);
   const buttons = BUTTONS[kind];
   const base = { kind, state, cells, slot: TOP_EDGES, buttons, goal: isYellowCross };
-  // 춤 한 번(동작 나눔): 버튼 6개를 차례로 다 눌러야 성공
+  // 춤 한 번(동작 나눔): 버튼 3개(기울여 · 오른손 춤 · 세워)를 차례로 다 눌러야 성공
   if (kind === 'sandwich1') return { ...base, guided: true, distance: (s) => (isYellowCross(s) ? 0 : 1) };
   return { ...base, distance: (s) => stepsTo(s, buttons, isYellowCross, kind === 'sandwichDot' ? 7 : 5) };
 }

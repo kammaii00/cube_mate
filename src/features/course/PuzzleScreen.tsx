@@ -129,7 +129,10 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
 
   // 순서대로 누르는 춤 연습에서 i번째 버튼의 구호 (2층 짝꿍 이야기 / 1층 오른손 춤 한 번)
   function cheerKey(i: number) {
-    return puzzle.guided ? stepCheers(puzzle.buttons as Move[])[i] : null;
+    if (!puzzle.guided) return null;
+    // 춤 버튼이 섞인 차례 연습(샌드위치 춤: 기울여 · 오른손 춤 · 세워)은 앞뒤 한 줄 돌리기에만 구호, 춤 버튼은 춤 이름
+    if (puzzle.buttons.some(isDance)) return puzzle.buttons[i] === 'F' ? 'cheerTilt' : puzzle.buttons[i] === "F'" ? 'cheerStand' : null;
+    return stepCheers(puzzle.buttons as Move[])[i];
   }
 
   // 버튼 하나를 누른다 (undo면 기록에서 빼고 거꾸로 돌리고, 아니면 기록에 더한다)
@@ -231,7 +234,7 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
             />
           </div>
         ) : (
-        <div className={`move-grid n${puzzle.buttons.length}${puzzle.buttons.some((b) => b === 'slideR') ? ' slides' : ''}`}>
+        <div className={`move-grid n${puzzle.buttons.length}${puzzle.buttons.some((b) => b === 'slideR') ? ' slides' : ''}${isDance(puzzle.buttons[1] ?? 'U') && puzzle.buttons.length === 3 ? ' mid' : ''}`}>
           {puzzle.buttons.map((b, i) => (
             <Fragment key={i}>
               {/* 짝꿍 이야기: 앞 4개·뒤 4개 줄 위에 그 줄이 하는 일을 적는다 */}
