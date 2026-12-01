@@ -14,7 +14,7 @@ export const ycrossEn: Record<keyof typeof ycrossKo, string> = {
   introHoldNote: 'Hold it so there is yellow on your left and no yellow on your side!',
   introHoldDot: 'If only the center is yellow, you can hold it any way!',
   introSandwich: 'This is the sandwich dance that makes the yellow cross!',
-  introSandwichNote: 'Tilt! Right-hand dance! Stand! Repeat until you get the cross!',
+  introSandwichNote: 'Repeat until you get the cross!',
   introHoldTurn: 'If it faces the wrong way, turn the top to hold it right!',
   introHoldTurnNote: 'Yellow on the left, no yellow on your side!',
   introDot: 'If only the center is yellow, dance anywhere!',

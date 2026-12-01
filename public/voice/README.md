@@ -135,7 +135,7 @@
 | introHoldNote.mp3 | 왼쪽에 노란색이 있고, 내 쪽에는 노란색이 없게 잡아! | Hold it so there is yellow on your left and no yellow on your side! |
 | introHoldDot.mp3 | 가운데만 노란색이면 아무렇게나 잡아도 돼! | If only the center is yellow, you can hold it any way! |
 | introSandwich.mp3 | 노란 십자를 만들어 주는 샌드위치 춤이야! | This is the sandwich dance that makes the yellow cross! |
-| introSandwichNote.mp3 | 기울여! 오른손 춤! 세워! 십자가 될 때까지 반복! | Tilt! Right-hand dance! Stand! Repeat until you get the cross! |
+| introSandwichNote.mp3 | 십자가 될 때까지 반복해! | Repeat until you get the cross! |
 | introHoldTurn.mp3 | 방향이 다르면 윗면을 돌려서 바르게 잡아! | If it faces the wrong way, turn the top to hold it right! |
 | introHoldTurnNote.mp3 | 왼쪽은 노랑, 내 쪽은 노랑이 아니게! | Yellow on the left, no yellow on your side! |
 | introDot.mp3 | 가운데만 노란색이면 아무 데서나 춤! | If only the center is yellow, dance anywhere! |

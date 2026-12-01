@@ -14,7 +14,7 @@ export const ycrossKo = {
   introHoldNote: '왼쪽에 노란색이 있고, 내 쪽에는 노란색이 없게 잡아!',
   introHoldDot: '가운데만 노란색이면 아무렇게나 잡아도 돼!',
   introSandwich: '노란 십자를 만들어 주는 샌드위치 춤이야!',
-  introSandwichNote: '기울여! 오른손 춤! 세워! 십자가 될 때까지 반복!',
+  introSandwichNote: '십자가 될 때까지 반복해!',
   // 바르게 잡고 춤 / 가운데만 노랄 때 소개
   introHoldTurn: '방향이 다르면 윗면을 돌려서 바르게 잡아!',
   introHoldTurnNote: '왼쪽은 노랑, 내 쪽은 노랑이 아니게!',
