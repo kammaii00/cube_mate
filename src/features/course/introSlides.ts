@@ -53,7 +53,7 @@ export interface Slide {
   /** 그림 줄에 보여 줄 동작: moves 중 몇 번째부터(앞의 준비 동작은 뺀다), 몇 개씩(여러 번 반복하는 춤은 한 번 분량) */
   stripFrom?: number;
   stripLen?: number;
-  /** 말하는 도중(LOOK_TOP_MS 뒤) 큐브를 앞으로 기울여 윗면이 잘 보이게 한다 (노란 십자 '큐브의 위쪽을 잘 봐!') */
+  /** 장이 열리자마자 큐브를 돌려 윗면을 똑바로 보여 준다 (노란 십자 '큐브의 위쪽을 잘 봐!') */
   lookTop?: boolean;
   /** 작은 글씨(…Note) 문구가 없는 장면 */
   noNote?: boolean;
