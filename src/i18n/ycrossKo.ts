@@ -11,8 +11,9 @@ export const ycrossKo = {
   // 소개
   introYCross: '이번엔 윗면에 노란 십자를 만들 거야!',
   introYCrossNote: '노란 두 색 조각 4개를 위로 올리면 돼. 세 색 조각은 아직 몰라도 돼!',
-  introSandwich: '오른손 춤을 기울여!와 세워! 사이에 쏙 끼우면 샌드위치 춤!',
-  introSandwichNote: '노란 막대가 가로로 누워 있으면 샌드위치 춤 한 번에 노란 십자!',
+  introYFlip: '옆을 보는 노란색을 위로 뒤집으면 노란 십자!',
+  introSandwich: '기울여! 오른손 춤! 세워! 이게 샌드위치 춤!',
+  introSandwichNote: '가로 막대면 한 번에 노란 십자!',
   introHoldLine: '막대가 세로로 서 있으면 윗면을 돌려 가로로 눕혀!',
   introHoldLineNote: '눕히고 나서 샌드위치 춤!',
   introHoldL: 'ㄱ자는 뒤와 왼쪽에 오게 윗면을 돌려!',

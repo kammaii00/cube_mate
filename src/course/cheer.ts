@@ -26,12 +26,16 @@ export function danceCheer(move: Move): Cheer {
 /** 오른손 춤 동작 순서 (R U R' U') */
 const RIGHT_HAND = ['R', 'U', "R'", "U'"];
 
+// 샌드위치 춤(기울여 + 오른손 춤 + 세워)인지
+export function isSandwich(moves: Move[]): boolean {
+  return moves.length === 6 && moves[0] === 'F' && moves[5] === "F'" && moves.slice(1, 5).every((m, i) => m === RIGHT_HAND[i]);
+}
+
 // 춤 동작들 전체의 구호: 오른손 춤(반복 포함)은 올려·왼쪽 비켜·내려·돌아와, 샌드위치 춤은 기울여 + 오른손 춤 + 세워,
 // 미끄럼틀 춤(또는 그 한 마디)은 비켜·올려/기울여·돌아와·내려/세워
 export function stepCheers(moves: Move[]): Cheer[] {
   const isRightHand = moves.length % 4 === 0 && moves.every((m, i) => m === RIGHT_HAND[i % 4]);
   if (isRightHand) return moves.map(danceCheer);
-  const isSandwich = moves.length === 6 && moves[0] === 'F' && moves[5] === "F'" && moves.slice(1, 5).every((m, i) => m === RIGHT_HAND[i]);
-  if (isSandwich) return ['cheerTilt', ...moves.slice(1, 5).map(danceCheer), 'cheerStand'];
+  if (isSandwich(moves)) return ['cheerTilt', ...moves.slice(1, 5).map(danceCheer), 'cheerStand'];
   return moves.map((_, i) => cheerOf(moves, i));
 }

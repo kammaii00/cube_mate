@@ -32,7 +32,13 @@ export function glideTurn(from: number, to: number, only?: 0 | 1 | 2): GlideTurn
 
 // 조각을 옮긴 뒤 모습: 조각의 칸 색은 새 자리로 가고, 떠난 자리는 회색(X), 원래 그 자리에 있던 조각은 사라진다
 // (axis: 굴리는 축을 정할 때. 꼭짓점은 축에 따라 색 방향이 달라진다)
+// from과 to가 같은 조각이면 제자리에서 뒤집는다: 두 색 조각의 두 칸 색을 맞바꾼다 (노란 십자 소개)
 export function glideState(state: string, from: number[], to: number[], axis?: 0 | 1 | 2): string {
+  if (from.length === 2 && [...from].sort().join() === [...to].sort().join()) {
+    const out = [...state];
+    [out[from[0]], out[from[1]]] = [state[from[1]], state[from[0]]];
+    return out.join('');
+  }
   const turn = glideTurn(from[0], to[0], axis);
   if (!turn) return state;
   const out = [...state];

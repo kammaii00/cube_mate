@@ -153,5 +153,13 @@ html.at-sea body { background: #8fd6f5 url("data:image/svg+xml,%3Csvg xmlns='htt
 .intro-nav .btn:not(.primary) { flex: 0 0 auto; padding-left: 18px; padding-right: 18px; }
 .intro-nav .btn.primary { flex: 1 1 auto; }
 
-/* 샌드위치 춤(6동작)은 3칸씩 두 줄: 기울여·올려·왼쪽 비켜 / 내려·돌아와·세워 */
-.intro-strip .dance-strip.six, .dance-big .dance-strip.six { grid-template-columns: repeat(3, 1fr); }
+/* 샌드위치 춤: 기울여 · [💃 오른손 춤 4칸 묶음] · 세워 를 한 줄로 (묶음은 점선 테두리와 이름) */
+.dance-strip.sandwich, .intro-strip .dance-strip.sandwich, .dance-big .dance-strip.sandwich { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 2px; }
+.dance-strip.sandwich .dance-step { padding: 2px 1px; }
+.dance-strip.sandwich .dance-step small { font-size: 11px; letter-spacing: -0.3px; }
+.dance-group { display: flex; flex-direction: column; align-items: center; border: 2px dashed #e08a00; border-radius: 10px; padding: 0 1px 1px; background: rgba(255, 255, 255, 0.45); }
+.dance-group-name { font: 700 11px var(--display); color: #b86a00; line-height: 1.3; }
+.dance-group-steps { display: flex; gap: 1px; }
+.dance-strip.sandwich .dance-round { flex-basis: 100%; }
+.dance-icons.sandwich { flex-direction: row; align-items: center; gap: 1px; }
+.dance-icons-group { display: flex; border: 2px dashed #e08a00; border-radius: 8px; padding: 1px; }

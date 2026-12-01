@@ -122,7 +122,7 @@
 | cheerStand.mp3 | 세워! | Stand! |
 | cheerAwayRight.mp3 | 오른쪽 비켜! | Away right! |
 
-## 노란 십자 섬 음성 — 2026-12-01 샌드위치 춤 레슨 (32개, 한국어·영어 모두 녹음 전. 지금 녹음할 목록은 docs/audio_todo.md의 링크 문서)
+## 노란 십자 섬 음성 — 2026-12-01 샌드위치 춤 레슨 (33개, 한국어·영어 모두 녹음 전. 지금 녹음할 목록은 docs/audio_todo.md의 링크 문서)
 샌드위치 춤 구호는 2층 섬 구호(기울여·올려·왼쪽 비켜·내려·돌아와·세워)를 그대로 쓴다.
 | 파일 이름 | 한국어 | English |
 |---|---|---|
@@ -132,8 +132,9 @@
 | coursePuzzle_sandwichDot.mp3 | 점에서 십자까지 | From dot to cross |
 | introYCross.mp3 | 이번엔 윗면에 노란 십자를 만들 거야! | Now let's make a yellow cross on top! |
 | introYCrossNote.mp3 | 노란 두 색 조각 4개를 위로 올리면 돼. 세 색 조각은 아직 몰라도 돼! | Bring the 4 yellow two-color pieces to the top. Don't worry about the three-color pieces yet! |
-| introSandwich.mp3 | 오른손 춤을 기울여!와 세워! 사이에 쏙 끼우면 샌드위치 춤! | Put the right-hand dance between Tilt! and Stand! and it becomes the sandwich dance! |
-| introSandwichNote.mp3 | 노란 막대가 가로로 누워 있으면 샌드위치 춤 한 번에 노란 십자! | If the yellow line lies sideways, one sandwich dance makes the yellow cross! |
+| introYFlip.mp3 | 옆을 보는 노란색을 위로 뒤집으면 노란 십자! | Flip the yellow that faces sideways up, and you get a yellow cross! |
+| introSandwich.mp3 | 기울여! 오른손 춤! 세워! 이게 샌드위치 춤! | Tilt! Right-hand dance! Stand! That is the sandwich dance! |
+| introSandwichNote.mp3 | 가로 막대면 한 번에 노란 십자! | A sideways line? One dance makes the yellow cross! |
 | introHoldLine.mp3 | 막대가 세로로 서 있으면 윗면을 돌려 가로로 눕혀! | If the line stands up and down, turn the top to lay it sideways! |
 | introHoldLineNote.mp3 | 눕히고 나서 샌드위치 춤! | Lay it down, then do the sandwich dance! |
 | introHoldL.mp3 | ㄱ자는 뒤와 왼쪽에 오게 윗면을 돌려! | Turn the top so the L shape sits at the back and the left! |

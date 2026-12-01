@@ -65,16 +65,25 @@ function buttonName(b: PuzzleButton): MessageKey {
   return (isDance(b) ? `moveName_${b}` : `moveName_${b[0]}${b.endsWith("'") ? 'i' : ''}`) as MessageKey;
 }
 
-// 춤 버튼 그림: 춤 동작들을 줄지어 그린다 (오른손 춤 4칸 한 줄, 샌드위치 춤 3칸 두 줄, 미끄럼틀 춤 4칸 두 줄)
+// 춤 버튼 그림: 춤 동작들을 줄지어 그린다 (오른손 춤 4칸 한 줄, 미끄럼틀 춤 4칸 두 줄,
+// 샌드위치 춤은 기울여 · [오른손 춤 4칸 묶음] · 세워 한 줄)
 function DanceIcons({ button, colors }: { button: PuzzleButton; colors: { U: Face; F: Face; R: Face } }) {
   if (!isDance(button)) return <MoveIcon move={button} colors={colors} size={50} />;
   const moves = danceMoves(button);
+  const icon = (m: Move, i: number, size: number) => <MoveIcon key={i} move={m} colors={colors} size={size} />;
+  if (button === 'sandwich')
+    return (
+      <span className="dance-icons sandwich">
+        {icon(moves[0], 0, 22)}
+        <span className="dance-icons-group">{moves.slice(1, 5).map((m, i) => icon(m, i, 22))}</span>
+        {icon(moves[5], 5, 22)}
+      </span>
+    );
   const size = moves.length > 4 ? 26 : 34;
-  const row = moves.length === 6 ? 3 : 4;
   return (
     <span className="dance-icons">
-      {Array.from({ length: Math.ceil(moves.length / row) }, (_, k) => (
-        <span key={k}>{moves.slice(k * row, k * row + row).map((m, i) => <MoveIcon key={i} move={m} colors={colors} size={size} />)}</span>
+      {[0, 4].filter((k) => k < moves.length).map((k) => (
+        <span key={k}>{moves.slice(k, k + 4).map((m, i) => icon(m, i, size))}</span>
       ))}
     </span>
   );

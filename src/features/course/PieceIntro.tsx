@@ -12,7 +12,7 @@ import { isSpeaking, useSay } from '../../voice/voice';
 import { Bubble } from '../../widgets/Bubble';
 import { ColorDots } from '../../widgets/ColorDots';
 import { DanceStrip } from './DanceStrip';
-import { SLIDES, type Slide, type SlideId } from './introSlides';
+import { SLIDES, glidesOf, type Slide, type SlideId } from './introSlides';
 import { useCounting, usePairFlash } from './useCellFlash';
 
 export type { SlideId };
@@ -153,7 +153,8 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
   // 멈춘 그림을 잠깐 보여 준 뒤 다음 회전을 튼다 (앞 절반은 차례로 돌리기, 뒤 절반은 거꾸로 되돌리기).
   // finish가 있으면 다 돌린 뒤 반짝이다가 처음 모습으로 돌아간다
   useEffect(() => {
-    const n = slide.glide ? 1 : slide.moves.length;
+    const glides = glidesOf(slide);
+    const n = glides.length || slide.moves.length;
     if (counting || showAll || !n || view.move || view.gliding) return;
     if (slide.finish && view.step === n) {
       setFlash((f) => ({ cells: slide.finish!, id: (f?.id ?? 0) + 1 }));
@@ -161,7 +162,7 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
       return () => clearTimeout(timer);
     }
     // 조각 하나 옮기기 장면: 회전 대신 조각을 스르르 보낸다
-    if (slide.glide) return waitStill(slide, view.step, () => setView((v) => ({ ...v, gliding: true, id: v.id + 1 })));
+    if (glides.length) return waitStill(slide, view.step, () => setView((v) => ({ ...v, gliding: true, id: v.id + 1 })));
     const move = view.step < n ? slide.moves[view.step] : invertMove(slide.moves[2 * n - 1 - view.step]);
     return waitStill(slide, view.step, () => setView((v) => ({ ...v, move, id: v.id + 1 })));
   }, [view, slide, showAll, counting]);
@@ -175,9 +176,12 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
 
   // 회전이 끝나면 돌린 뒤 모습과 옮겨 간 칸으로 바꾼다. 되돌려서 처음 모습이 되면 전부 밝히기부터 다시 반복한다
   function turned() {
-    if (view.gliding && slide.glide) {
-      const { from, to, axis } = slide.glide;
-      return setView({ state: glideState(view.state, from, to, axis), cells: to, move: null, gliding: false, id: view.id, step: 1 });
+    const now = glidesOf(slide)[view.step];
+    if (view.gliding && now) {
+      const { from, to, axis } = now;
+      // 제자리 뒤집기는 반짝이는 칸을 그대로 두고, 옮기기는 간 자리를 반짝인다
+      const cells = from === to ? view.cells : to;
+      return setView({ state: glideState(view.state, from, to, axis), cells, move: null, gliding: false, id: view.id, step: view.step + 1 });
     }
     if (!view.move) return;
     const step = slide.finish ? view.step + 1 : (view.step + 1) % (2 * slide.moves.length);
@@ -185,8 +189,9 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
     if (step === 0 && slide.all) setShowAll(true);
   }
 
-  const finished = !!slide.finish && view.step === (slide.glide ? 1 : slide.moves.length);
-  const glide = view.gliding && slide.glide ? { ...slide.glide, end: glideState(view.state, slide.glide.from, slide.glide.to, slide.glide.axis) } : null;
+  const glideNow = glidesOf(slide)[view.step];
+  const finished = !!slide.finish && view.step === (glidesOf(slide).length || slide.moves.length);
+  const glide = view.gliding && glideNow ? { ...glideNow, end: glideState(view.state, glideNow.from, glideNow.to, glideNow.axis) } : null;
   return (
     <>
       <div className="cube-stage">

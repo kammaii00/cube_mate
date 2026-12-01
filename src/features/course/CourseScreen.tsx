@@ -29,7 +29,7 @@ interface Props {
  * 흰 꽃: 흰 꽃 모습과 옆 꽃잎 올리기, 아래 꽃잎, 자리 비우기.
  * 흰 십자: 흰 십자 모습과 꽃잎 내리기, 색 맞춰 내리기. 1층: 1층 모습과 스르르 제자리로·오른손 춤 한 번, 여러 번, 데려와서 춤.
  * 2층: 2층 모습·스르르 미끄럼틀·세 색 친구 불러오기·손잡고 내려가기, 오른쪽·왼쪽 미끄럼틀 규칙, 색 맞춰 보내기.
- * 노란 십자: 노란 십자 모습과 샌드위치 춤, 막대·ㄱ자 맞춰 잡기, 점에서 춤 */
+ * 노란 십자: 노란 십자 모습·옆을 보는 노란색 뒤집기·샌드위치 춤, 막대·ㄱ자 맞춰 잡기, 점에서 춤 */
 const INTRO: Record<number, SlideId[]> = {
   0: ['center', 'edge'],
   1: ['corner'],
@@ -46,7 +46,7 @@ const INTRO: Record<number, SlideId[]> = {
   41: ['slideGlideFront', 'pairCallFront', 'pairDownFront'],
   42: ['slideRight', 'slideFront'],
   43: ['slideMatch'],
-  50: ['ycGoal', 'ycSandwich'],
+  50: ['ycGoal', 'ycFlip', 'ycSandwich'],
   51: ['ycHoldLine', 'ycHoldL'],
   52: ['ycDot'],
 };

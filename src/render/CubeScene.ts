@@ -402,12 +402,14 @@ export class CubeScene {
   }
 
   // 조각 하나만 스르르 옮긴다 (2층 미끄럼틀 소개): from 칸의 조각을 축 둘레로 90° 굴려 to 칸 자리로 보내고,
-  // 그동안 그 자리에 있던 조각은 숨긴다. 끝나면 end 모습이 된다. keep 칸만 선명하게 둔다
+  // 그동안 그 자리에 있던 조각은 숨긴다. 끝나면 end 모습이 된다. keep 칸만 선명하게 둔다.
+  // from과 to가 같은 자리면 조각을 제자리에서 톡 튀어나오며 뒤집는다 (노란 십자 소개: 옆을 보던 노란색이 위로)
   playGlide(state: string, from: number[], to: number[], end: string, duration: number, keep?: number[] | null, only?: 0 | 1 | 2): Promise<void> {
     this.cancelAnimation();
     this.paint(state, null, keep);
     const cubieAt = (cell: number) => [...this.homes].find(([, home]) => home.equals(new THREE.Vector3(...FACELETS[cell].pos)))?.[0];
     const mover = cubieAt(from[0]);
+    if (mover && cubieAt(to[0]) === mover) return this.playFlip(mover, end, duration);
     const turn = glideTurn(from[0], to[0], only);
     if (!mover || !turn) return Promise.resolve();
     const hidden = cubieAt(to[0]);
@@ -417,6 +419,15 @@ export class CubeScene {
     const lift = axis.clone().multiplyScalar(0.6 * Math.sign(home.getComponent(turn.axis)) || 0.6);
     return new Promise((resolve) => {
       this.animation = { cubies: [mover], axis, angle: (turn.sign * Math.PI) / 2, start: performance.now(), duration, endState: end, lift, resolve };
+    });
+  }
+
+  // 조각 하나를 제자리에서 뒤집는다: 조각 자리를 지나는 축 둘레로 반 바퀴 (밖으로 톡 튀어나왔다 들어간다)
+  private playFlip(mover: THREE.Group, end: string, duration: number): Promise<void> {
+    const axis = this.homes.get(mover)!.clone().normalize();
+    const lift = axis.clone().multiplyScalar(0.7);
+    return new Promise((resolve) => {
+      this.animation = { cubies: [mover], axis, angle: Math.PI, start: performance.now(), duration, endState: end, lift, resolve };
     });
   }
 

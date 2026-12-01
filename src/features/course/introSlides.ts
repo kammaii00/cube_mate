@@ -8,6 +8,18 @@ import { DANCE, SANDWICH, keepWhite, paintSlot } from '../../course/puzzle';
 import { UNSANDWICH, yellowCells, yellowEdgesOnly } from '../../course/ycross';
 import type { MessageKey } from '../../i18n';
 
+/** 조각 하나 스르르 옮기기 (to = 갈 자리 칸들, axis = 굴리는 축) */
+export interface Glide {
+  from: number[];
+  to: number[];
+  axis?: 0 | 1 | 2;
+}
+
+// 장면의 조각 옮기기들 (없으면 빈 목록)
+export function glidesOf(slide: Slide): Glide[] {
+  return !slide.glide ? [] : Array.isArray(slide.glide) ? slide.glide : [slide.glide];
+}
+
 /** 소개 한 장: 처음 모습, 반짝일 칸, 보여 줄 회전들(없으면 멈춘 그림), 설명 문구 */
 export interface Slide {
   /** 처음 모습 (없으면 다 맞춘 큐브) */
@@ -29,8 +41,9 @@ export interface Slide {
   fast?: boolean;
   /** 느긋하게 돌린다: 처음 모습을 오래 보여 준 뒤 천천히 (미끄럼틀 춤처럼 회전이 길 때) */
   calm?: boolean;
-  /** 회전 대신 조각 하나를 from 칸에서 to 칸 자리로 스르르 옮긴다 (미끄럼틀 춤 이름 소개) */
-  glide?: { from: number[]; to: number[]; axis?: 0 | 1 | 2 };
+  /** 회전 대신 조각 하나를 from 칸에서 to 칸 자리로 스르르 옮긴다 (미끄럼틀 춤 이름 소개).
+   * 여러 개면 차례로, from과 to가 같으면 제자리에서 뒤집는다 (노란 십자: 옆을 보던 노란색이 위로) */
+  glide?: Glide | Glide[];
   /** 움직이기 전 멈춘 그림에서 이름표 화살표로 가리킬 조각 (예: 꼭짓점 친구) */
   point?: { cells: number[]; label: MessageKey };
   /** 처음 말하는 동안(움직이기 전) 함께 깜빡일 칸 (예: 조각 윗색과 같은 색 가운데) */
@@ -129,6 +142,13 @@ const ycross = (setup: Move[], moves: Move[], from = 0, fast = false) => {
   return { base, cells: yellowCells(base), moves, finish: yellowCells(applyMoves(base, moves)), vivid: true, ...speed, strip: 'cheer' as const, stripFrom: from, stripLen: SANDWICH.length };
 };
 
+/** 노란 십자 소개: 가로 막대에서 옆(앞·뒤)을 보는 노란 두 색 조각 둘이 차례로 제자리에서 뒤집혀 노란색이 위로 온다 */
+const yflip = () => {
+  const base = yellowEdgesOnly(applyMoves(YELLOW_UP, UNSANDWICH));
+  const pieces = [[7, 19], [1, 46]];
+  return { base, cells: pieces.flat(), moves: [], glide: pieces.map((p) => ({ from: p, to: p })), finish: [1, 3, 5, 7], calm: true, vivid: true };
+};
+
 export const SLIDES = {
   center: { cells: [4, 13, 22, 31, 40, 49], moves: ['F'], dots: 1, count: [22], text: 'introCenter' },
   edge: { all: EDGES.flat(), cells: [7, 19], moves: ['F'], dots: 2, count: [7, 19], text: 'introEdge' },
@@ -158,6 +178,7 @@ export const SLIDES = {
   slideFront: { ...slide(SLIDE_FRONT, [], F_CENTER), text: 'introSlideFront' },
   slideMatch: { ...slide(SLIDE_RIGHT, ['U']), text: 'introSlideMatch' },
   ycGoal: { base: yellowEdgesOnly(YELLOW_UP), cells: [1, 3, 4, 5, 7], moves: [], vivid: true, text: 'introYCross' },
+  ycFlip: { ...yflip(), text: 'introYFlip', noNote: true },
   ycSandwich: { ...ycross(UNSANDWICH, SANDWICH), text: 'introSandwich' },
   ycHoldLine: { ...ycross([...UNSANDWICH, 'U'], ["U'", ...SANDWICH], 1), text: 'introHoldLine' },
   ycHoldL: { ...ycross([...UNSANDWICH, ...UNSANDWICH, 'U'], ["U'", ...SANDWICH, ...SANDWICH], 1, true), text: 'introHoldL' },
