@@ -40,7 +40,7 @@ export const courseKo = {
   courseOtherLevel: '다른 거 고르기',
   coursePuzzle_side: '옆 꽃잎 올리기', coursePuzzle_bottom: '아래 꽃잎 올리기', coursePuzzle_busy: '자리 비우고 올리기',
   coursePuzzle_drop: '꽃잎 내리기', coursePuzzle_match: '색 맞춰 내리기',
-  coursePuzzle_dance1: '오른손 춤 한 번', coursePuzzle_danceMore: '들어갈 때까지 춤', coursePuzzle_bring: '데려와서 춤',
+  coursePuzzle_dance1: '오른손 춤', coursePuzzle_danceMore: '들어갈 때까지 오른손 춤', coursePuzzle_bring: '데려와서 오른손 춤',
   introDaisy: '노란 가운데 둘레에 흰 꽃잎 4개를 모으면 흰 꽃이야!',
   introDaisyNote: '흰 꽃은 흰 십자를 만들기 전 준비 단계야. 노란색을 위로 잡고 해!',
   introPetalSide: '꽃잎이 옆에 있으면 그 면을 돌려서 올려!',
