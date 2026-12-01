@@ -12,6 +12,7 @@ import { isSpeaking, useSay } from '../../voice/voice';
 import { Bubble } from '../../widgets/Bubble';
 import { ColorDots } from '../../widgets/ColorDots';
 import { DanceStrip } from './DanceStrip';
+import { YShapeRow } from './YShapeRow';
 import { SLIDES, glidesOf, type Slide, type SlideId } from './introSlides';
 import { useCounting, usePairFlash } from './useCellFlash';
 
@@ -217,6 +218,7 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
         <button className="intro-replay" onClick={restart} aria-label={t('guideReplay')}>↺</button>
       </div>
       {/* 춤 동작 그림 줄: 연습 화면의 버튼과 같은 그림을 늘어놓고 지금 동작만 밝힌다 */}
+      {slide.shapes && <YShapeRow state={view.state} />}
       {slide.strip && <IntroStrip slide={slide} step={view.step} state={view.state} />}
       <Bubble>
         {counting ? (

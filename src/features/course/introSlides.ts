@@ -5,7 +5,7 @@ import { FR, SLIDE_FRONT, SLIDE_RIGHT, grayTop, layer2Setup } from '../../course
 import { UF, YELLOW_UP, daisyBase } from '../../course/petal';
 import { CORNERS, EDGES, centerPairs, followCells } from '../../course/pieces';
 import { DANCE, SANDWICH, keepWhite, paintSlot } from '../../course/puzzle';
-import { UNSANDWICH, yellowCells, yellowEdgesOnly } from '../../course/ycross';
+import { UNSANDWICH, ycrossPath, yellowCells, yellowEdgesOnly } from '../../course/ycross';
 import type { MessageKey } from '../../i18n';
 
 /** 조각 하나 스르르 옮기기 (to = 갈 자리 칸들, axis = 굴리는 축) */
@@ -53,6 +53,8 @@ export interface Slide {
   /** 그림 줄에 보여 줄 동작: moves 중 몇 번째부터(앞의 준비 동작은 뺀다), 몇 개씩(여러 번 반복하는 춤은 한 번 분량) */
   stripFrom?: number;
   stripLen?: number;
+  /** 큐브 아래에 노란 모양 그림 줄(점 → 꺾인 모양 → 막대 → 십자)을 보여 주고 지금 모양을 밝힌다 (노란 십자 섬) */
+  shapes?: boolean;
   /** 작은 글씨(…Note) 문구가 없는 장면 */
   noNote?: boolean;
   /** 작은 글씨 문구를 …Note 대신 이 문구로 (같은 큰 글씨를 다른 장면에서 쓸 때) */
@@ -149,6 +151,16 @@ const yflip = () => {
   return { base, cells: pieces.flat(), moves: [], glide: pieces.map((p) => ({ from: p, to: p })), finish: [1, 3, 5, 7], calm: true, vivid: true };
 };
 
+/** 노란 점 모습: 다 맞춘 모습에서 샌드위치 춤 두 번 → 윗면 한 번 → 춤 한 번 */
+const DOT_SETUP: Move[] = [...SANDWICH, ...SANDWICH, 'U', ...SANDWICH];
+
+/** 노란 모양 네 가지 소개: 점에서 배운 방법대로 춤추며 꺾인 모양 → 막대 → 십자로 바뀌는 모습 (아래 그림 줄이 지금 모양을 밝힌다) */
+const yshapes = () => {
+  const base = yellowEdgesOnly(applyMoves(YELLOW_UP, DOT_SETUP));
+  const moves = ycrossPath(base);
+  return { base, cells: yellowCells(base), moves, finish: yellowCells(applyMoves(base, moves)), vivid: true, fast: true, shapes: true };
+};
+
 export const SLIDES = {
   center: { cells: [4, 13, 22, 31, 40, 49], moves: ['F'], dots: 1, count: [22], text: 'introCenter' },
   edge: { all: EDGES.flat(), cells: [7, 19], moves: ['F'], dots: 2, count: [7, 19], text: 'introEdge' },
@@ -180,8 +192,9 @@ export const SLIDES = {
   ycGoal: { base: yellowEdgesOnly(YELLOW_UP), cells: [1, 3, 4, 5, 7], moves: [], vivid: true, text: 'introYCross' },
   ycFlip: { ...yflip(), text: 'introYFlip', noNote: true },
   ycSandwich: { ...ycross(UNSANDWICH, SANDWICH), text: 'introSandwich' },
+  ycShapes: { ...yshapes(), text: 'introShapes' },
   ycHoldLine: { ...ycross([...UNSANDWICH, 'U'], ["U'", ...SANDWICH], 1), text: 'introHoldLine' },
   ycHoldL: { ...ycross([...UNSANDWICH, ...UNSANDWICH, 'U'], ["U'", ...SANDWICH, ...SANDWICH], 1, true), text: 'introHoldL' },
-  ycDot: { ...ycross([...SANDWICH, ...SANDWICH, 'U', ...SANDWICH], SANDWICH), text: 'introDot' },
+  ycDot: { ...ycross(DOT_SETUP, SANDWICH), shapes: true, text: 'introDot' },
 } satisfies Record<string, Slide>;
 export type SlideId = keyof typeof SLIDES;

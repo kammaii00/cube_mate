@@ -74,7 +74,7 @@ function splitPetal(start: string, moves: Move[], piece: number[]): GuideChunk[]
   return out;
 }
 
-/** 노란 십자 단계의 이유: 윗면 돌려 모양 맞추기, 점·ㄱ자·막대에서 샌드위치 춤 */
+/** 노란 십자 단계의 이유: 윗면 돌려 모양 맞추기, 점·꺾인 모양·막대에서 샌드위치 춤 */
 const SHAPE_WHY: Partial<Record<Chunk['why'], GuideWhy>> = { setupShape: 'shapeTurn', shapeDot: 'shapeDot', shapeL: 'shapeL', shapeLine: 'shapeLine' };
 
 // 미션(조각 하나)의 묶음들을 꼬마 코스 묶음으로 바꾼다
