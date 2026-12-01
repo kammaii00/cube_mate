@@ -196,7 +196,7 @@ export const SLIDES = {
   // 노란 십자 첫 레슨: 목표 → 바르게 잡기(왼쪽 가운데 노랑, 내 쪽 가운데 노랑 아님) → 가운데만 노랄 때 → 샌드위치 춤(십자가 될 때까지)
   ycGoal: { ...ystill([]), cells: [1, 3, 4, 5, 7], noNote: true, text: 'introYCross' },
   ycHold: { ...ystill(HELD_SETUP, HOLD_CELLS), lookTop: true, text: 'introHold' },
-  ycHoldDot: { ...ystill(DOT_SETUP, [4]), noNote: true, text: 'introHoldDot' },
+  ycHoldDot: { ...ystill(DOT_SETUP, [4]), lookTop: true, noNote: true, text: 'introHoldDot' },
   ycSandwich: { ...ycross(HELD_SETUP, [...SANDWICH, ...SANDWICH]), text: 'introSandwich' },
   ycHoldTurn: { ...ycross([...HELD_SETUP, 'U'], ["U'", ...SANDWICH, ...SANDWICH], 1, true), hint: HOLD_CELLS, text: 'introHoldTurn' },
   ycDot: { ...ydot(), text: 'introDot' },
