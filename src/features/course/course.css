@@ -163,3 +163,8 @@ html.at-sea body { background: #8fd6f5 url("data:image/svg+xml,%3Csvg xmlns='htt
 .dance-strip.sandwich .dance-round { flex-basis: 100%; }
 .dance-icons.sandwich { flex-direction: row; align-items: center; gap: 1px; }
 .dance-icons-group { display: flex; border: 2px dashed #e08a00; border-radius: 8px; padding: 1px; }
+/* 샌드위치 춤 그림 줄은 칸이 6개뿐이라 작은 큐브를 크게 */
+.intro-strip .dance-strip.sandwich .dance-step { height: 74px; }
+.intro-strip .dance-strip.sandwich .dance-step svg { width: 44px; height: 44px; }
+.dance-big .dance-strip.sandwich .dance-step { height: 56px; }
+.dance-big .dance-strip.sandwich .dance-step svg { width: 36px; height: 36px; }
