@@ -102,10 +102,7 @@ export function PracticeScreen({ island, stage, alone, review, onWin, onBack }: 
     // 흰 꽃은 꽃을 꼭 완성한다 (흰 꽃 섬, 흰 십자 섬에서 흰 꽃부터 같이 만들 때)
     const fullDaisy = stage === 0 || (stage === 1 && why === 'help');
     const solution = await solveLearn(state, { oneDance: true, fullDaisy }).catch(() => null);
-    if (!solution) {
-      setNote({ key: 'practiceScanFail' });
-      return setPhase('work');
-    }
+    if (!solution) return scanFailed();
     const left = remainingPieces(solution, stage);
     if (!left.length) {
       setNote({ key: 'practiceAlready' });
@@ -117,6 +114,17 @@ export function PracticeScreen({ island, stage, alone, review, onWin, onBack }: 
     if (why !== 'check') return setPhase('hold');
     if (left[0].stage < stage) return setPhase('notYet');
     finishStage(stage - 1, 'hold');
+  }
+
+  // 보여 준 큐브로 풀이를 못 찾았을 때: 혼자 해 보기는 하던 화면으로, 같이 해 보기는 바로 다시 찍기로 간다
+  // (같이 해 보기의 하던 화면은 이번 섬 목표 그림이라, 흰 꽃을 보여 줬는데 흰 십자 그림이 나와 헷갈렸다)
+  function scanFailed() {
+    if (alone) {
+      setNote({ key: 'practiceScanFail' });
+      return setPhase('work');
+    }
+    say('practiceScanFail');
+    setPhase('scan');
   }
 
   // 한 단계를 끝냈을 때: "흰 꽃 완성! 이제 …" 하고 축하한 뒤 다음 단계로 간다
