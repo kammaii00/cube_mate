@@ -187,3 +187,4 @@
 
 - 2026-11-29: 위 표 한국어 47개를 새로 녹음해 교체함(audios/추가 → audios/audio_201~247, public/voice/<키>.mp3). 영어 음성은 아직 옛 녹음.
 - 2026-11-30: 1층 introCornerDance1("세 색 조각을 쏙 넣는 마법 동작이 있어. 이름은 오른손 춤!") 한국어를 새로 녹음해 교체함(audios/audio_299). 영어 음성은 새 문장으로 아직 녹음 전.
+- 2026-12-01: 한국어 5개 적용(audios/audio_300~304): coursePuzzle_bring·coursePuzzle_dance1·coursePuzzle_danceMore(1층 레벨 이름 '오른손 춤' 붙임), courseSoonTap, introCornerHand(오른손으로 오른쪽 줄을 올렸다 내리는 춤이야!).
