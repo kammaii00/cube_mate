@@ -146,3 +146,9 @@ html.at-sea body { background: #8fd6f5 url("data:image/svg+xml,%3Csvg xmlns='htt
 .dance-big .dance-step.now { background: #fff; }
 .dance-big .dance-step small { white-space: nowrap; line-height: 1.1; }
 .dance-step svg { flex: none; }
+
+/* 소개 장면 아래 버튼 줄: 뒤로(좁게) + 다음(넓게) */
+.intro-nav { display: flex; gap: 10px; width: 100%; }
+.intro-nav .btn { margin: 0; width: auto; min-width: 0; }
+.intro-nav .btn:not(.primary) { flex: 0 0 auto; padding-left: 18px; padding-right: 18px; }
+.intro-nav .btn.primary { flex: 1 1 auto; }

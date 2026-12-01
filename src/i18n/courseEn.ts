@@ -114,6 +114,7 @@ export const courseEn: Record<keyof typeof courseKo, string> = {
   courseNextLevel: 'Next level ▶',
   courseNextIsland: 'Next island ▶',
   introNext: 'Next ▶',
+  introPrev: '◀ Back',
   introStart: "Let's find them!",
   introTry: "Let's try! ▶",
   introAgain: '❓ Meet the pieces again',

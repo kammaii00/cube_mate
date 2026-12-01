@@ -231,9 +231,13 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
         {!counting && !slide.noNote && <small className="course-tip">{t(slide.note ?? (`${slide.text}Note` as MessageKey))}</small>}
         {slide.pairs && <small>{t(`${slide.text}Match` as MessageKey)}</small>}
       </Bubble>
-      <button className="btn primary big" onClick={() => (last ? onDone() : setK(k + 1))}>
-        {t(last ? doneLabel : 'introNext')}
-      </button>
+      {/* 둘째 장부터는 앞 장으로 돌아가는 버튼도 함께 */}
+      <div className={k > 0 ? 'intro-nav' : undefined}>
+        {k > 0 && <button className="btn big" onClick={() => setK(k - 1)}>{t('introPrev')}</button>}
+        <button className="btn primary big" onClick={() => (last ? onDone() : setK(k + 1))}>
+          {t(last ? doneLabel : 'introNext')}
+        </button>
+      </div>
     </>
   );
 }

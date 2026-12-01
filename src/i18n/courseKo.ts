@@ -119,6 +119,7 @@ export const courseKo = {
   courseNextLevel: '다음 단계 ▶',
   courseNextIsland: '다음 섬으로 ▶',
   introNext: '다음 ▶',
+  introPrev: '◀ 뒤로',
   introStart: '찾으러 가자!',
   /** 조각 알기가 아닌 섬의 소개 끝 버튼 (화면 연습으로) */
   introTry: '해 보자! ▶',
