@@ -71,7 +71,7 @@ export const courseEn: Record<keyof typeof courseKo, string> = {
   introLayer: "Now let's finish the bottom layer!",
   introLayerNote: 'Put the four three-color pieces with white between the cross pieces. The first row on each side matches too!',
   introCornerDance1: "There's a magic move that pops the three-color piece in. It's called the right-hand dance!",
-  introCornerHand: 'Hold tight with your left hand and dance with just your right!',
+  introCornerHand: 'Your right hand lifts the right side up and down!',
   introCornerDance1Note: 'Watch how the three-color piece with green moves!',
   introCornerDanceMore: "If it doesn't go in at once, keep dancing until it does!",
   introCornerDanceMoreNote: 'White facing up: 3 dances. White facing front: 5 dances.',

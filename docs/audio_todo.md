@@ -13,7 +13,7 @@
 | 2 | 오른손 춤 | coursePuzzle_dance1.mp3 | 교체 |
 | 3 | 들어갈 때까지 오른손 춤 | coursePuzzle_danceMore.mp3 | 교체 |
 | 4 | 곧 열려! 조금만 기다려 줘! | courseSoonTap.mp3 | 새로 |
-| 5 | 왼손으로 꼭 잡고, 오른손으로만 추는 춤이야! | introCornerHand.mp3 | 새로 |
+| 5 | 오른손으로 오른쪽 줄을 올렸다 내리는 춤이야! | introCornerHand.mp3 | 새로 |
 
 대사만 (위 표와 같은 순서, 한 줄에 하나):
 
@@ -22,7 +22,7 @@
 오른손 춤
 들어갈 때까지 오른손 춤
 곧 열려! 조금만 기다려 줘!
-왼손으로 꼭 잡고, 오른손으로만 추는 춤이야!
+오른손으로 오른쪽 줄을 올렸다 내리는 춤이야!
 ```
 
 ## 영어 (99개)
@@ -76,7 +76,7 @@
 | 45 | Always hold the spot to fill at the bottom right! | introCornerBringNote.mp3 | 교체 |
 | 46 | There's a magic move that pops the three-color piece in. It's called the right-hand dance! | introCornerDance1.mp3 | 교체 |
 | 47 | Watch how the three-color piece with green moves! | introCornerDance1Note.mp3 | 교체 |
-| 48 | Hold tight with your left hand and dance with just your right! | introCornerHand.mp3 | 새로 |
+| 48 | Your right hand lifts the right side up and down! | introCornerHand.mp3 | 새로 |
 | 49 | Three colors stuck together, moving together. There is one in every corner, 8 in all. | introCornerNote.mp3 | 교체 |
 | 50 | One! | introCount1.mp3 | 새로 |
 | 51 | Two! | introCount2.mp3 | 새로 |
@@ -179,7 +179,7 @@ If the three-color piece is somewhere else, turn the top to bring it over!
 Always hold the spot to fill at the bottom right!
 There's a magic move that pops the three-color piece in. It's called the right-hand dance!
 Watch how the three-color piece with green moves!
-Hold tight with your left hand and dance with just your right!
+Your right hand lifts the right side up and down!
 Three colors stuck together, moving together. There is one in every corner, 8 in all.
 One!
 Two!

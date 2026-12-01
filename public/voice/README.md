@@ -140,7 +140,7 @@
 | introLayer.mp3 | ✔ 이번엔 흰색이 있는 세 색 조각 4개를 아래에 넣어서 1층을 완성할 거야! | Now let's finish the bottom layer! |
 | introLayerNote.mp3 | ✔ 흰 십자 사이사이에 넣으면 1층 완성! 옆 첫 줄 색도 맞아. | ✔ Put the four three-color pieces with white between the cross pieces. The first row on each side matches too! |
 | introCornerDance1.mp3 | ✔ 세 색 조각을 쏙 넣는 마법 동작이 있어. 이름은 오른손 춤! | Let's learn the right-hand dance! |
-| introCornerHand.mp3 | 왼손으로 꼭 잡고, 오른손으로만 추는 춤이야! | Hold tight with your left hand and dance with just your right! |
+| introCornerHand.mp3 | 오른손으로 오른쪽 줄을 올렸다 내리는 춤이야! | Your right hand lifts the right side up and down! |
 | introCornerDance1Note.mp3 | ✔ 초록색이 있는 세 색 조각이 어떻게 움직이는지 잘 봐! | ✔ If the three-color piece is right above the spot to fill and white faces right, one dance pops it in! |
 | introCornerBring.mp3 | ✔ 세 색 조각이 다른 곳에 있으면 윗면을 돌려서 데려와! | ✔ If the three-color piece is somewhere else, turn the top to bring it over! |
 | cornerAsk.mp3 | ✔ 반짝이는 세 색 조각을 하늘색 자리에 넣어 봐! | ✔ Put the shiny three-color piece into the sky-blue spot! |
