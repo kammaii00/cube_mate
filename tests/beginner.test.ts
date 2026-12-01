@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FACELETS, SOLVED } from '../src/core/faces';
 import { applyMoves, flipUpsideDown, isSolved } from '../src/core/moves';
-import { randomMoves } from '../src/core/scramble';
+import { randomMoves, randomState } from '../src/core/scramble';
 import { buildFrames, formulaUse, stagePicture } from '../src/features/learn/frames';
 import { solveBeginner } from '../src/solver/beginner';
 import { FORMULAS } from '../src/solver/beginner/lesson';
@@ -141,5 +141,20 @@ describe('혼자 해보기 실수 찾기', () => {
     const standard = toStandard(turned);
     for (let face = 0; face < 6; face++) expect(standard[face * 9 + 4]).toBe('URFDLB'[face]);
     expect([...standard].sort().join('')).toBe([...turned].sort().join(''));
+  });
+});
+
+describe('단계를 다 맞춘 큐브를 보여 줄 때', () => {
+  // 흰 꽃·흰 십자·1층·2층까지 맞춘 모습을 (카메라처럼 흰 면 위로) 보여 줘도 풀이가 나온다
+  it('어느 단계까지 맞춘 모습이든, 흰 꽃 끝까지 옵션이 어떻든 풀이가 실패하지 않는다', () => {
+    for (let n = 0; n < 40; n++) {
+      const sol = solveBeginner(randomState(), { oneDance: true });
+      for (let stage = 0; stage <= 7; stage++) {
+        let last = -1;
+        sol.stages.forEach((s, i) => { if (s <= stage) last = i; });
+        const shown = flipUpsideDown(applyMoves(sol.start, sol.moves.slice(0, last + 1)));
+        for (const fullDaisy of [false, true]) expect(() => solveBeginner(shown, { oneDance: true, fullDaisy })).not.toThrow();
+      }
+    }
   });
 });

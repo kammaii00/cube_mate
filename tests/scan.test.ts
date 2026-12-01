@@ -177,3 +177,28 @@ describe('같은 면 중복 촬영 방지', () => {
     expect(new Set(captured.map((f) => cubeColorOf(f[4]))).size).toBe(captured.length);
   });
 });
+
+describe('헷갈린 색 고치기', () => {
+  // 맞춘 큐브를 찍었는데 빨강·주황 두 칸을 서로 바꿔 읽은 것처럼 만든다 (두 칸 다 중간 색이라 헷갈림)
+  it('두 칸을 헷갈려 있을 수 없는 큐브가 되면, 그럴듯한 두 칸을 맞바꿔 원래 큐브로 고친다', () => {
+    let fixed = 0;
+    for (let k = 0; k < 20; k++) {
+      const state = applyMoves(SOLVED, randomMoves(25));
+      const red = [...state].findIndex((c, i) => c === 'R' && i % 9 !== 4);
+      const orange = [...state].findIndex((c, i) => c === 'L' && i % 9 !== 4);
+      const faces = FACES.map((_, fi) =>
+        Array.from({ length: 9 }, (_, c) => {
+          const i = fi * 9 + c;
+          // 빨강 칸은 주황에 가깝게, 주황 칸은 빨강에 가깝게 찍힘
+          if (i === red) return [235, 85, 32] as RGB;
+          if (i === orange) return [215, 60, 35] as RGB;
+          return BASE[state[i]];
+        }),
+      );
+      const result = resolveCube(faces);
+      expect(countProblems(result.state)).toBe(0);
+      if (result.state === state) fixed++;
+    }
+    expect(fixed).toBeGreaterThan(15);
+  });
+});

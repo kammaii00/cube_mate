@@ -42,7 +42,8 @@ AI는 작업 시 아래 구조를 참고하여 파일을 탐색하고 수정해�
  ┃ ┃ ┗ 📂 beginner/ #   배우면서 맞추기: lesson.ts(공식·수업 계획 구조), firstLayers.ts(1~4단계 규칙),
  ┃ ┃                #   lastLayer.ts(5~8단계), search.ts(공식 조합 탐색), pieces.ts(조각 찾기), index.ts
  ┃ ┣ 📂 scanner/    # 카메라 켜기·색 읽기(useCamera.ts), 색 계산(colorMath.ts), 54칸 분류(classify.ts),
- ┃ ┃                #   화면 분석(frame.ts: 9칸 색·칸 사이 틈), 자동 촬영 판단·중복 면 찾기(autoCapture.ts), 면 이름·방향 추론(orient.ts)
+ ┃ ┃                #   화면 분석(frame.ts: 9칸 색·칸 사이 틈), 자동 촬영 판단·중복 면 찾기(autoCapture.ts), 면 이름·방향 추론(orient.ts),
+ ┃ ┃                #   헷갈린 두 칸 맞바꿔 고치기(repair.ts)
  ┃ ┣ 📂 render/     # 3D 큐브 (CubeScene.ts: Three.js 클래스, arrow.ts: 회전 방향 화살표, outline.ts: 돌릴 줄 노란 테두리, glow.ts: 가운데 칸 반짝임, pointer.ts: 안 보이는 곳·조각·자리를 가리키는 이름표 화살표(안 보이는 조각·자리는 이름표 없이 큐브 밖에서 화살표만), 자리 칸은 분홍색 깜빡임, Cube3D.tsx: React 연결, onPick 칸 누르기·sticky 방향 유지·view 방향 버튼·flash 깜빡임·keepHighlight). 큐브는 손가락으로 끌어 돌려 볼 수 있고 손을 떼면 제자리로 돌아온다
  ┃ ┣ 📂 features/   # 화면별 폴더 (home, scan[ScanScreen, CaptureSlots, FaceCamera(한 면 찍기)], edit[EditScreen, FaceEditor, FacePaint], guide[빨리 맞추기 안내: GuideScreen, CheckPrompt, RecoverFlow, watchSticker], done[DoneScreen, StickerBoard, TransformPopup, CertificateSheet, rewards.css],
  ┃ ┃                #   learn[옛 배우면서 맞추기(숨김): frames.ts 장면 목록, LearnScreen, LearnPanels, FormulaStrip],
@@ -79,6 +80,7 @@ AI는 작업 시 아래 구조를 참고하여 파일을 탐색하고 수정해�
 * 카메라는 `localhost` 또는 HTTPS 주소에서만 동작한다.
 
 ## 📝 7. 최근 주요 업데이트 내역
+* [2026-12-01]: 카메라가 색 몇 칸을 헷갈려 "있을 수 없는 큐브"가 되면 풀이가 실패해 연습에서 "잘 안 보였어"만 나오던 문제 고침. `resolveCube`가 헷갈렸을 법한 두 칸을 맞바꿔 고쳐 보고(`scanner/repair.ts`), 그래도 안 되면 연습 화면은 찍은 색을 채운 칠하기 화면으로 보내 틀린 칸만 고치게 함(`PracticeScreen.photographed`). 풀이 엔진은 어느 단계까지 맞춘 모습이든 실패하지 않음을 테스트로 확인.
 * [2026-11-30]: 화면 연습에서 춤 버튼(오른쪽·왼쪽 미끄럼틀, 오른손 춤)을 누르면 그 버튼만 버튼 영역 전체로 커져서 동작 그림(4칸씩 두 줄)과 구호를 보여 주고 지금 동작이 밝아짐, 다른 버튼은 춤이 끝날 때까지 사라짐(PuzzleScreen `formula`·`bigDance`, 영역 높이 고정). `.dance-step.done`이 전체 화면용 `.done` 규칙과 섞여 간격이 벌어지던 버그도 고침.
 * [2026-11-30]: 1층 오른손 춤에도 구호(올려! 왼쪽 비켜! 내려! 돌아와!, `course/cheer.ts`의 `danceCheer`)와 소개 장면 그림 줄·화면 연습 버튼 글자·같이 해 보기 칸 줄 적용. 소개 그림 줄은 칸 크기를 고정해 밝아져도 아래 요소가 밀리지 않음.
 * [2026-11-30]: 2층 섬 춤 소개 장면(세 색 친구 불러오기·손잡고 내려가기·오른쪽/왼쪽 규칙) 큐브 아래에 버튼과 같은 동작 그림 줄을 늘어놓고 지금 동작만 밝힘(`Slide.strip`, `DanceStrip` 재사용). 오른쪽?/왼쪽? 레벨 버튼은 왼쪽 미끄럼틀이 왼쪽에.

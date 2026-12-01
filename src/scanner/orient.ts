@@ -3,7 +3,8 @@
 // "실제로 존재할 수 있는 큐브가 되는 조합"을 찾아서 알아낸다.
 import { FACES, type Face } from '../core/faces';
 import { countProblems } from '../core/validate';
-import { classifyScans, type FaceScans } from './classify';
+import { classifyDetailed, type FaceScans } from './classify';
+import { faceIndex, repairBySwap } from './repair';
 import { colorDistance, normalizeBrightness, rgbToLab, type RGB } from './colorMath';
 
 /** 표준 큐브 색 (가운데 색이 어느 면인지 이름 붙일 때 기준) */
@@ -55,16 +56,23 @@ export function rotateGrid<T>(cells: T[], turns: number): T[] {
   return current;
 }
 
-// 찍은 6면(순서·방향 무관)으로 큐브 상태를 복원한다
+// 면마다 몇 번 돌렸는지(combo)에 따라, 복원한 상태의 각 칸이 찍은 칸 중 몇 번째였는지 구한다
+function sourceCells(combo: number): number[] {
+  return FACES.flatMap((_, face) => rotateGrid([0, 1, 2, 3, 4, 5, 6, 7, 8].map((c) => face * 9 + c), (combo >> (face * 2)) & 3));
+}
+
+// 찍은 6면(순서·방향 무관)으로 큐브 상태를 복원한다.
+// 있을 수 없는 큐브밖에 안 나오면(색을 헷갈림), 헷갈렸을 법한 두 칸을 맞바꿔 고쳐 본다
 export function resolveCube(captured: RGB[][]): ResolvedCube {
   const names = nameFaces(captured.map((cells) => cells[4]));
   const scans = Object.fromEntries(names.map((face, i) => [face, captured[i]])) as FaceScans;
-  const flat = classifyScans(scans);
+  const { letters: flat, cost } = classifyDetailed(scans);
   const grids = FACES.map((_, i) => flat.slice(i * 9, i * 9 + 9).split(''));
   const rotated = grids.map((grid) => [0, 1, 2, 3].map((turns) => rotateGrid(grid, turns).join('')));
 
   let bestState = flat;
   let bestScore = Infinity;
+  let bestCombos: number[] = [];
   const perfect = new Set<string>();
   for (let combo = 0; combo < 4096; combo++) {
     let state = '';
@@ -74,7 +82,22 @@ export function resolveCube(captured: RGB[][]): ResolvedCube {
     if (score < bestScore) {
       bestScore = score;
       bestState = state;
+      bestCombos = [];
     }
+    if (score === bestScore && bestCombos.length < 24) bestCombos.push(combo);
   }
-  return { state: bestState, exact: perfect.size === 1 };
+  if (bestScore === 0) return { state: bestState, exact: perfect.size === 1 };
+  return { state: repairState(rotated, bestCombos, cost) ?? bestState, exact: false };
+}
+
+// 문제가 가장 적은 방향들마다 두 칸 맞바꾸기를 해 보고, 가장 그럴듯하게 고쳐진 상태를 고른다
+function repairState(rotated: string[][], combos: number[], cost: (index: number, color: number) => number): string | null {
+  let best: { state: string; extra: number } | null = null;
+  for (const combo of combos) {
+    const state = FACES.map((_, face) => rotated[face][(combo >> (face * 2)) & 3]).join('');
+    const source = sourceCells(combo);
+    const fixed = repairBySwap(state, (pos, face) => cost(source[pos], faceIndex(face)));
+    if (fixed && (!best || fixed.extra < best.extra)) best = fixed;
+  }
+  return best?.state ?? null;
 }

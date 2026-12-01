@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { SOLVED, emptyState } from '../../core/faces';
 import { applyMoves, flipUpsideDown, parseAlg } from '../../core/moves';
+import { countProblems } from '../../core/validate';
 import { betweenView, checkCenter, checkFace, remainingPieces, sameStage, type GuideStep } from '../../course/practice';
 import { useI18n, type MessageKey } from '../../i18n';
 import { Cube3D } from '../../render/Cube3D';
@@ -61,6 +62,8 @@ export function PracticeScreen({ island, stage, alone, review, onWin, onBack }: 
   const [ask, setAsk] = useState<Ask>(null);
   /** 마지막으로 보여 준 큐브 모습 (아직이라고 했을 때 다시 찍지 않고 같이 만들려고) */
   const [shown, setShown] = useState('');
+  /** 칠하기 화면에 먼저 채워 둘 색 (카메라가 몇 칸을 헷갈렸을 때 찍은 색 그대로, 아니면 빈 큐브) */
+  const [paintFrom, setPaintFrom] = useState(emptyState);
   /** 방금 끝난 단계와, 축하한 뒤 갈 곳 (다시 잡기 또는 바로 다음 조각) */
   const [stageDone, setStageDone] = useState<{ done: number; next: 'hold' | 'guide' } | null>(null);
   const goal = useMemo(() => goalPicture(stage), [stage]);
@@ -148,9 +151,25 @@ export function PracticeScreen({ island, stage, alone, review, onWin, onBack }: 
     else setPhase('sides');
   }
 
-  if (phase === 'scan') return <ScanScreen onComplete={(state) => scanned(state)} onManual={() => setPhase('paint')} onBack={() => setPhase(retry)} />;
-  // 직접 칠하기: 큐브 색을 다 칠하면 카메라로 보여 준 것과 똑같이 다음 조각 하나를 같이 한다
-  if (phase === 'paint') return <EditScreen initialState={emptyState()} source="manual" onSolved={() => undefined} onReady={(state) => scanned(state)} onBack={() => setPhase(retry)} />;
+  // 카메라로 다 찍었을 때: 있을 수 없는 큐브로 읽혔으면(색을 헷갈림) 찍은 색을 칠하기 화면에 채워 틀린 칸만 고치게 한다
+  function photographed(state: string) {
+    if (countProblems(state) === 0) return scanned(state);
+    setPaintFrom(state);
+    setPhase('paint');
+  }
+
+  // 처음부터 직접 칠하기
+  function paintAll() {
+    setPaintFrom(emptyState());
+    setPhase('paint');
+  }
+
+  if (phase === 'scan') return <ScanScreen onComplete={photographed} onManual={paintAll} onBack={() => setPhase(retry)} />;
+  // 칠하기: 큐브 색을 다 칠하면(고치면) 카메라로 보여 준 것과 똑같이 다음 조각 하나를 같이 한다
+  if (phase === 'paint') {
+    const fixing = paintFrom.includes('?') ? 'manual' : 'scanUnsure';
+    return <EditScreen initialState={paintFrom} source={fixing} onSolved={() => undefined} onReady={(state) => scanned(state)} onBack={() => setPhase(retry)} />;
+  }
 
   return (
     <main className="screen guide course">
