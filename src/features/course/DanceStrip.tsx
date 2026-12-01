@@ -1,4 +1,4 @@
-// 춤 칸 줄(오른손 춤 4칸, 미끄럼틀 춤 8칸): 같이 해 보기에서 지금 춤의 몇 번째 동작인지 화면 연습 버튼과 같은 그림으로 보여 준다
+// 춤 칸 줄(오른손 춤 4칸, 샌드위치 춤 6칸(3칸 두 줄), 미끄럼틀 춤 8칸): 같이 해 보기에서 지금 춤의 몇 번째 동작인지 화면 연습 버튼과 같은 그림으로 보여 준다
 import type { Face } from '../../core/faces';
 import type { Move } from '../../core/moves';
 import { DANCE } from '../../course/puzzle';
@@ -23,7 +23,7 @@ interface Props {
 export function DanceStrip({ steps = DANCE, words, at, round, rounds, colors }: Props) {
   const { t } = useI18n();
   return (
-    <div className="dance-strip">
+    <div className={`dance-strip${steps.length === 6 ? ' six' : ''}`}>
       {steps.map((m, i) => (
         <span key={i} className={`dance-step${i === at ? ' now' : i < at ? ' done' : ''}`}>
           <MoveIcon move={m} colors={colors} size={34} />

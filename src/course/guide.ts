@@ -10,14 +10,15 @@ export type GuideWhy =
   | 'petalBusy' | 'petalMove' | 'petalSide' | 'petalBottom'
   | 'turnColor' | 'setupPetal' | 'drop'
   | 'turnSlot' | 'setupAbove' | 'cornerRight' | 'cornerFront' | 'cornerUp' | 'turnStuck' | 'cornerStuck'
-  | 'edgeSlot' | 'edgeTurnStuck' | 'setupMatch' | 'edgeFront' | 'edgeRight' | 'edgeStuck' | 'pairDown' | 'pairDownFront';
+  | 'edgeSlot' | 'edgeTurnStuck' | 'setupMatch' | 'edgeFront' | 'edgeRight' | 'edgeStuck' | 'pairDown' | 'pairDownFront'
+  | 'shapeTurn' | 'shapeDot' | 'shapeL' | 'shapeLine';
 
-/** 같은 이유로 하는 회전 묶음 (dance면 오른손 춤을 reps번 춘다, slide면 2층 미끄럼틀 춤) */
+/** 같은 이유로 하는 회전 묶음 (dance면 오른손 춤을 reps번 춘다, slide면 2층 미끄럼틀 춤이나 노란 십자 샌드위치 춤) */
 export interface GuideChunk {
   why: GuideWhy;
   moves: Move[];
   dance: boolean;
-  slide?: 'slideR' | 'slideF';
+  slide?: 'slideR' | 'slideF' | 'sandwich';
   /** 춤의 일부만 하는 묶음의 동작들 (짝꿍 이야기: 미끄럼틀 춤 앞 4동작 / 뒤 4동작) */
   steps?: Move[];
   reps: number;
@@ -73,9 +74,14 @@ function splitPetal(start: string, moves: Move[], piece: number[]): GuideChunk[]
   return out;
 }
 
+/** 노란 십자 단계의 이유: 윗면 돌려 모양 맞추기, 점·ㄱ자·막대에서 샌드위치 춤 */
+const SHAPE_WHY: Partial<Record<Chunk['why'], GuideWhy>> = { setupShape: 'shapeTurn', shapeDot: 'shapeDot', shapeL: 'shapeL', shapeLine: 'shapeLine' };
+
 // 미션(조각 하나)의 묶음들을 꼬마 코스 묶음으로 바꾼다
 export function guideChunks(start: string, mission: Mission): GuideChunk[] {
   return mission.chunks.flatMap((c): GuideChunk[] => {
+    // 노란 십자: 윗면 돌리기와 샌드위치 춤 (조각 하나가 아니라 윗면 모양을 보고 한다)
+    if (mission.stage === 4 && SHAPE_WHY[c.why]) return [{ why: SHAPE_WHY[c.why]!, moves: c.moves, dance: false, slide: c.formula === 'cross' ? 'sandwich' : undefined, reps: 1 }];
     if (c.why === 'petal') return splitPetal(applyMoves(start, movesBefore(mission, c)), c.moves, followAll(mission.piece, movesBefore(mission, c)));
     const why = SAME[c.why] ?? 'petalMove';
     const slide = c.formula ? SLIDES[c.formula] : undefined;
@@ -119,8 +125,16 @@ export interface GoalView {
   stuck: boolean;
 }
 
+/** 노란 위 큐브의 윗면 모서리 칸 (노란 십자 자리) */
+const CROSS_SPOTS = [1, 3, 5, 7];
+
 // 조각 하나의 목표 그림을 만든다 (조각이 자기 자리에 거꾸로 있으면 진짜 색 그대로 조각만 반짝인다)
+// 노란 십자는 조각 대신 윗면: 아직 노란색이 아닌 십자 자리를 하늘색으로 칠하고 십자 자리를 반짝인다
 export function goalView(start: string, piece: number[], slot: number[], stage: number): GoalView {
+  if (stage === 4) {
+    const state = [...start].map((c, i) => (CROSS_SPOTS.includes(i) && c !== 'D' ? 'S' : c)).join('');
+    return { state, highlight: [...CROSS_SPOTS, 4], piece: [], slot: [], stuck: false };
+  }
   const side = stage === 1 ? (piece.map((i) => start[i]).find((c) => c !== WHITE) as Face | undefined) : undefined;
   const stuck = [...piece].sort().join() === [...slot].sort().join();
   if (stuck) return { state: start, highlight: piece, piece, slot: [], side, stuck };

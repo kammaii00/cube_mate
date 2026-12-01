@@ -1,10 +1,11 @@
-// 소개 장면들: 조각 친구(한 색·두 색·세 색 조각·제자리), 흰 꽃 꽃잎 올리기, 흰 십자 꽃잎 내리기, 1층 오른손 춤, 2층 미끄럼틀 춤
+// 소개 장면들: 조각 친구(한 색·두 색·세 색 조각·제자리), 흰 꽃 꽃잎 올리기, 흰 십자 꽃잎 내리기, 1층 오른손 춤, 2층 미끄럼틀 춤, 노란 십자 샌드위치 춤
 import { applyMoves, invertMove, type Move } from '../../core/moves';
 import { DFR, FIRST_LAYER, UNDANCE } from '../../course/corner';
 import { FR, SLIDE_FRONT, SLIDE_RIGHT, grayTop, layer2Setup } from '../../course/layer2';
 import { UF, YELLOW_UP, daisyBase } from '../../course/petal';
 import { CORNERS, EDGES, centerPairs, followCells } from '../../course/pieces';
-import { DANCE, keepWhite, paintSlot } from '../../course/puzzle';
+import { DANCE, SANDWICH, keepWhite, paintSlot } from '../../course/puzzle';
+import { UNSANDWICH, yellowCells, yellowEdgesOnly } from '../../course/ycross';
 import type { MessageKey } from '../../i18n';
 
 /** 소개 한 장: 처음 모습, 반짝일 칸, 보여 줄 회전들(없으면 멈춘 그림), 설명 문구 */
@@ -120,6 +121,14 @@ const glide = (steps: Move[] = SLIDE_RIGHT) => {
   return { base: paintSlot(grayTop(state), FR), cells, moves: [], glide: { from: cells, to: FR }, finish: FR, calm: true, vivid: true };
 };
 
+/** 노란 십자: 노란 두 색 조각의 노란 칸만 색을 남긴 그림. setup으로 모양을 만들고 moves(윗면 맞추기 + 샌드위치 춤)를 보여 준다.
+ * 구호 그림 줄은 from번째 회전부터 샌드위치 춤 6동작씩, 다 추면 노란 칸들이 반짝인다 */
+const ycross = (setup: Move[], moves: Move[], from = 0, fast = false) => {
+  const base = yellowEdgesOnly(applyMoves(YELLOW_UP, setup));
+  const speed = fast ? { fast: true } : { calm: true };
+  return { base, cells: yellowCells(base), moves, finish: yellowCells(applyMoves(base, moves)), vivid: true, ...speed, strip: 'cheer' as const, stripFrom: from, stripLen: SANDWICH.length };
+};
+
 export const SLIDES = {
   center: { cells: [4, 13, 22, 31, 40, 49], moves: ['F'], dots: 1, count: [22], text: 'introCenter' },
   edge: { all: EDGES.flat(), cells: [7, 19], moves: ['F'], dots: 2, count: [7, 19], text: 'introEdge' },
@@ -148,5 +157,10 @@ export const SLIDES = {
   slideRight: { ...slide(SLIDE_RIGHT, [], R_CENTER), text: 'introSlideRule' },
   slideFront: { ...slide(SLIDE_FRONT, [], F_CENTER), text: 'introSlideFront' },
   slideMatch: { ...slide(SLIDE_RIGHT, ['U']), text: 'introSlideMatch' },
+  ycGoal: { base: yellowEdgesOnly(YELLOW_UP), cells: [1, 3, 4, 5, 7], moves: [], vivid: true, text: 'introYCross' },
+  ycSandwich: { ...ycross(UNSANDWICH, SANDWICH), text: 'introSandwich' },
+  ycHoldLine: { ...ycross([...UNSANDWICH, 'U'], ["U'", ...SANDWICH], 1), text: 'introHoldLine' },
+  ycHoldL: { ...ycross([...UNSANDWICH, ...UNSANDWICH, 'U'], ["U'", ...SANDWICH, ...SANDWICH], 1, true), text: 'introHoldL' },
+  ycDot: { ...ycross([...SANDWICH, ...SANDWICH, 'U', ...SANDWICH], SANDWICH), text: 'introDot' },
 } satisfies Record<string, Slide>;
 export type SlideId = keyof typeof SLIDES;

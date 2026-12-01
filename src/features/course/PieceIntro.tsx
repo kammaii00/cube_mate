@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { SOLVED } from '../../core/faces';
 import { applyMove, invertMove, type Move } from '../../core/moves';
-import { cheerOf, danceCheer } from '../../course/cheer';
+import { stepCheers } from '../../course/cheer';
 import { glideState } from '../../course/glide';
 import { followCells, homeFace } from '../../course/pieces';
 import type { Face } from '../../core/faces';
@@ -68,9 +68,7 @@ function cheerAt(slide: Slide, step: number): MessageKey | null {
   const from = slide.stripFrom ?? 0;
   const len = slide.stripLen ?? slide.moves.length - from;
   if (step < from) return null;
-  const steps = slide.moves.slice(from, from + len);
-  const i = (step - from) % len;
-  return slide.strip === 'dance' ? danceCheer(steps[i]) : cheerOf(steps, i);
+  return stepCheers(slide.moves.slice(from, from + len))[(step - from) % len];
 }
 
 // 춤 동작 그림 줄: 보여 줄 동작들(준비 동작 뒤, 한 번 분량)을 그리고 지금 동작을 밝힌다. 칸 크기는 늘 같다
@@ -81,7 +79,7 @@ function IntroStrip({ slide, step, state }: { slide: Slide; step: number; state:
   const steps = slide.moves.slice(from, from + len);
   const idx = step - from;
   const finished = step >= slide.moves.length;
-  const words = slide.strip === 'number' ? undefined : steps.map((m, i) => t(slide.strip === 'dance' ? danceCheer(m) : cheerOf(steps, i)));
+  const words = slide.strip === 'number' ? undefined : stepCheers(steps).map((c) => t(c));
   return (
     <div className="intro-strip">
       <DanceStrip

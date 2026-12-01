@@ -1,8 +1,9 @@
-// 진짜 섞은 큐브 연습(흰 꽃·흰 십자·1층·2층): 마구 섞기 → 같이 해 보기면 (앞 섬 단계는 먼저 혼자 만들고) 큐비한테 보여 주고
+// 진짜 섞은 큐브 연습(흰 꽃·흰 십자·1층·2층·노란 십자): 마구 섞기 → 같이 해 보기면 (앞 섬 단계는 먼저 혼자 만들고) 큐비한테 보여 주고
 // 조각마다 같이, 혼자 해 보기면 혼자 하기(막히면 보여 주고 한 조각 같이 하기) → 한 면 확인 → (옆 색 확인)
 import { useEffect, useMemo, useState } from 'react';
 import { SOLVED, emptyState } from '../../core/faces';
 import { applyMoves, flipUpsideDown, parseAlg } from '../../core/moves';
+import { PIECES } from '../../course/pieces';
 import { countProblems } from '../../core/validate';
 import { betweenView, checkCenter, checkFace, remainingPieces, sameStage, type GuideStep } from '../../course/practice';
 import { useI18n, type MessageKey } from '../../i18n';
@@ -43,10 +44,15 @@ type Phase = 'mix' | 'before' | 'notYet' | 'stageGo' | 'work' | 'review' | 'scan
 /** 같이 해 보기에서 보여 주는 까닭: 앞 단계를 혼자 다 만들었는지 확인(check), 앞 단계부터 같이 만들기(help) */
 type Ask = 'check' | 'help' | null;
 
-// 목표 그림: 흰 꽃은 꽃 모양, 십자·1층은 뒤집어 아래쪽(흰 면)을 본 모습
+/** 노란 위 큐브의 윗면 꼭짓점 칸들 (노란 십자 그림에서는 아직 신경 쓰지 않아 회색) */
+const TOP_CORNER_CELLS = new Set(PIECES.filter((p) => p.length === 3 && p.some((i) => i < 9)).flat());
+
+// 목표 그림: 흰 꽃은 꽃 모양, 십자·1층은 뒤집어 아래쪽(흰 면)을 본 모습, 노란 십자는 윗면 꼭짓점을 회색으로
 function goalPicture(stage: number) {
   if (stage === 0) return { state: DAISY, highlight: [1, 3, 4, 5, 7, 13, 22], flipped: false };
-  return stagePicture(stage, YELLOW_UP);
+  const picture = stagePicture(stage, YELLOW_UP);
+  if (stage !== 4) return picture;
+  return { ...picture, state: [...picture.state].map((c, i) => (TOP_CORNER_CELLS.has(i) ? 'X' : c)).join('') };
 }
 
 // 연습 한 번을 처음부터 끝까지 진행한다
@@ -68,9 +74,9 @@ export function PracticeScreen({ island, stage, alone, review, onWin, onBack }: 
   const [stageDone, setStageDone] = useState<{ done: number; next: 'hold' | 'guide' } | null>(null);
   const goal = useMemo(() => goalPicture(stage), [stage]);
   const prev = useMemo(() => goalPicture(Math.max(stage - 1, 0)), [stage]);
-  /** 옆 색 확인 문구 (2층은 옆 두 줄) */
-  const sides: MessageKey = stage === 3 ? 'practiceSides3' : 'practiceSides';
-  const sidesFix: MessageKey = stage === 3 ? 'practiceSidesFix3' : 'practiceSidesFix';
+  /** 옆 색 확인 문구 (2층·노란 십자는 옆 두 줄: 노란 십자를 만들어도 1·2층이 그대로인지) */
+  const sides: MessageKey = stage >= 3 ? 'practiceSides3' : 'practiceSides';
+  const sidesFix: MessageKey = stage >= 3 ? 'practiceSidesFix3' : 'practiceSidesFix';
   /** 같이 해 보기에서 혼자 만들 앞 단계가 있는지 (흰 십자·1층·2층 섬) */
   const first = !alone && stage > 0;
   /** 큐비한테 보여 주기에서 돌아갈 곳 */
@@ -237,7 +243,7 @@ export function PracticeScreen({ island, stage, alone, review, onWin, onBack }: 
           moves={pieces[index].moves}
           chunks={pieces[index].chunks}
           goal={goalCard(pieces[index])}
-          intro="practiceGuideIntro"
+          intro={pieces[index].stage === 4 ? 'practiceGuideIntro4' : 'practiceGuideIntro'}
           stepLabel="courseGuideStep"
           onDone={guided}
         />

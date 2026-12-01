@@ -152,3 +152,6 @@ html.at-sea body { background: #8fd6f5 url("data:image/svg+xml,%3Csvg xmlns='htt
 .intro-nav .btn { margin: 0; width: auto; min-width: 0; }
 .intro-nav .btn:not(.primary) { flex: 0 0 auto; padding-left: 18px; padding-right: 18px; }
 .intro-nav .btn.primary { flex: 1 1 auto; }
+
+/* 샌드위치 춤(6동작)은 3칸씩 두 줄: 기울여·올려·왼쪽 비켜 / 내려·돌아와·세워 */
+.intro-strip .dance-strip.six, .dance-big .dance-strip.six { grid-template-columns: repeat(3, 1fr); }

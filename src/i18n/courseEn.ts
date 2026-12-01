@@ -192,7 +192,7 @@ export const courseEn: Record<keyof typeof courseKo, string> = {
   courseRescued0: 'You saved Spinny!', courseRescued1: 'You saved Momo!', courseRescued2: 'You saved Toto!', courseRescued3: 'You saved Koko!',
   friendKind1: 'A one-color friend!', friendKind2: 'A two-color friend!', friendKind3: 'A three-color friend!',
   courseRescuedText: 'Your friend came to play with Cubi. And a sticker too!',
-  courseGraduate: 'Second layer done! The next islands are coming soon!',
+  courseGraduate: 'Yellow cross done! The next islands are coming soon!',
   courseNext: '🔄 Once more',
   courseMap: '🏝 Back to the map',
   courseLeft1: 'Just once more for a star!',

@@ -1,10 +1,10 @@
-// 화면 연습 하나: 화면 속 큐브를 돌리기 버튼(또는 오른손 춤·미끄럼틀 춤)으로 돌려 반짝이는 조각을 제자리로 보낸다 (흰 꽃·흰 십자·1층·2층)
+// 화면 연습 하나: 화면 속 큐브를 돌리기 버튼(또는 오른손 춤·미끄럼틀 춤·샌드위치 춤)으로 돌려 반짝이는 조각을 제자리로 보낸다 (흰 꽃·흰 십자·1층·2층·노란 십자)
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { Face } from '../../core/faces';
 import { applyMove, type Move } from '../../core/moves';
 import { makePuzzle } from '../../course/makePuzzle';
 import { followCells } from '../../course/pieces';
-import { cheerOf, danceCheer } from '../../course/cheer';
+import { stepCheers } from '../../course/cheer';
 import { DanceStrip } from './DanceStrip';
 import { buttonMoves, danceMoves, isDance, nextButton, paintSlot, type DanceButton, type PuzzleButton, type PuzzleKind } from '../../course/puzzle';
 import { WINS_PER_LEVEL } from '../../course/skills';
@@ -29,6 +29,7 @@ const PETAL = { ask: 'petalAsk', right: 'petalRight', away: 'petalAway' } as con
 const CROSS = { ask: 'crossAsk', right: 'crossRight', away: 'petalAway' } as const;
 const CORNER = { ask: 'cornerAsk', right: 'cornerRight', away: 'cornerAway' } as const;
 const LAYER2 = { ask: 'layer2Ask', right: 'layer2Right', away: 'layer2Away' } as const;
+const YCROSS = { ask: 'ycrossAsk', right: 'ycrossRight', away: 'ycrossAway' } as const;
 const TEXT: Record<PuzzleKind, { ask: MessageKey; right: MessageKey; away: MessageKey; tip: MessageKey }> = {
   side: { ...PETAL, tip: 'petalTipSide' },
   bottom: { ...PETAL, tip: 'petalTipBottom' },
@@ -42,6 +43,9 @@ const TEXT: Record<PuzzleKind, { ask: MessageKey; right: MessageKey; away: Messa
   slideFront: { ...LAYER2, tip: 'layer2TipSlide1' },
   slideChoose: { ...LAYER2, tip: 'layer2TipChoose' },
   slideMatch: { ...LAYER2, tip: 'layer2TipMatch' },
+  sandwich1: { ...YCROSS, tip: 'ycrossTipSandwich1' },
+  sandwichHold: { ...YCROSS, tip: 'ycrossTipHold' },
+  sandwichDot: { ...YCROSS, tip: 'ycrossTipDot' },
 };
 
 interface Props {
@@ -61,15 +65,16 @@ function buttonName(b: PuzzleButton): MessageKey {
   return (isDance(b) ? `moveName_${b}` : `moveName_${b[0]}${b.endsWith("'") ? 'i' : ''}`) as MessageKey;
 }
 
-// 춤 버튼 그림: 춤 동작들을 4칸씩 줄지어 그린다 (8동작 미끄럼틀 춤은 두 줄)
+// 춤 버튼 그림: 춤 동작들을 줄지어 그린다 (오른손 춤 4칸 한 줄, 샌드위치 춤 3칸 두 줄, 미끄럼틀 춤 4칸 두 줄)
 function DanceIcons({ button, colors }: { button: PuzzleButton; colors: { U: Face; F: Face; R: Face } }) {
   if (!isDance(button)) return <MoveIcon move={button} colors={colors} size={50} />;
   const moves = danceMoves(button);
   const size = moves.length > 4 ? 26 : 34;
+  const row = moves.length === 6 ? 3 : 4;
   return (
     <span className="dance-icons">
-      {[0, 4].filter((k) => k < moves.length).map((k) => (
-        <span key={k}>{moves.slice(k, k + 4).map((m, i) => <MoveIcon key={i} move={m} colors={colors} size={size} />)}</span>
+      {Array.from({ length: Math.ceil(moves.length / row) }, (_, k) => (
+        <span key={k}>{moves.slice(k * row, k * row + row).map((m, i) => <MoveIcon key={i} move={m} colors={colors} size={size} />)}</span>
       ))}
     </span>
   );
@@ -109,14 +114,13 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
     if (!formula || !move || !cube.dance || cube.undoing) return;
     const moves = danceMoves(formula);
     const i = moves.length - cube.queue.length;
-    say(formula === 'dance' ? danceCheer(moves[i]) : cheerOf(moves, i));
+    say(stepCheers(moves)[i]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cube.id]);
 
   // 순서대로 누르는 춤 연습에서 i번째 버튼의 구호 (2층 짝꿍 이야기 / 1층 오른손 춤 한 번)
   function cheerKey(i: number) {
-    if (puzzle.story) return cheerOf(puzzle.buttons as Move[], i);
-    return kind === 'dance1' ? danceCheer(puzzle.buttons[i] as Move) : null;
+    return puzzle.guided ? stepCheers(puzzle.buttons as Move[])[i] : null;
   }
 
   // 버튼 하나를 누른다 (undo면 기록에서 빼고 거꾸로 돌리고, 아니면 기록에 더한다)
@@ -210,7 +214,7 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
           <div className="dance-big">
             <DanceStrip
               steps={danceMoves(formula)}
-              words={danceMoves(formula).map((m, i) => t(formula === 'dance' ? danceCheer(m) : cheerOf(danceMoves(formula), i)))}
+              words={stepCheers(danceMoves(formula)).map((c) => t(c))}
               at={danceMoves(formula).length - cube.queue.length}
               round={1}
               rounds={1}

@@ -10,10 +10,12 @@ export type CrossKind = 'drop' | 'match';
 export type CornerKind = 'dance1' | 'danceMore' | 'bring';
 /** 2층 섬: 미끄럼틀 춤 한 번 / 오른쪽·앞 골라 보내기 / 윗면 돌려 색 맞추고 보내기 */
 export type Layer2Kind = 'slide1' | 'slideFront' | 'slideChoose' | 'slideMatch';
-export type PuzzleKind = PetalKind | CrossKind | CornerKind | Layer2Kind;
+/** 노란 십자 섬: 샌드위치 춤 한 번(막대 → 십자) / 모양 맞춰 잡고 춤 / 점에서 십자까지 */
+export type YCrossKind = 'sandwich1' | 'sandwichHold' | 'sandwichDot';
+export type PuzzleKind = PetalKind | CrossKind | CornerKind | Layer2Kind | YCrossKind;
 
-/** 버튼 하나: 한 면 돌리기, 또는 춤 하나를 한 번에 (오른손 춤, 오른쪽·왼쪽 미끄럼틀 춤) */
-export type DanceButton = 'dance' | 'slideR' | 'slideF';
+/** 버튼 하나: 한 면 돌리기, 또는 춤 하나를 한 번에 (오른손 춤, 오른쪽·왼쪽 미끄럼틀 춤, 샌드위치 춤) */
+export type DanceButton = 'dance' | 'slideR' | 'slideF' | 'sandwich';
 export type PuzzleButton = Move | DanceButton;
 export const DANCE: Move[] = ['R', 'U', "R'", "U'"];
 /** 미끄럼틀 춤 (2층 섬): 오른쪽 = U R U' R' · U' F' U F, 앞 = U' F' U F · U R U' R' */
@@ -22,14 +24,18 @@ export const SLIDE_MOVES: Record<'slideR' | 'slideF', Move[]> = {
   slideF: ["U'", "F'", 'U', 'F', 'U', 'R', "U'", "R'"],
 };
 
+/** 샌드위치 춤 (노란 십자 섬): 앞면 기울이기 · 오른손 춤 · 앞면 세우기 = F R U R' U' F' */
+export const SANDWICH: Move[] = ['F', ...DANCE, "F'"];
+
 // 춤 버튼인지 (한 번 누르면 여러 회전을 빠르게 돈다)
 export function isDance(button: PuzzleButton): button is DanceButton {
-  return button === 'dance' || button === 'slideR' || button === 'slideF';
+  return button === 'dance' || button === 'slideR' || button === 'slideF' || button === 'sandwich';
 }
 
 // 춤 버튼이 도는 회전들
 export function danceMoves(button: DanceButton): Move[] {
-  return button === 'dance' ? DANCE : SLIDE_MOVES[button];
+  if (button === 'dance') return DANCE;
+  return button === 'sandwich' ? SANDWICH : SLIDE_MOVES[button];
 }
 
 export interface Puzzle {

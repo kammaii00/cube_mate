@@ -16,6 +16,8 @@ export interface GoalCard {
 // 조각 하나의 목표 카드 (흰 십자는 꽃잎 옆 색 이름을 문장과 이름표에 넣고, 이름표도 그 색으로 칠한다)
 export function goalCard(step: GuideStep): GoalCard {
   const view = goalView(step.start, step.piece, step.slot, step.stage);
+  // 노란 십자: 조각 하나가 아니라 윗면 십자
+  if (step.stage === 4) return { view, text: 'courseGoal4', label: 'pointEdge' };
   // 2층: 노란색이 없는 모서리 하나를 2층 자리에
   if (step.stage === 3) return { view, text: view.stuck ? 'courseGoalStuck3' : 'courseGoal3', label: 'pointEdge' };
   const label: MessageKey = view.side ? (`pointPetal${view.side}` as MessageKey) : step.stage === 2 ? 'pointCorner' : 'pointPetal';
@@ -49,6 +51,10 @@ const WHY: Record<GuideWhy, { key: MessageKey; slide?: SlideId }> = {
   edgeStuck: { key: 'courseWhyEdgeStuck', slide: 'slideRight' },
   pairDown: { key: 'layer2PairDone', slide: 'pairDown' },
   pairDownFront: { key: 'layer2PairDone', slide: 'pairDownFront' },
+  shapeTurn: { key: 'courseWhyShapeTurn', slide: 'ycHoldL' },
+  shapeDot: { key: 'courseWhyShapeDot', slide: 'ycDot' },
+  shapeL: { key: 'courseWhyShapeL', slide: 'ycHoldL' },
+  shapeLine: { key: 'courseWhyShapeLine', slide: 'ycSandwich' },
 };
 
 /** 소개 장면의 이름 (화면 연습 레벨 이름과 같다) */
@@ -58,6 +64,7 @@ const SLIDE_NAME: Partial<Record<SlideId, MessageKey>> = {
   cornerDance1: 'coursePuzzle_dance1', cornerDanceMore: 'coursePuzzle_danceMore', cornerBring: 'coursePuzzle_bring',
   slideRight: 'moveName_slideR', slideFront: 'moveName_slideF', slideMatch: 'coursePuzzle_slideMatch',
   pairCall: 'pairCallLabel', pairDown: 'pairDownLabel', pairCallFront: 'pairCallLabel', pairDownFront: 'pairDownLabel',
+  ycSandwich: 'coursePuzzle_sandwich1', ycHoldL: 'coursePuzzle_sandwichHold', ycDot: 'coursePuzzle_sandwichDot',
 };
 
 // 묶음 하나의 이유 문구 키

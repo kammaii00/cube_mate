@@ -19,9 +19,8 @@ interface Props {
   onSoon: () => void;
 }
 
-/** 준비 중인 다음 섬의 팻말 주제와 이름 문구 (노란 십자·옆 색·꼭짓점·완성) */
+/** 준비 중인 다음 섬의 팻말 주제와 이름 문구 (옆 색·꼭짓점·완성) */
 const SOON: { topic: Topic; name: MessageKey }[] = [
-  { topic: 'ycross', name: 'soonIsland1' },
   { topic: 'side', name: 'soonIsland2' },
   { topic: 'corner', name: 'soonIsland3' },
   { topic: 'done', name: 'soonIsland4' },
