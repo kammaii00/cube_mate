@@ -130,7 +130,7 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
   // 색을 다 센 뒤(세기가 없으면 바로) 설명(큰 문장 → 작은 글씨 → 짝 맞추기 말)을 말해 준다
   useEffect(() => {
     if (counting) return;
-    say([slide.text, ...(slide.noNote ? [] : [`${slide.text}Note` as MessageKey]), ...(slide.pairs ? [`${slide.text}Match` as MessageKey] : [])]);
+    say([slide.text, ...(slide.noNote ? [] : [slide.note ?? (`${slide.text}Note` as MessageKey)]), ...(slide.pairs ? [`${slide.text}Match` as MessageKey] : [])]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [k, counting]);
 
@@ -210,7 +210,7 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
           </strong>
         )}
         {showAll && !counting && <small>{t(`${slide.text}All` as MessageKey)}</small>}
-        {!counting && !slide.noNote && <small className="course-tip">{t(`${slide.text}Note` as MessageKey)}</small>}
+        {!counting && !slide.noNote && <small className="course-tip">{t(slide.note ?? (`${slide.text}Note` as MessageKey))}</small>}
         {slide.pairs && <small>{t(`${slide.text}Match` as MessageKey)}</small>}
       </Bubble>
       <button className="btn primary big" onClick={() => (last ? onDone() : setK(k + 1))}>

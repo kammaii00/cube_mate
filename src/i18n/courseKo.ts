@@ -74,6 +74,7 @@ export const courseKo = {
   introLayer: '이번엔 흰색이 있는 세 색 조각 4개를 아래에 넣어서 1층을 완성할 거야!',
   introLayerNote: '흰 십자 사이사이에 넣으면 1층 완성! 옆 첫 줄 색도 맞아.',
   introCornerDance1: '세 색 조각을 쏙 넣는 마법 동작이 있어. 이름은 오른손 춤!',
+  introCornerHand: '왼손으로 꼭 잡고, 오른손으로만 추는 춤이야!',
   introCornerDance1Note: '초록색이 있는 세 색 조각이 어떻게 움직이는지 잘 봐!',
   introCornerDanceMore: '한 번에 안 들어가면 들어갈 때까지 계속 춤을 춰!',
   introCornerDanceMoreNote: '흰색이 위를 보면 3번, 앞을 보면 5번 추면 쏙 들어가.',

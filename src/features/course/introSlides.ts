@@ -41,6 +41,8 @@ export interface Slide {
   stripLen?: number;
   /** 작은 글씨(…Note) 문구가 없는 장면 */
   noNote?: boolean;
+  /** 작은 글씨 문구를 …Note 대신 이 문구로 (같은 큰 글씨를 다른 장면에서 쓸 때) */
+  note?: MessageKey;
   /** 제목 옆 색 점 개수 (한 색 1, 두 색 2, 세 색 3) */
   dots?: number;
   /** 처음에 이 칸들을 하나씩 깜빡이며 "하나! 둘!" 같이 센다 (조각 소개) */
@@ -132,7 +134,7 @@ export const SLIDES = {
   crossMatch: { ...drop(["U'"], ['U', 'F', 'F']), text: 'introCrossMatch' },
   layer: { base: keepWhite(YELLOW_UP, () => true), cells: FIRST_LAYER, moves: [], flip: true, text: 'introLayer' },
   cornerDance1: { ...dance(1), text: 'introCornerDance1' },
-  cornerGlide: { ...cornerGlide(), text: 'introCornerDance1', noNote: true },
+  cornerGlide: { ...cornerGlide(), text: 'introCornerDance1', note: 'introCornerHand' },
   cornerDanceWatch: { ...dance(1), text: 'introCornerDance1Note', noNote: true },
   cornerDanceMore: { ...dance(3), text: 'introCornerDanceMore' },
   cornerBring: { ...dance(1, ["U'"]), text: 'introCornerBring' },
