@@ -56,6 +56,9 @@ export function rotateGrid<T>(cells: T[], turns: number): T[] {
   return current;
 }
 
+/** 색을 고쳐 볼 방향 조합 수 (문제가 적은 것부터) */
+const REPAIR_TRIES = 64;
+
 // 면마다 몇 번 돌렸는지(combo)에 따라, 복원한 상태의 각 칸이 찍은 칸 중 몇 번째였는지 구한다
 function sourceCells(combo: number): number[] {
   return FACES.flatMap((_, face) => rotateGrid([0, 1, 2, 3, 4, 5, 6, 7, 8].map((c) => face * 9 + c), (combo >> (face * 2)) & 3));
@@ -72,7 +75,7 @@ export function resolveCube(captured: RGB[][]): ResolvedCube {
 
   let bestState = flat;
   let bestScore = Infinity;
-  let bestCombos: number[] = [];
+  const scored: { combo: number; score: number }[] = [];
   const perfect = new Set<string>();
   for (let combo = 0; combo < 4096; combo++) {
     let state = '';
@@ -82,12 +85,13 @@ export function resolveCube(captured: RGB[][]): ResolvedCube {
     if (score < bestScore) {
       bestScore = score;
       bestState = state;
-      bestCombos = [];
     }
-    if (score === bestScore && bestCombos.length < 24) bestCombos.push(combo);
+    scored.push({ combo, score });
   }
   if (bestScore === 0) return { state: bestState, exact: perfect.size === 1 };
-  return { state: repairState(rotated, bestCombos, cost) ?? bestState, exact: false };
+  // 진짜 방향은 문제 수가 가장 적은 방향이 아닐 수도 있어서, 문제가 적은 방향 여러 개에서 고쳐 본다
+  const tries = scored.sort((a, b) => a.score - b.score).slice(0, REPAIR_TRIES).map((s) => s.combo);
+  return { state: repairState(rotated, tries, cost) ?? bestState, exact: false };
 }
 
 // 문제가 가장 적은 방향들마다 두 칸 맞바꾸기를 해 보고, 가장 그럴듯하게 고쳐진 상태를 고른다
