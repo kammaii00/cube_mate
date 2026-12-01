@@ -18,8 +18,8 @@ interface Props {
 
 /** 최소로 보여 주는 시간 */
 const SHOW_MS = 2000;
-/** 음성이 길어도 이 시간이 지나면 넘어간다 ("다음은!" + 가장 긴 제목 ≈ 2.9초 + 불러오는 시간) */
-const MAX_MS = 3500;
+/** 음성이 길어도 이 시간이 지나면 넘어간다 (보통은 말이 끝날 때까지 기다린다) */
+const MAX_MS = 8000;
 /** 흐려지며 사라지는 시간 */
 const FADE_MS = 350;
 
@@ -32,7 +32,7 @@ export function LevelTitle({ island, level, nextUp, newIsland, onDone }: Props) 
   done.current = onDone;
   const key = levelKey(island, level);
 
-  // 제목을 읽고, 2초가 지나고 음성도 끝나면(최대 3.5초) 흐려지며 다음으로 넘어간다
+  // 제목을 읽고, 2초가 지나고 음성도 끝나면(최대 8초) 흐려지며 다음으로 넘어간다
   useEffect(() => {
     say(nextUp ? ['courseNextUp', key] : [key]);
     const started = Date.now();

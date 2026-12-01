@@ -121,6 +121,19 @@ export function isSpeaking(): boolean {
   return current !== null || pauseTimer !== null;
 }
 
+// 최소 minMs가 지나고 큐비 말도 끝나면 next를 부른다 (말이 길어도 maxMs가 지나면 부른다). 정리 함수를 돌려준다
+// 다음 화면으로 넘어가며 새 말을 시작해 하던 말이 중간에 끊기지 않게 할 때 쓴다
+export function afterVoice(next: () => void, minMs: number, maxMs = 12000): () => void {
+  const started = Date.now();
+  const timer = setInterval(() => {
+    const passed = Date.now() - started;
+    if (passed < minMs || (isSpeaking() && passed < maxMs)) return;
+    clearInterval(timer);
+    next();
+  }, 100);
+  return () => clearInterval(timer);
+}
+
 // 말하던 것을 멈추고 대기열을 비운다
 export function stopVoice(): void {
   if (current) {

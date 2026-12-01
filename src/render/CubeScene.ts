@@ -403,12 +403,12 @@ export class CubeScene {
 
   // 조각 하나만 스르르 옮긴다 (2층 미끄럼틀 소개): from 칸의 조각을 축 둘레로 90° 굴려 to 칸 자리로 보내고,
   // 그동안 그 자리에 있던 조각은 숨긴다. 끝나면 end 모습이 된다. keep 칸만 선명하게 둔다
-  playGlide(state: string, from: number[], to: number[], end: string, duration: number, keep?: number[] | null): Promise<void> {
+  playGlide(state: string, from: number[], to: number[], end: string, duration: number, keep?: number[] | null, only?: 0 | 1 | 2): Promise<void> {
     this.cancelAnimation();
     this.paint(state, null, keep);
     const cubieAt = (cell: number) => [...this.homes].find(([, home]) => home.equals(new THREE.Vector3(...FACELETS[cell].pos)))?.[0];
     const mover = cubieAt(from[0]);
-    const turn = glideTurn(from[0], to[0]);
+    const turn = glideTurn(from[0], to[0], only);
     if (!mover || !turn) return Promise.resolve();
     const hidden = cubieAt(to[0]);
     if (hidden) hidden.visible = false;

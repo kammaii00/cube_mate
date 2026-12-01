@@ -10,7 +10,7 @@ import { buttonMoves, danceMoves, isDance, nextButton, paintSlot, type DanceButt
 import { WINS_PER_LEVEL } from '../../course/skills';
 import { useI18n, type MessageKey } from '../../i18n';
 import { Cube3D } from '../../render/Cube3D';
-import { useSay } from '../../voice/voice';
+import { afterVoice, useSay } from '../../voice/voice';
 import { Bubble } from '../../widgets/Bubble';
 import { StampRow } from '../../widgets/PraiseStamp';
 import { MoveIcon } from '../../widgets/MoveIcon';
@@ -104,6 +104,15 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // 춤 버튼 하나로 춤이 저절로 돌아갈 때: 동작이 시작될 때마다 큐비가 그 동작의 구호를 외친다 (올려! 왼쪽 비켜! …)
+  useEffect(() => {
+    if (!formula || !move || !cube.dance || cube.undoing) return;
+    const moves = danceMoves(formula);
+    const i = moves.length - cube.queue.length;
+    say(formula === 'dance' ? danceCheer(moves[i]) : cheerOf(moves, i));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cube.id]);
+
   // 순서대로 누르는 춤 연습에서 i번째 버튼의 구호 (2층 짝꿍 이야기 / 1층 오른손 춤 한 번)
   function cheerKey(i: number) {
     if (puzzle.story) return cheerOf(puzzle.buttons as Move[], i);
@@ -164,7 +173,7 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
     setDone(true);
     setNote(null);
     say(text.right);
-    setTimeout(() => onAnswer(away < HINT_AFTER), NEXT_MS);
+    afterVoice(() => onAnswer(away < HINT_AFTER), NEXT_MS);
   }
 
   // 처음 문제 모습으로 돌아간다

@@ -10,7 +10,7 @@ interface Props {
   /** 애니메이션으로 보여줄 회전 (없으면 정지 화면) */
   move?: Move | null;
   /** 회전 대신 조각 하나만 스르르 옮긴다 (from 칸 조각 → to 칸 자리, 끝 모습 end) */
-  glide?: { from: number[]; to: number[]; end: string } | null;
+  glide?: { from: number[]; to: number[]; end: string; axis?: 0 | 1 | 2 } | null;
   /** 값이 바뀌면 같은 회전을 다시 재생한다 */
   playId?: number;
   /** 90° 회전 한 번에 걸리는 시간(ms). 아이들이 눈으로 따라갈 수 있게 느리게 잡는다 */
@@ -79,7 +79,7 @@ export function Cube3D({ state, move, glide, playId = 0, duration = 1100, lead, 
     }
     let active = true;
     const keep = keepHighlight ? (dim ? highlight : ALL_CELLS) : null;
-    const play = glide ? scene.playGlide(state, glide.from, glide.to, glide.end, duration, keep) : scene.playMove(state, move!, duration, glow, watch, keep, lead);
+    const play = glide ? scene.playGlide(state, glide.from, glide.to, glide.end, duration, keep, glide.axis) : scene.playMove(state, move!, duration, glow, watch, keep, lead);
     play.then(() => active && endRef.current?.());
     return () => {
       active = false;

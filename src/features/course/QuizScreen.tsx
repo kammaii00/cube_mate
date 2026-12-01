@@ -6,7 +6,7 @@ import { centerPairs, pieceAt } from '../../course/pieces';
 import { WINS_PER_LEVEL, type QuizKind } from '../../course/skills';
 import { useI18n, type MessageKey } from '../../i18n';
 import { Cube3D } from '../../render/Cube3D';
-import { useSay } from '../../voice/voice';
+import { afterVoice, useSay } from '../../voice/voice';
 import { Bubble } from '../../widgets/Bubble';
 import { DragHint } from '../../widgets/DragHint';
 import { StampRow } from '../../widgets/PraiseStamp';
@@ -59,7 +59,7 @@ export function QuizScreen({ kind, onAnswer, onIntro, wins }: Props) {
     setDone(true);
     const where = kind === 'whereEdge';
     say(where ? ['quizHomeRight', 'quizHomeMatch'] : 'quizRight');
-    setTimeout(() => onAnswer(true), where ? NEXT_HOME_MS : NEXT_MS);
+    afterVoice(() => onAnswer(true), where ? NEXT_HOME_MS : NEXT_MS);
   }
 
   // 칸을 눌렀을 때: 조각 찾기는 그 조각, 제자리 찾기는 그 조각의 제자리를 눌러야 맞다

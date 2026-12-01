@@ -160,8 +160,8 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
   // 회전이 끝나면 돌린 뒤 모습과 옮겨 간 칸으로 바꾼다. 되돌려서 처음 모습이 되면 전부 밝히기부터 다시 반복한다
   function turned() {
     if (view.gliding && slide.glide) {
-      const { from, to } = slide.glide;
-      return setView({ state: glideState(view.state, from, to), cells: to, move: null, gliding: false, id: view.id, step: 1 });
+      const { from, to, axis } = slide.glide;
+      return setView({ state: glideState(view.state, from, to, axis), cells: to, move: null, gliding: false, id: view.id, step: 1 });
     }
     if (!view.move) return;
     const step = slide.finish ? view.step + 1 : (view.step + 1) % (2 * slide.moves.length);
@@ -170,7 +170,7 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
   }
 
   const finished = !!slide.finish && view.step === (slide.glide ? 1 : slide.moves.length);
-  const glide = view.gliding && slide.glide ? { ...slide.glide, end: glideState(view.state, slide.glide.from, slide.glide.to) } : null;
+  const glide = view.gliding && slide.glide ? { ...slide.glide, end: glideState(view.state, slide.glide.from, slide.glide.to, slide.glide.axis) } : null;
   return (
     <>
       <div className="cube-stage">

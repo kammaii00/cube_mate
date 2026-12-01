@@ -27,7 +27,7 @@ interface Props {
 /** 레벨에 처음 들어갈 때 보여 줄 소개 (번호 = 섬 × 10 + 레벨).
  * 조각 알기: 모서리 찾기 전엔 가운데·모서리, 꼭짓점 찾기 전엔 꼭짓점, 집 찾기 전엔 집.
  * 흰 꽃: 흰 꽃 모습과 옆 꽃잎 올리기, 아래 꽃잎, 자리 비우기.
- * 흰 십자: 흰 십자 모습과 꽃잎 내리기, 색 맞춰 내리기. 1층: 1층 모습과 오른손 춤 한 번, 여러 번, 데려와서 춤.
+ * 흰 십자: 흰 십자 모습과 꽃잎 내리기, 색 맞춰 내리기. 1층: 1층 모습과 스르르 제자리로·오른손 춤 한 번, 여러 번, 데려와서 춤.
  * 2층: 2층 모습·스르르 미끄럼틀·세 색 친구 불러오기·손잡고 내려가기, 오른쪽·왼쪽 미끄럼틀 규칙, 색 맞춰 보내기 */
 const INTRO: Record<number, SlideId[]> = {
   0: ['center', 'edge'],
@@ -38,7 +38,7 @@ const INTRO: Record<number, SlideId[]> = {
   12: ['petalBusy'],
   20: ['cross', 'crossDrop'],
   21: ['crossMatch'],
-  30: ['layer', 'cornerDance1'],
+  30: ['layer', 'cornerGlide', 'cornerDanceWatch'],
   31: ['cornerDanceMore'],
   32: ['cornerBring'],
   40: ['layer2', 'slideGlide', 'pairCall', 'pairDown'],

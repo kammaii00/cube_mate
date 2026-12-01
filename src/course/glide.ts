@@ -21,18 +21,19 @@ function same(a: Vec3, b: Vec3): boolean {
   return a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
 }
 
-// from 칸의 조각을 to 칸의 자리로 보내는 90° 굴리기를 찾는다 (없으면 null)
-export function glideTurn(from: number, to: number): GlideTurn | null {
+// from 칸의 조각을 to 칸의 자리로 보내는 90° 굴리기를 찾는다 (axis를 주면 그 축으로만, 없으면 null)
+export function glideTurn(from: number, to: number, only?: 0 | 1 | 2): GlideTurn | null {
   const a = FACELETS[from].pos;
   const b = FACELETS[to].pos;
-  for (const axis of [0, 1, 2] as const)
+  for (const axis of only === undefined ? ([0, 1, 2] as const) : [only])
     for (const sign of [1, -1] as const) if (same(rotate90(a, axis, sign), b)) return { axis, sign };
   return null;
 }
 
 // 조각을 옮긴 뒤 모습: 조각의 칸 색은 새 자리로 가고, 떠난 자리는 회색(X), 원래 그 자리에 있던 조각은 사라진다
-export function glideState(state: string, from: number[], to: number[]): string {
-  const turn = glideTurn(from[0], to[0]);
+// (axis: 굴리는 축을 정할 때. 꼭짓점은 축에 따라 색 방향이 달라진다)
+export function glideState(state: string, from: number[], to: number[], axis?: 0 | 1 | 2): string {
+  const turn = glideTurn(from[0], to[0], axis);
   if (!turn) return state;
   const out = [...state];
   for (const i of from) out[i] = 'X';

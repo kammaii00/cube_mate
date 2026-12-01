@@ -29,7 +29,7 @@ export interface Slide {
   /** 느긋하게 돌린다: 처음 모습을 오래 보여 준 뒤 천천히 (미끄럼틀 춤처럼 회전이 길 때) */
   calm?: boolean;
   /** 회전 대신 조각 하나를 from 칸에서 to 칸 자리로 스르르 옮긴다 (미끄럼틀 춤 이름 소개) */
-  glide?: { from: number[]; to: number[] };
+  glide?: { from: number[]; to: number[]; axis?: 0 | 1 | 2 };
   /** 움직이기 전 멈춘 그림에서 이름표 화살표로 가리킬 조각 (예: 꼭짓점 친구) */
   point?: { cells: number[]; label: MessageKey };
   /** 처음 말하는 동안(움직이기 전) 함께 깜빡일 칸 (예: 조각 윗색과 같은 색 가운데) */
@@ -80,6 +80,13 @@ const dance = (times: number, top: Move[] = []) => {
   return { base, cells: follow(DFR, setup), moves, finish: DFR, fast: true, vivid: true, strip: 'dance' as const, stripFrom: top.length, stripLen: DANCE.length };
 };
 
+/** 오른손 춤 이름 소개: 춤을 거꾸로 춰서 위로 뺀 세 색 조각이 춤 없이 스르르 아래 제자리로 굴러 들어가는 모습만 보여 준다.
+ * 꼭짓점은 앞면 축(z)으로 오른쪽 아래로 굴러야 흰색이 아래를 보며 제대로 들어간다 */
+const cornerGlide = () => {
+  const { base, cells } = dance(1);
+  return { base, cells, moves: [], glide: { from: cells, to: DFR, axis: 2 as const }, finish: DFR, calm: true, vivid: true };
+};
+
 /** 2층: 윗층(노란색 붙은 조각)은 회색. 2층 모서리를 미끄럼틀 춤을 거꾸로 춰서 뺀 모습에서 다시 춤으로 넣는다 */
 const MIDDLE_EDGES = EDGES.filter((p) => p.every((i) => YELLOW_UP[i] !== 'U' && YELLOW_UP[i] !== 'D')).flat();
 /** 오른쪽·앞 가운데 칸 */
@@ -125,6 +132,8 @@ export const SLIDES = {
   crossMatch: { ...drop(["U'"], ['U', 'F', 'F']), text: 'introCrossMatch' },
   layer: { base: keepWhite(YELLOW_UP, () => true), cells: FIRST_LAYER, moves: [], flip: true, text: 'introLayer' },
   cornerDance1: { ...dance(1), text: 'introCornerDance1' },
+  cornerGlide: { ...cornerGlide(), text: 'introCornerDance1', noNote: true },
+  cornerDanceWatch: { ...dance(1), text: 'introCornerDance1Note', noNote: true },
   cornerDanceMore: { ...dance(3), text: 'introCornerDanceMore' },
   cornerBring: { ...dance(1, ["U'"]), text: 'introCornerBring' },
   layer2: { base: grayTop(YELLOW_UP), cells: MIDDLE_EDGES, moves: [], vivid: true, text: 'introLayer2' },
