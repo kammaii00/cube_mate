@@ -20,16 +20,16 @@ export type { SlideId };
 /** 멈춰서 보여 주는 시간과 회전 시간(ms) */
 const STILL_MS = 1300;
 const TURN_MS = 1200;
-/** 빨리 돌리는 장면(오른손 춤)의 멈춤·회전 시간(ms) */
-const FAST_STILL_MS = 250;
-const FAST_TURN_MS = 520;
+/** 빨리 돌리는 장면(오른손 춤)의 멈춤·회전 시간(ms): 동작마다 구호(약 1초)가 끝까지 들리게 한 동작 약 1.1초 */
+const FAST_STILL_MS = 300;
+const FAST_TURN_MS = 650;
 const FAST_LEAD_MS = 150;
 /** 느긋한 장면(미끄럼틀 춤): 처음 모습을 보여 주는 시간, 회전 사이 멈춤, 회전 시간(ms) */
 const CALM_START_MS = 2200;
 const CALM_STILL_MS = 500;
 const CALM_TURN_MS = 950;
-/** 반짝일 칸이 있는 장면에서 큐비 말이 끝나길 기다리는 최대 시간(ms) */
-const HINT_MAX_MS = 9000;
+/** 반짝일 칸·구호가 있는 장면에서 큐비 말이 끝나길 기다리는 최대 시간(ms) */
+const HINT_MAX_MS = 15000;
 /** 조각 하나가 스르르 미끄러져 들어가는 시간(ms) */
 const GLIDE_MS = 2200;
 /** 같은 종류 조각 전부를 보여 주는 시간, 다 맞춘 칸을 반짝이는 시간(ms) */
@@ -49,17 +49,28 @@ function stillMs(slide: Slide, step: number): number {
   return slide.fast ? FAST_STILL_MS : STILL_MS;
 }
 
-// 멈춘 시간이 지나면 next를 부른다. 반짝일 칸(hint)이 있는 장면은 처음에 큐비 말이 끝날 때까지 더 기다린다 (정리 함수를 돌려준다)
+// 멈춘 시간이 지나면 next를 부른다. 반짝일 칸(hint)이나 구호 그림 줄(strip)이 있는 장면은 처음에 큐비 말(설명)이 끝날 때까지 더 기다린다 (정리 함수를 돌려준다)
 function waitStill(slide: Slide, step: number, next: () => void): () => void {
   const started = Date.now();
   const timer = setInterval(() => {
     const passed = Date.now() - started;
     if (passed < stillMs(slide, step)) return;
-    if (slide.hint && step === 0 && isSpeaking() && passed < HINT_MAX_MS) return;
+    if ((slide.hint || slide.strip) && step === 0 && isSpeaking() && passed < HINT_MAX_MS) return;
     clearInterval(timer);
     next();
   }, 100);
   return () => clearInterval(timer);
+}
+
+// 장면의 step번째 회전에 붙는 구호 (그림 줄에 들어가는 춤 동작일 때만, 번호 줄은 없음)
+function cheerAt(slide: Slide, step: number): MessageKey | null {
+  if (!slide.strip || slide.strip === 'number' || step >= slide.moves.length) return null;
+  const from = slide.stripFrom ?? 0;
+  const len = slide.stripLen ?? slide.moves.length - from;
+  if (step < from) return null;
+  const steps = slide.moves.slice(from, from + len);
+  const i = (step - from) % len;
+  return slide.strip === 'dance' ? danceCheer(steps[i]) : cheerOf(steps, i);
 }
 
 // 춤 동작 그림 줄: 보여 줄 동작들(준비 동작 뒤, 한 번 분량)을 그리고 지금 동작을 밝힌다. 칸 크기는 늘 같다
@@ -156,6 +167,13 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
     const move = view.step < n ? slide.moves[view.step] : invertMove(slide.moves[2 * n - 1 - view.step]);
     return waitStill(slide, view.step, () => setView((v) => ({ ...v, move, id: v.id + 1 })));
   }, [view, slide, showAll, counting]);
+
+  // 구호 그림 줄이 있는 장면: 회전이 시작될 때마다 그 동작의 구호를 외친다 (설명이 끝난 뒤에만 회전이 시작된다)
+  useEffect(() => {
+    const word = view.move && cheerAt(slide, view.step);
+    if (word) say(word);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view.id]);
 
   // 회전이 끝나면 돌린 뒤 모습과 옮겨 간 칸으로 바꾼다. 되돌려서 처음 모습이 되면 전부 밝히기부터 다시 반복한다
   function turned() {

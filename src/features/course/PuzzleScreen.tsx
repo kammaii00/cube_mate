@@ -19,7 +19,7 @@ import { MoveIcon } from '../../widgets/MoveIcon';
 const TURN_MS = 650;
 /** 춤 버튼(오른손 춤·미끄럼틀 춤) 안의 회전 한 번 시간(ms): 1층·2층 모두 같은 속도로, 버튼 안 구호 그림을 눈으로 따라갈 수 있게 */
 const DANCE_MS = 800;
-const DANCE_LEAD_MS = 150;
+const DANCE_LEAD_MS = 250;
 const NEXT_MS = 1300;
 /** 이만큼 멀어지는 쪽으로 돌리면 눌러야 할 버튼을 반짝여 알려 준다 */
 const HINT_AFTER = 2;
