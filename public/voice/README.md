@@ -122,7 +122,7 @@
 | cheerStand.mp3 | 세워! | Stand! |
 | cheerAwayRight.mp3 | 오른쪽 비켜! | Away right! |
 
-## 노란 십자 섬 음성 — 2026-12-01 샌드위치 춤 레슨 (35개, 한국어·영어 모두 녹음 전. 지금 녹음할 목록은 docs/audio_todo.md의 링크 문서)
+## 노란 십자 섬 음성 — 2026-12-01 샌드위치 춤 레슨 (34개, 한국어·영어 모두 녹음 전. 지금 녹음할 목록은 docs/audio_todo.md의 링크 문서)
 샌드위치 춤 구호는 2층 섬 구호(기울여·올려·왼쪽 비켜·내려·돌아와·세워)를 그대로 쓴다.
 | 파일 이름 | 한국어 | English |
 |---|---|---|
@@ -131,18 +131,17 @@
 | coursePuzzle_sandwichHold.mp3 | 모양 맞추고 춤 | Line up, then dance |
 | coursePuzzle_sandwichDot.mp3 | 점에서 십자까지 | From dot to cross |
 | introYCross.mp3 | 이번엔 윗면에 노란 십자를 만들 거야! | Now let's make a yellow cross on top! |
-| introYCrossNote.mp3 | 노란 두 색 조각 4개를 위로 올리면 돼. 세 색 조각은 아직 몰라도 돼! | Bring the 4 yellow two-color pieces to the top. Don't worry about the three-color pieces yet! |
-| introYFlip.mp3 | 옆을 보는 노란색을 위로 뒤집으면 노란 십자! | Flip the yellow that faces sideways up, and you get a yellow cross! |
-| introSandwich.mp3 | 기울여! 오른손 춤! 세워! 이게 샌드위치 춤! | Tilt! Right-hand dance! Stand! That is the sandwich dance! |
-| introSandwichNote.mp3 | 가로 막대면 한 번에 노란 십자! | A sideways line? One dance makes the yellow cross! |
+| introYFlip.mp3 | 옆을 보는 노란색을 위로 뒤집으면 돼! | Flip the yellow that faces sideways up! |
+| introSandwich.mp3 | 노란색을 위로 뒤집어 주는 춤, 샌드위치 춤! | The dance that flips the yellow up: the sandwich dance! |
+| introSandwichNote.mp3 | 기울여! 오른손 춤! 세워! | Tilt! Right-hand dance! Stand! |
+| introShapes.mp3 | 막대가 아니어도 괜찮아. 춤출 때마다 모양이 바뀌어! | Not a line? That's okay. Every dance changes the shape! |
+| introShapesNote.mp3 | 점, 꺾인 모양, 막대, 십자 순서야! | Dot, L shape, line, then cross! |
 | introHoldLine.mp3 | 막대가 세로로 서 있으면 윗면을 돌려 가로로 눕혀! | If the line stands up and down, turn the top to lay it sideways! |
 | introHoldLineNote.mp3 | 눕히고 나서 샌드위치 춤! | Lay it down, then do the sandwich dance! |
 | introHoldL.mp3 | 꺾인 모양은 뒤와 왼쪽에 오게 윗면을 돌려! | Turn the top so the L shape sits at the back and the left! |
 | introHoldLNote.mp3 | 춤을 추면 막대가 되고, 한 번 더 추면 십자! | One dance makes a line, one more makes the cross! |
 | introDot.mp3 | 노란 점만 있으면 아무 데서나 샌드위치 춤! | If there is only a yellow dot, do the sandwich dance anywhere! |
 | introDotNote.mp3 | 점, 꺾인 모양, 막대, 십자 순서로 바뀌어! | Dot, L shape, line, cross: it changes in this order! |
-| introShapes.mp3 | 노란 모양은 네 가지야. 점, 꺾인 모양, 막대, 십자! | There are four yellow shapes: dot, L shape, line, and cross! |
-| introShapesNote.mp3 | 샌드위치 춤을 출 때마다 이 순서대로 바뀌어! | Each sandwich dance changes it to the next one! |
 | ycrossAsk.mp3 | 윗면에 노란 십자를 만들어 봐! | Make a yellow cross on top! |
 | ycrossRight.mp3 | 노란 십자 완성! | Yellow cross done! |
 | ycrossAway.mp3 | 앗, 모양이 달라졌어. 되돌려 볼까? | Oops, the shape changed. Undo it? |

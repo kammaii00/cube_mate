@@ -189,9 +189,9 @@ export const SLIDES = {
   slideRight: { ...slide(SLIDE_RIGHT, [], R_CENTER), text: 'introSlideRule' },
   slideFront: { ...slide(SLIDE_FRONT, [], F_CENTER), text: 'introSlideFront' },
   slideMatch: { ...slide(SLIDE_RIGHT, ['U']), text: 'introSlideMatch' },
-  ycGoal: { base: yellowEdgesOnly(YELLOW_UP), cells: [1, 3, 4, 5, 7], moves: [], vivid: true, text: 'introYCross' },
-  ycFlip: { ...yflip(), text: 'introYFlip', noNote: true },
-  ycSandwich: { ...ycross(UNSANDWICH, SANDWICH), text: 'introSandwich' },
+  // 노란 십자 첫 레슨: ① 목표(막대에서 옆 노란색이 뒤집혀 십자) → ② 그걸 해 주는 샌드위치 춤 → ③ 막대가 아니어도 춤출 때마다 모양이 바뀜
+  ycFlip: { ...yflip(), shapes: true, text: 'introYCross', note: 'introYFlip' },
+  ycSandwich: { ...ycross(UNSANDWICH, SANDWICH), shapes: true, text: 'introSandwich' },
   ycShapes: { ...yshapes(), text: 'introShapes' },
   ycHoldLine: { ...ycross([...UNSANDWICH, 'U'], ["U'", ...SANDWICH], 1), text: 'introHoldLine' },
   ycHoldL: { ...ycross([...UNSANDWICH, ...UNSANDWICH, 'U'], ["U'", ...SANDWICH, ...SANDWICH], 1, true), text: 'introHoldL' },
