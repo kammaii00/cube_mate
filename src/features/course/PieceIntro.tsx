@@ -30,6 +30,8 @@ const CALM_STILL_MS = 500;
 const CALM_TURN_MS = 950;
 /** 반짝일 칸·구호가 있는 장면에서 큐비 말이 끝나길 기다리는 최대 시간(ms) */
 const HINT_MAX_MS = 15000;
+/** '큐브의 위쪽을 잘 봐!' 장면에서 큐브를 앞으로 기울이기 시작하는 때 (첫 문장 "바르게 잡는 게 중요해!" 뒤, ms) */
+const LOOK_TOP_MS = 2200;
 /** 조각 하나가 스르르 미끄러져 들어가는 시간(ms) */
 const GLIDE_MS = 2200;
 /** 같은 종류 조각 전부를 보여 주는 시간, 다 맞춘 칸을 반짝이는 시간(ms) */
@@ -109,6 +111,16 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
   const [flash, setFlash] = useState<{ cells: number[]; id: number } | null>(null);
   /** 다시 보기를 누른 횟수 (바뀌면 큐브를 새로 그려 뒤집기 장면까지 처음부터 보여 준다) */
   const [replay, setReplay] = useState(0);
+  /** true면 큐브를 앞으로 기울여 윗면을 보여 주는 중 (lookTop 장면에서 말하는 도중부터) */
+  const [lookTop, setLookTop] = useState(false);
+
+  // lookTop 장면이면 첫 문장을 말한 뒤 큐브를 앞으로 기울인다 (장이 바뀌거나 다시 보기면 처음부터)
+  useEffect(() => {
+    setLookTop(false);
+    if (!slide.lookTop) return;
+    const timer = setTimeout(() => setLookTop(true), LOOK_TOP_MS);
+    return () => clearTimeout(timer);
+  }, [k, replay, slide.lookTop]);
 
   // 지금 장의 애니메이션을 맨 처음 모습으로 되돌린다
   function rewind() {
@@ -208,8 +220,8 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
           bright={slide.bright}
           glow={!(slide.fast || slide.calm) || !(view.move || glide)}
           dim={!slide.flip && !slide.vivid}
-          sticky={!!slide.flip}
-          view={slide.flip ? { kind: 'flip', id: k + 1 } : null}
+          sticky={!!slide.flip || lookTop}
+          view={slide.flip ? { kind: 'flip', id: k + 1 } : lookTop ? { kind: 'top', id: k + 1 } : null}
           flash={countFlash ?? pairFlash ?? hintFlash ?? flash}
           marks={slide.point && view.step === 0 && !view.move && !view.gliding ? { piece: slide.point.cells, label: { text: t(slide.point.label) } } : null}
           onAnimationEnd={turned}

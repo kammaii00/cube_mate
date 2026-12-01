@@ -9,6 +9,11 @@ import { Pointer } from './pointer';
 import { StickerGlow } from './glow';
 import { LayerOutline } from './outline';
 
+/** 윗면을 보여 줄 때 큐브를 앞으로 기울이는 각도 (라디안, 노란 십자 '위쪽을 잘 봐') */
+const TOP_PITCH = 0.8;
+/** 윗면을 보여 줄 때 앞면이 정면(아래쪽)에 오게 돌리는 각도 (라디안: 처음 보는 비스듬한 방향을 바로잡는다) */
+const TOP_YAW = Math.PI / 4;
+
 const UNSET_COLOR = '#b9c4d6';
 /** 'S' 칸 색: 누를 수 있는 빈자리 (연한 하늘색) */
 const EMPTY_SPOT_COLOR = '#9fd8f5';
@@ -207,10 +212,11 @@ export class CubeScene {
     if (!on) this.viewGoal = { yaw: 0, pitch: 0 };
   }
 
-  // 버튼으로 큐브 보는 방향을 바꾼다: 옆으로 90°, 위아래 뒤집기, 처음 방향
-  turnView(kind: 'side' | 'flip' | 'reset'): void {
+  // 버튼으로 큐브 보는 방향을 바꾼다: 옆으로 90°, 위아래 뒤집기, 윗면이 잘 보이게 앞으로 기울이기, 처음 방향
+  turnView(kind: 'side' | 'flip' | 'top' | 'reset'): void {
     const goal = this.viewGoal;
     if (kind === 'reset') this.viewGoal = { yaw: 0, pitch: 0 };
+    else if (kind === 'top') this.viewGoal = { yaw: TOP_YAW, pitch: TOP_PITCH };
     else if (kind === 'side') this.viewGoal = { ...goal, yaw: goal.yaw + Math.PI / 2 };
     else this.viewGoal = { ...goal, pitch: Math.abs(goal.pitch) > 1 ? 0 : Math.PI };
   }

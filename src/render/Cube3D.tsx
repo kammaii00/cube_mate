@@ -36,7 +36,7 @@ interface Props {
   /** true면 끌어서 돌린 방향을 손을 떼도 그대로 둔다 */
   sticky?: boolean;
   /** 보는 방향 바꾸기 명령 (id가 바뀔 때마다 한 번 실행) */
-  view?: { kind: 'side' | 'flip' | 'reset'; id: number } | null;
+  view?: { kind: 'side' | 'flip' | 'top' | 'reset'; id: number } | null;
   /** 잠깐 분홍 테두리로 깜빡일 칸들 (id가 바뀔 때마다 한 번) */
   flash?: { cells: number[]; id: number } | null;
   /** 칸을 눌렀을 때 그 칸 번호를 알려 받는다 (끌어서 돌려 보기와 구분: 거의 안 움직이고 뗀 경우만) */

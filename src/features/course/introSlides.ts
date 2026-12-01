@@ -53,6 +53,8 @@ export interface Slide {
   /** 그림 줄에 보여 줄 동작: moves 중 몇 번째부터(앞의 준비 동작은 뺀다), 몇 개씩(여러 번 반복하는 춤은 한 번 분량) */
   stripFrom?: number;
   stripLen?: number;
+  /** 말하는 도중(LOOK_TOP_MS 뒤) 큐브를 앞으로 기울여 윗면이 잘 보이게 한다 (노란 십자 '큐브의 위쪽을 잘 봐!') */
+  lookTop?: boolean;
   /** 작은 글씨(…Note) 문구가 없는 장면 */
   noNote?: boolean;
   /** 작은 글씨 문구를 …Note 대신 이 문구로 (같은 큰 글씨를 다른 장면에서 쓸 때) */
@@ -193,7 +195,7 @@ export const SLIDES = {
   // 노란 십자 첫 레슨: ① 목표(막대에서 옆 노란색이 뒤집혀 십자) → ② 그걸 해 주는 샌드위치 춤 → ③ 막대가 아니어도 춤출 때마다 모양이 바뀜
   // 노란 십자 첫 레슨: 목표 → 바르게 잡기(왼쪽 가운데 노랑, 내 쪽 가운데 노랑 아님) → 가운데만 노랄 때 → 샌드위치 춤(십자가 될 때까지)
   ycGoal: { ...ystill([]), cells: [1, 3, 4, 5, 7], noNote: true, text: 'introYCross' },
-  ycHold: { ...ystill(HELD_SETUP, HOLD_CELLS), text: 'introHold' },
+  ycHold: { ...ystill(HELD_SETUP, HOLD_CELLS), lookTop: true, text: 'introHold' },
   ycHoldDot: { ...ystill(DOT_SETUP, [4]), noNote: true, text: 'introHoldDot' },
   ycSandwich: { ...ycross(HELD_SETUP, [...SANDWICH, ...SANDWICH]), text: 'introSandwich' },
   ycHoldTurn: { ...ycross([...HELD_SETUP, 'U'], ["U'", ...SANDWICH, ...SANDWICH], 1, true), hint: HOLD_CELLS, text: 'introHoldTurn' },
