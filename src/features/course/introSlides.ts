@@ -53,6 +53,9 @@ export interface Slide {
   /** 그림 줄에 보여 줄 동작: moves 중 몇 번째부터(앞의 준비 동작은 뺀다), 몇 개씩(여러 번 반복하는 춤은 한 번 분량) */
   stripFrom?: number;
   stripLen?: number;
+  /** 춤 사이에 큐브를 돌리는 회전이 끼는 장면: 회전마다 그림 줄에서 밝힐 칸 번호(돌리는 회전은 -1)와 줄에 그릴 춤 동작들 */
+  stripMap?: number[];
+  stripSteps?: Move[];
   /** 장이 열리자마자 큐브를 돌려 윗면을 똑바로 보여 준다 (노란 십자 '큐브의 위쪽을 잘 봐!') */
   lookTop?: boolean;
   /** 작은 글씨(…Note) 문구가 없는 장면 */
@@ -155,11 +158,20 @@ const ystill = (setup: Move[], hint?: number[]) => {
   return { base, cells: yellowCells(base), moves: [], vivid: true, hint };
 };
 
-/** 가운데만 노랄 때: 아무 데서나 춤추고, 그다음은 바르게 잡고 또 춤 (배운 방법대로 십자까지, 그림 줄 없이 빠르게) */
+/** 가운데만 노란색일 때: 아무 데서나 춤추고, 그다음은 큐브를 돌려 바르게 잡고 또 춤 (배운 방법대로 십자까지). 춤 동작마다 구호 그림 줄을 밝힌다 */
 const ydot = () => {
   const base = yellowEdgesOnly(applyMoves(YELLOW_UP, DOT_SETUP));
   const moves = ycrossPath(base);
-  return { base, cells: yellowCells(base), moves, finish: yellowCells(applyMoves(base, moves)), vivid: true, fast: true, hint: [4] };
+  // 회전마다 춤 안의 몇 번째 동작인지 (큐브 통째로 돌리는 회전은 -1, 돌린 뒤 새 춤은 다시 0부터)
+  let count = 0;
+  const stripMap = moves.map((m) => {
+    if (m[0] === 'y') {
+      count = 0;
+      return -1;
+    }
+    return count++ % SANDWICH.length;
+  });
+  return { base, cells: yellowCells(base), moves, finish: yellowCells(applyMoves(base, moves)), vivid: true, fast: true, hint: [4], strip: 'cheer' as const, stripMap, stripSteps: SANDWICH };
 };
 
 export const SLIDES = {

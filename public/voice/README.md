@@ -128,14 +128,14 @@
 |---|---|---|
 | courseRescued5.mp3 | 삐약이를 구했어! | You saved Peep! |
 | coursePuzzle_sandwich1.mp3 | 샌드위치 춤 | Sandwich dance |
-| coursePuzzle_sandwichDot.mp3 | 가운데만 노랄 때 | Only the center is yellow |
+| coursePuzzle_sandwichDot.mp3 | 가운데만 노란색일 때 | Only the center is yellow |
 | introYCross.mp3 | 이번엔 3층 윗면에 노란 십자를 만들 거야! | Now let's make a yellow cross on top of the third layer! |
 | introHold.mp3 | 큐브를 바르게 잡는 게 중요해! 큐브의 위쪽을 잘 봐! | Holding the cube the right way is important! Look at the top of the cube! |
 | introHoldNote.mp3 | 왼쪽에 노란색이 있고, 내 쪽에는 노란색이 없게 잡아! | Hold it so there is yellow on your left and no yellow on your side! |
 | introHoldDot.mp3 | 가운데만 노란색이면 아무렇게나 잡아도 돼! | If only the center is yellow, you can hold it any way! |
 | introSandwich.mp3 | 노란 십자를 만들어 주는 샌드위치 춤이야! | This is the sandwich dance that makes the yellow cross! |
 | introSandwichNote.mp3 | 십자가 될 때까지 반복해! | Repeat until you get the cross! |
-| introDot.mp3 | 가운데만 노랄 때도 한 번 해볼까? | Let's try it when only the center is yellow, too! |
+| introDot.mp3 | 가운데만 노란색일 때도 한 번 해볼까? | Let's try it when only the center is yellow, too! |
 | introDotNote.mp3 | 십자가 될 때까지 샌드위치 춤을 추면 돼! | Do the sandwich dance until you get the cross! |
 | ycrossAsk.mp3 | 윗면에 노란 십자를 만들어 봐! | Make a yellow cross on top! |
 | ycrossRight.mp3 | 노란 십자 완성! | Yellow cross done! |

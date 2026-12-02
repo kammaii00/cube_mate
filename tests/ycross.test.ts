@@ -5,7 +5,7 @@ import { randomState } from '../src/core/scramble';
 import { stepCheers } from '../src/course/cheer';
 import { guideChunks } from '../src/course/guide';
 import { checkCenter, checkFace, remainingPieces } from '../src/course/practice';
-import { SANDWICH, nextButton, press } from '../src/course/puzzle';
+import { SANDWICH, buttonMoves, nextButton, press } from '../src/course/puzzle';
 import { UNSANDWICH, isHeldRight, isYellowCross, makeYCross, ycrossPath, yellowShape } from '../src/course/ycross';
 import { YELLOW_UP } from '../src/course/petal';
 import { solveBeginner } from '../src/solver/beginner';
@@ -29,6 +29,17 @@ describe('샌드위치 춤', () => {
     expect(yellowShape(l)).toBe('l');
     expect([l[1], l[3]]).toEqual(['D', 'D']);
     expect(applyMoves(l, SANDWICH)).toBe(line);
+  });
+});
+
+describe('큐브 통째로 돌리기 되돌리기', () => {
+  it('y를 누르고 되돌리면 원래 모습으로 돌아온다 (화면이 꺼지던 버그)', () => {
+    const puzzle = makeYCross('sandwichDot', seeded(3));
+    for (const button of ['y', "y'"] as const) {
+      const forward = buttonMoves(button);
+      const back = buttonMoves(button, true);
+      expect(applyMoves(applyMoves(puzzle.state, forward), back)).toBe(puzzle.state);
+    }
   });
 });
 

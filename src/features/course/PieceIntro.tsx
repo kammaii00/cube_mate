@@ -65,6 +65,11 @@ function waitStill(slide: Slide, step: number, next: () => void): () => void {
 // 장면의 step번째 회전에 붙는 구호 (그림 줄에 들어가는 춤 동작일 때만, 번호 줄은 없음)
 function cheerAt(slide: Slide, step: number): MessageKey | null {
   if (!slide.strip || slide.strip === 'number' || step >= slide.moves.length) return null;
+  // 춤 사이에 큐브를 돌리는 회전이 끼어 있는 장면: 춤 동작일 때만 구호 (돌리는 회전은 구호 없음)
+  if (slide.stripMap && slide.stripSteps) {
+    const at = slide.stripMap[step];
+    return at === undefined || at < 0 ? null : stepCheers(slide.stripSteps)[at];
+  }
   const from = slide.stripFrom ?? 0;
   const len = slide.stripLen ?? slide.moves.length - from;
   if (step < from) return null;
@@ -74,20 +79,25 @@ function cheerAt(slide: Slide, step: number): MessageKey | null {
 // 춤 동작 그림 줄: 보여 줄 동작들(준비 동작 뒤, 한 번 분량)을 그리고 지금 동작을 밝힌다. 칸 크기는 늘 같다
 function IntroStrip({ slide, step, state }: { slide: Slide; step: number; state: string }) {
   const { t } = useI18n();
+  const map = slide.stripMap && slide.stripSteps ? slide.stripMap : null;
   const from = slide.stripFrom ?? 0;
-  const len = slide.stripLen ?? slide.moves.length - from;
-  const steps = slide.moves.slice(from, from + len);
+  const len = map ? slide.stripSteps!.length : slide.stripLen ?? slide.moves.length - from;
+  const steps = map ? slide.stripSteps! : slide.moves.slice(from, from + len);
   const idx = step - from;
   const finished = step >= slide.moves.length;
   const words = slide.strip === 'number' ? undefined : stepCheers(steps).map((c) => t(c));
+  // 춤 사이에 돌리는 회전이 끼면: 그 회전일 때는 아무 칸도 밝히지 않고, 몇 번째 춤인지는 춤이 시작된 횟수로 센다
+  const at = map ? (finished ? len : (map[step] ?? -1)) : finished ? len : idx < 0 ? -1 : idx % len;
+  const dances = map ? map.filter((m) => m === 0).length : Math.ceil((slide.moves.length - from) / len);
+  const round = map ? Math.max(1, map.slice(0, step + 1).filter((m) => m === 0).length) : idx < 0 ? 1 : Math.floor(idx / len) + 1;
   return (
     <div className="intro-strip">
       <DanceStrip
         steps={steps}
         words={words}
-        at={finished ? len : idx < 0 ? -1 : idx % len}
-        round={idx < 0 ? 1 : Math.floor(idx / len) + 1}
-        rounds={Math.ceil((slide.moves.length - from) / len)}
+        at={at}
+        round={round}
+        rounds={dances}
         colors={{ U: state[4] as Face, F: state[22] as Face, R: state[13] as Face }}
       />
     </div>

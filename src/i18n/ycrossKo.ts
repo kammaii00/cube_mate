@@ -5,7 +5,7 @@ export const ycrossKo = {
   courseRescued5: '삐약이를 구했어!',
   // 화면 연습 레벨 이름과 춤 버튼
   coursePuzzle_sandwich1: '샌드위치 춤',
-  coursePuzzle_sandwichDot: '가운데만 노랄 때',
+  coursePuzzle_sandwichDot: '가운데만 노란색일 때',
   moveName_sandwich: '🥪 샌드위치 춤',
   moveName_y: '큐브 돌리기 ←',
   moveName_yi: '큐브 돌리기 →',
@@ -17,7 +17,7 @@ export const ycrossKo = {
   introSandwich: '노란 십자를 만들어 주는 샌드위치 춤이야!',
   introSandwichNote: '십자가 될 때까지 반복해!',
   // 바르게 잡고 춤 / 가운데만 노랄 때 소개
-  introDot: '가운데만 노랄 때도 한 번 해볼까?',
+  introDot: '가운데만 노란색일 때도 한 번 해볼까?',
   introDotNote: '십자가 될 때까지 샌드위치 춤을 추면 돼!',
   // 화면 연습
   ycrossAsk: '윗면에 노란 십자를 만들어 봐!',

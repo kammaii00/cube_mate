@@ -96,6 +96,9 @@ export function parseAlg(alg: string): Move[] {
 
 // 회전 하나를 되돌리는 회전을 구한다
 export function invertMove(move: Move): Move {
+  // 큐브 통째로 돌리기(y, y', y2)도 되돌릴 수 있다 (연습 화면 '되돌리기')
+  const whole = wholeTurns(move);
+  if (whole) return whole === 2 ? move : whole === 1 ? "y'" : 'y';
   const { face, turns } = parseMove(move);
   return turns === 2 ? move : turns === 1 ? face + "'" : face;
 }
