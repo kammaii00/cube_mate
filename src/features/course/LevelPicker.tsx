@@ -1,7 +1,7 @@
 // 레벨 고르기: 별을 받은 레벨이 있는 섬에 다시 들어오면, 열린 레벨 중 하고 싶은 걸 고른다 (복습)
 import { useEffect } from 'react';
-import { lastOpenLevel, type CourseData } from '../../course/progress';
-import { ISLANDS, WINS_PER_LEVEL, practiceLevel, puzzleOf } from '../../course/skills';
+import { lastOpenLevel, levelStar, type CourseData } from '../../course/progress';
+import { ISLANDS, WINS_PER_LEVEL, isQuick, practiceLevel, puzzleOf } from '../../course/skills';
 import { useI18n, type MessageKey, type Translate } from '../../i18n';
 import { useSay } from '../../voice/voice';
 import { Bubble } from '../../widgets/Bubble';
@@ -55,15 +55,17 @@ export function LevelPicker({ data, island, onPick }: Props) {
       <Bubble><strong className="move-title">{t('courseChoose')}</strong></Bubble>
       <ol className="level-list">
         {info.levels.map((_, k) => {
-          const wins = data.wins[island][k];
-          const star = wins >= WINS_PER_LEVEL;
+          // 진짜 큐브 레벨은 한 번 통과하면 도장 하나 (별은 나중에 혼자 판에서)
+          const goal = isQuick(info, k) ? WINS_PER_LEVEL : 1;
+          const wins = Math.min(goal, data.wins[island][k]);
+          const star = levelStar(data, island, k);
           return (
             <li key={k}>
               <button className="level-card" disabled={k > open} onClick={() => onPick(k)} aria-label={levelName(island, k, t)}>
                 <LevelPicture island={island} level={k} />
                 <span className="level-info">
                   <small>{levelDots(island, k) > 0 && <ColorDots count={levelDots(island, k)} size={11} />} {levelName(island, k, t)}</small>
-                  <StampRow count={wins} total={WINS_PER_LEVEL} size={26} />
+                  <StampRow count={wins} total={goal} size={26} />
                 </span>
                 <StarIcon filled={star} size={42} />
               </button>

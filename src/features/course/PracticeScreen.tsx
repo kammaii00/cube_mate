@@ -1,8 +1,10 @@
 // 진짜 섞은 큐브 연습(흰 꽃·흰 십자·1층·2층·노란 십자): 마구 섞기 → 같이 해 보기면 (앞 섬 단계는 먼저 혼자 만들고) 큐비한테 보여 주고
-// 조각마다 같이, 혼자 해 보기면 혼자 하기(막히면 보여 주고 한 조각 같이 하기) → 한 면 확인 → (옆 색 확인)
+// 조각마다 같이, 혼자 해 보기면 혼자 하기(막히면 보여 주고 한 조각 같이 하기) → 한 면 확인 → (옆 색 확인).
+// 앞 섬에서 끝낸 큐브 모양(from)이 있으면 다시 섞지 않고 "네 큐브도 이렇게 생겼어?"만 묻고 그 큐브로 이어 간다
 import { useEffect, useMemo, useState } from 'react';
 import { SOLVED, emptyState } from '../../core/faces';
 import { applyMoves, flipUpsideDown, parseAlg } from '../../core/moves';
+import { CheckPrompt } from '../guide/CheckPrompt';
 import { PIECES } from '../../course/pieces';
 import { countProblems } from '../../core/validate';
 import { betweenView, checkCenter, checkFace, remainingPieces, sameStage, type GuideStep } from '../../course/practice';
@@ -36,11 +38,14 @@ interface Props {
   alone: boolean;
   /** 막혔을 때 다시 볼 소개 장들 (흰 꽃: 꽃잎 올리는 법 3가지). 없으면 다시 보기 버튼이 없다 */
   review?: SlideId[];
-  onWin: (helped: boolean) => void;
+  /** 앞 섬에서 끝낸 큐브 모양 (54글자, 흰색 위 기준). 있으면 섞지 않고 이 큐브로 이어 간다 */
+  from?: string;
+  /** 성공: end = 끝난 큐브 모양 (같이 해서 알게 됐을 때만, 다음 섬에서 이어 가려고) */
+  onWin: (helped: boolean, end?: string) => void;
   onBack: () => void;
 }
 
-type Phase = 'mix' | 'before' | 'notYet' | 'stageGo' | 'work' | 'review' | 'scan' | 'paint' | 'thinking' | 'hold' | 'guide' | 'between' | 'face' | 'sides';
+type Phase = 'same' | 'mix' | 'before' | 'notYet' | 'stageGo' | 'work' | 'review' | 'scan' | 'paint' | 'thinking' | 'hold' | 'guide' | 'between' | 'face' | 'sides';
 /** 같이 해 보기에서 보여 주는 까닭: 앞 단계를 혼자 다 만들었는지 확인(check), 앞 단계부터 같이 만들기(help) */
 type Ask = 'check' | 'help' | null;
 
@@ -56,10 +61,10 @@ function goalPicture(stage: number) {
 }
 
 // 연습 한 번을 처음부터 끝까지 진행한다
-export function PracticeScreen({ island, stage, alone, review, onWin, onBack }: Props) {
+export function PracticeScreen({ island, stage, alone, review, from, onWin, onBack }: Props) {
   const { t } = useI18n();
   const say = useSay();
-  const [phase, setPhase] = useState<Phase>('mix');
+  const [phase, setPhase] = useState<Phase>(from && !alone ? 'same' : 'mix');
   const [helped, setHelped] = useState(false);
   const [note, setNote] = useState<{ key: MessageKey; params?: Record<string, number> } | null>(null);
   /** 보여 준 큐브에서 남은 조각들과, 지금 같이 하는 조각 번호 */
@@ -72,6 +77,8 @@ export function PracticeScreen({ island, stage, alone, review, onWin, onBack }: 
   const [paintFrom, setPaintFrom] = useState(emptyState);
   /** 방금 끝난 단계와, 축하한 뒤 갈 곳 (다시 잡기 또는 바로 다음 조각) */
   const [stageDone, setStageDone] = useState<{ done: number; next: 'hold' | 'guide' } | null>(null);
+  /** 끝난 큐브 모양 (보여 준 큐브가 이미 이번 단계까지 돼 있었을 때) */
+  const [end, setEnd] = useState<string | undefined>(undefined);
   const goal = useMemo(() => goalPicture(stage), [stage]);
   const prev = useMemo(() => goalPicture(Math.max(stage - 1, 0)), [stage]);
   /** 옆 색 확인 문구 (2층·노란 십자는 옆 두 줄: 노란 십자를 만들어도 1·2층이 그대로인지) */
@@ -111,6 +118,7 @@ export function PracticeScreen({ island, stage, alone, review, onWin, onBack }: 
     if (!solution) return scanFailed();
     const left = remainingPieces(solution, stage);
     if (!left.length) {
+      setEnd(state);
       setNote({ key: 'practiceAlready' });
       return setPhase('face');
     }
@@ -142,7 +150,9 @@ export function PracticeScreen({ island, stage, alone, review, onWin, onBack }: 
   // 조각 하나를 같이 다 했을 때: 마지막 조각이었으면 바로 완성, 단계가 끝났으면 축하, 남았으면 다음 조각도 같이 할지 고르게 한다
   function guided() {
     const next = pieces[index + 1];
-    if (!next) return onWin(true);
+    // 마지막 조각까지 같이 했으면 끝난 모양을 계산해 넘긴다 (풀이는 노란색 위라 흰색 위로 다시 뒤집는다)
+    const piece = pieces[index];
+    if (!next) return onWin(true, flipUpsideDown(applyMoves(piece.start, piece.moves)));
     if (next.stage !== pieces[index].stage) return finishStage(pieces[index].stage, 'guide');
     say('practiceLeft');
     setPhase('between');
@@ -161,7 +171,7 @@ export function PracticeScreen({ island, stage, alone, review, onWin, onBack }: 
       setNote({ key: 'practiceCount', params: { n: result.count, total: result.total } });
       return setPhase('work');
     }
-    if (stage === 0) onWin(helped);
+    if (stage === 0) onWin(helped, end);
     else setPhase('sides');
   }
 
@@ -188,10 +198,17 @@ export function PracticeScreen({ island, stage, alone, review, onWin, onBack }: 
   return (
     <main className="screen guide course">
       <header className="topbar">
-        <button className="link" onClick={phase === 'mix' || phase === 'work' ? onBack : () => setPhase(phase === 'before' ? 'mix' : retry)}>‹ {t('back')}</button>
+        <button className="link" onClick={phase === 'same' || phase === 'mix' || phase === 'work' ? onBack : () => setPhase(phase === 'before' ? 'mix' : retry)}>‹ {t('back')}</button>
         <IslandTitle island={island} />
         <SoundToggle />
       </header>
+      {phase === 'same' && from && (
+        // 앞 섬에서 끝낸 큐브 그대로인지 묻는다: 똑같으면 그 모양으로 바로 같이, 다르면 처음처럼 (앞 단계는 혼자 만들고) 보여 주기
+        <>
+          <div className="cube-stage"><Cube3D state={flipUpsideDown(from)} /></div>
+          <CheckPrompt onYes={() => scanned(from, 'help')} onNo={() => setPhase(first ? 'before' : 'mix')} />
+        </>
+      )}
       {phase === 'mix' && (
         <>
           <div className="cube-stage"><Cube3D state={YELLOW_UP} highlight={[4, 22]} glow /></div>
@@ -275,7 +292,7 @@ export function PracticeScreen({ island, stage, alone, review, onWin, onBack }: 
           </div>
           <Bubble><strong className="move-title">{t(sides)}</strong></Bubble>
           <div className="row">
-            <button className="btn big" onClick={() => onWin(helped)}>⭕ {t('checkYes')}</button>
+            <button className="btn big" onClick={() => onWin(helped, end)}>⭕ {t('checkYes')}</button>
             <button
               className="btn big"
               onClick={() => {

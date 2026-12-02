@@ -8,7 +8,7 @@ export type FriendShape = 'center' | 'edge' | 'corner';
 /** 퀴즈 레벨: 모서리 찾기 / 꼭짓점 찾기 / 이 조각은 어디로 가야 할까 */
 export type QuizKind = 'findEdge' | 'findCorner' | 'whereEdge';
 
-/** 진짜 연습 레벨: together면 큐비한테 보여 주고 배우기를 써도 성공으로 센다, 아니면 혼자 한 것만 */
+/** 진짜 큐브 레벨('내 큐브로 하기'): together면 큐비가 조각마다 같이 해 준다(첫 판), 아니면 혼자 한 것만 센다(혼자 판) */
 export interface PracticeLevel {
   together: boolean;
 }
@@ -33,7 +33,8 @@ export interface Island {
   levels: CourseLevel[];
 }
 
-const PRACTICE_LEVELS: PracticeLevel[] = [{ together: true }, { together: false }];
+/** 섬마다 진짜 큐브 레벨은 하나: 한 번 통과하면 다음 섬이 열린다 (같이 3번·혼자 3번 반복 대신, 2026-12 첫 완주 중심 구조) */
+const PRACTICE_LEVELS: PracticeLevel[] = [{ together: true }];
 
 export const ISLANDS: Island[] = [
   {
@@ -98,5 +99,8 @@ export function isQuick(island: Island, level: number): boolean {
   return island.kind === 'quiz' || puzzleOf(island, level) !== null;
 }
 
-/** 한 레벨에서 별을 받으려면 성공해야 하는 횟수 (퀴즈는 처음에 맞힌 문제, 연습은 다 맞춘 횟수) */
+/** 한 레벨에서 별을 받으려면 성공해야 하는 횟수 (퀴즈·화면 연습은 처음에 맞힌 문제. 진짜 큐브 레벨 별은 나중에 혼자 판에서) */
 export const WINS_PER_LEVEL = 3;
+
+/** 다음 레벨·다음 섬으로 넘어가려면 성공해야 하는 횟수 (별은 그 뒤에 모은다) */
+export const PASS_WINS = 1;
