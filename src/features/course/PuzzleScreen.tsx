@@ -125,20 +125,26 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
   // 바르게 안 잡혔다고 알려 주고, 돌려서 바르게 잡은 순간에는 바로 "바르게 잡았어!" 하지 않고 윗면에서 4번·8번을 잠깐 더 반짝여 보여 준 뒤 말한다.
   // (춤을 춰서 저절로 바르게 잡힌 모양이 된 때는 바로 말한다)
   const wasHolding = useRef(false);
+  /** 돌려서 바르게 잡은 뒤 3면 시점으로 돌아와 "이제 계속 샌드위치 춤을 춰!"를 보여 주는 중 */
+  const [goOn, setGoOn] = useState(false);
   useEffect(() => {
     if (!ycross) return;
     const justHeld = wasHolding.current && !holding && held;
     wasHolding.current = holding;
+    if (!held) setGoOn(false);
     if (holding) say('courseWhyShapeTurn');
     else if (!held) return;
     else if (!justHeld) say('courseWhyShapeHeld');
     else {
+      // 윗면에서 4번·8번을 반짝이며 "바르게 잡았어!" → 3면 시점으로 돌아와 "이제 계속 샌드위치 춤을 춰!"
       setConfirming(true);
-      const timer = setTimeout(() => {
+      say('introDotHeld');
+      const stop = afterVoice(() => {
         setConfirming(false);
-        say('courseWhyShapeHeld');
-      }, CONFIRM_MS);
-      return () => clearTimeout(timer);
+        setGoOn(true);
+        say('ycrossGo');
+      }, CONFIRM_MS, 6000);
+      return stop;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [holding, held]);
@@ -244,7 +250,7 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
   const hint = done || move || puzzle.guided ? null : away >= HINT_AFTER ? nextButton(cube.state, puzzle) : null;
   const centers = { U: cube.state[4], F: cube.state[22], R: cube.state[13] } as { U: Face; F: Face; R: Face };
   const filled = wins + (done && (review || away < HINT_AFTER) ? 1 : 0);
-  const title = done ? text.right : holding || confirming ? 'courseWhyShapeTurn' : note === 'away' ? text.away : note === 'reset' ? 'petalReset' : note === 'pair' ? 'layer2PairDone' : held ? 'courseWhyShapeHeld' : text.ask;
+  const title = done ? text.right : confirming ? 'introDotHeld' : holding ? 'courseWhyShapeTurn' : note === 'away' ? text.away : note === 'reset' ? 'petalReset' : note === 'pair' ? 'layer2PairDone' : held ? (goOn ? 'ycrossGo' : 'courseWhyShapeHeld') : text.ask;
   return (
     <>
       <div className="quiz-progress" aria-label={`${filled}/${WINS_PER_LEVEL}`}>

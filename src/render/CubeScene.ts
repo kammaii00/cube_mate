@@ -385,9 +385,11 @@ export class CubeScene {
     const axis = new THREE.Vector3(...FACE_NORMALS[face]);
     let cubies = [...this.homes.keys()];
     if (whole) {
-      // 큐브를 통째로 돌릴 때: 흐리게 하지 않고 앞면 세 줄 모두에 화살표를 띄운다
+      // 큐브를 통째로 돌릴 때: 흐리게 하지 않고, 앞면 세 줄 모두에 화살표를 띄운다.
+      // 윗면 보기(위에서 내려다보는 시점)일 때는 앞면이 안 보이니 윗면 앞쪽에 화살표 하나만 띄운다 (앞면이 왼쪽으로 가는 방향)
       this.paint(state);
-      this.arrows.forEach((arrow, row) => arrow.showAt({ normal: [0, 0, 1], offset: [0, 1 - row, 0], dir: [-1, 0, 0] }, turns));
+      if (this.viewHome === TOP_VIEW) this.arrows[0].showAt({ normal: [0, 1, 0], offset: [0, 0, 1], dir: [-1, 0, 0] }, turns);
+      else this.arrows.forEach((arrow, row) => arrow.showAt({ normal: [0, 0, 1], offset: [0, 1 - row, 0], dir: [-1, 0, 0] }, turns));
     } else {
       this.paint(state, keep ? null : face, keep);
       cubies = cubies.filter((cubie) => this.homes.get(cubie)!.dot(axis) > 0.5);
