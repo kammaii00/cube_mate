@@ -20,7 +20,7 @@ export const ycrossEn: Record<keyof typeof ycrossKo, string> = {
   introDotTurn: 'Turn it so there is yellow on your left and none on your side!',
   introDotHeld: 'You are holding it right!',
   introDotGo: 'Now just keep doing the sandwich dance!',
-  introDotNote: 'Do the sandwich dance until you get the cross!',
+  introDotNote: 'Start the sandwich dance right away!',
   ycrossAsk: 'Make a yellow cross on top!',
   ycrossRight: 'Yellow cross done!',
   ycrossAway: 'Oops, it moved away. Undo it?',

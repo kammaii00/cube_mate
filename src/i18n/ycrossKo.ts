@@ -21,7 +21,7 @@ export const ycrossKo = {
   introDotTurn: '노란색이 왼쪽에는 있고 내 쪽에는 없는 방향으로 돌려야 해!',
   introDotHeld: '바르게 잡았어!',
   introDotGo: '이제 계속 샌드위치 춤을 추면 돼!',
-  introDotNote: '십자가 될 때까지 샌드위치 춤을 추면 돼!',
+  introDotNote: '바로 샌드위치 춤을 시작해!',
   // 화면 연습
   ycrossAsk: '윗면에 노란 십자를 만들어 봐!',
   ycrossRight: '노란 십자 완성!',
