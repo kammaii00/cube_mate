@@ -282,6 +282,9 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
             <ColorDots count={counted} colors={counted ? countColors(slide) : undefined} size={18} />
             {Array.from({ length: counted }, (_, i) => t(`introCount${i + 1}` as MessageKey)).join(' ')}
           </strong>
+        ) : pausing ? (
+          // 움직임 도중 설명하려고 멈춘 동안은 그 말을 말풍선에 보여 준다
+          <strong className="move-title">{t(pausing.text)}</strong>
         ) : (
           <strong className="move-title">
             {slide.dots && <ColorDots count={slide.dots} colors={countColors(slide)} size={18} />}
@@ -289,7 +292,7 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
           </strong>
         )}
         {showAll && !counting && <small>{t(`${slide.text}All` as MessageKey)}</small>}
-        {!counting && !slide.noNote && <small className="course-tip">{t(slide.note ?? (`${slide.text}Note` as MessageKey))}</small>}
+        {!counting && !pausing && !slide.noNote && <small className="course-tip">{t(slide.note ?? (`${slide.text}Note` as MessageKey))}</small>}
         {slide.pairs && <small>{t(`${slide.text}Match` as MessageKey)}</small>}
       </Bubble>
       {/* 둘째 장부터는 앞 장으로 돌아가는 버튼도 함께 */}
