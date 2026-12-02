@@ -34,7 +34,6 @@ const PUZZLE_PICTURES: Record<PuzzleKind, Picture> = {
   slideChoose: { colors: ['F', 'R'], slide: true, mark: '↔' },
   slideMatch: { moves: ['U'], slide: true },
   sandwich1: { colors: ['D', 'F'], sandwich: true },
-  sandwichHold: { moves: ['U'], sandwich: true },
   sandwichDot: { colors: ['D'], sandwich: true, mark: '🔁' },
 };
 /** 돌리기 그림의 면 색 (노란색 위로 잡은 큐브: 위 노랑, 앞 초록, 오른쪽 주황) */

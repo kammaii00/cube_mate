@@ -10,8 +10,8 @@ export type CrossKind = 'drop' | 'match';
 export type CornerKind = 'dance1' | 'danceMore' | 'bring';
 /** 2층 섬: 미끄럼틀 춤 한 번 / 오른쪽·앞 골라 보내기 / 윗면 돌려 색 맞추고 보내기 */
 export type Layer2Kind = 'slide1' | 'slideFront' | 'slideChoose' | 'slideMatch';
-/** 노란 십자 섬: 샌드위치 춤 한 번(막대 → 십자) / 모양 맞춰 잡고 춤 / 점에서 십자까지 */
-export type YCrossKind = 'sandwich1' | 'sandwichHold' | 'sandwichDot';
+/** 노란 십자 섬: 샌드위치 춤 한 번(막대 → 십자) / 가운데만 노랄 때 십자까지 */
+export type YCrossKind = 'sandwich1' | 'sandwichDot';
 export type PuzzleKind = PetalKind | CrossKind | CornerKind | Layer2Kind | YCrossKind;
 
 /** 버튼 하나: 한 면 돌리기, 또는 춤 하나를 한 번에 (오른손 춤, 오른쪽·왼쪽 미끄럼틀 춤, 샌드위치 춤) */

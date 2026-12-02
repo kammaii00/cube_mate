@@ -78,7 +78,7 @@ export const ISLANDS: Island[] = [
     // 노란 십자를 만드는 노란·초록 모서리 친구 (삐약이)
     friend: { shape: 'edge', colors: ['D', 'F'] },
     stage: 4,
-    levels: [{ puzzle: 'sandwich1' }, { puzzle: 'sandwichHold' }, { puzzle: 'sandwichDot' }, ...PRACTICE_LEVELS],
+    levels: [{ puzzle: 'sandwich1' }, { puzzle: 'sandwichDot' }, ...PRACTICE_LEVELS],
   },
 ];
 

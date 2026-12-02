@@ -5,7 +5,6 @@ export const ycrossKo = {
   courseRescued5: '삐약이를 구했어!',
   // 화면 연습 레벨 이름과 춤 버튼
   coursePuzzle_sandwich1: '샌드위치 춤',
-  coursePuzzle_sandwichHold: '바르게 잡고 춤',
   coursePuzzle_sandwichDot: '가운데만 노랄 때',
   moveName_sandwich: '🥪 샌드위치 춤',
   // 첫 레슨 소개: 목표 → 바르게 잡기(왼쪽 가운데 노랑, 내 쪽 가운데 노랑 아님) → 가운데만 노랄 때 → 샌드위치 춤
@@ -16,16 +15,13 @@ export const ycrossKo = {
   introSandwich: '노란 십자를 만들어 주는 샌드위치 춤이야!',
   introSandwichNote: '십자가 될 때까지 반복해!',
   // 바르게 잡고 춤 / 가운데만 노랄 때 소개
-  introHoldTurn: '방향이 다르면 윗면을 돌려서 바르게 잡아!',
-  introHoldTurnNote: '왼쪽은 노랑, 내 쪽은 노랑이 아니게!',
-  introDot: '가운데만 노란색이면 아무 데서나 춤!',
-  introDotNote: '그다음은 바르게 잡고 또 춤!',
+  introDot: '가운데만 노랄 때도 한 번 해볼까?',
+  introDotNote: '십자가 될 때까지 샌드위치 춤을 추면 돼!',
   // 화면 연습
   ycrossAsk: '윗면에 노란 십자를 만들어 봐!',
   ycrossRight: '노란 십자 완성!',
   ycrossAway: '앗, 멀어졌어. 되돌려 볼까?',
   ycrossTipSandwich1: '반짝이는 버튼을 차례로 눌러! 구호도 같이 해 봐!',
-  ycrossTipHold: '왼쪽은 노랑, 내 쪽은 노랑이 아니게 돌리고 춤!',
   ycrossTipDot: '가운데만 노란색이면 바로 춤! 그다음은 바르게 잡고 또 춤!',
   // 같이 해 보기
   practiceGuideIntro4: '노란 십자를 같이 만들어 보자!',

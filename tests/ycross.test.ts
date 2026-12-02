@@ -41,7 +41,7 @@ describe('노란 십자 화면 연습', () => {
   });
 
   it('모양 맞추기·점 문제는 힌트 버튼만 따라가면 풀리고, 점 문제는 점에서 시작한다', () => {
-    for (const kind of ['sandwichHold', 'sandwichDot'] as const)
+    for (const kind of ['sandwichDot'] as const)
       for (let seed = 1; seed < 15; seed++) {
         const puzzle = makeYCross(kind, seeded(seed));
         expect(puzzle.goal(puzzle.state)).toBe(false);

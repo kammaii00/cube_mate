@@ -198,7 +198,6 @@ export const SLIDES = {
   ycHold: { ...ystill(HELD_SETUP, HOLD_CELLS), lookTop: true, text: 'introHold' },
   ycHoldDot: { ...ystill(DOT_SETUP, [4]), lookTop: true, noNote: true, text: 'introHoldDot' },
   ycSandwich: { ...ycross(HELD_SETUP, [...SANDWICH, ...SANDWICH]), text: 'introSandwich' },
-  ycHoldTurn: { ...ycross([...HELD_SETUP, 'U'], ["U'", ...SANDWICH, ...SANDWICH], 1, true), hint: HOLD_CELLS, text: 'introHoldTurn' },
   ycDot: { ...ydot(), text: 'introDot' },
 } satisfies Record<string, Slide>;
 export type SlideId = keyof typeof SLIDES;

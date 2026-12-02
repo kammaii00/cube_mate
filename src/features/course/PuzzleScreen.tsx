@@ -44,7 +44,6 @@ const TEXT: Record<PuzzleKind, { ask: MessageKey; right: MessageKey; away: Messa
   slideChoose: { ...LAYER2, tip: 'layer2TipChoose' },
   slideMatch: { ...LAYER2, tip: 'layer2TipMatch' },
   sandwich1: { ...YCROSS, tip: 'ycrossTipSandwich1' },
-  sandwichHold: { ...YCROSS, tip: 'ycrossTipHold' },
   sandwichDot: { ...YCROSS, tip: 'ycrossTipDot' },
 };
 

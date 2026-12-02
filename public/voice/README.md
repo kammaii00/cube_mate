@@ -122,13 +122,12 @@
 | cheerStand.mp3 | 세워! | Stand! |
 | cheerAwayRight.mp3 | 오른쪽 비켜! | Away right! |
 
-## 노란 십자 섬 음성 — 2026-12-01 샌드위치 춤 레슨 (31개, 한국어·영어 모두 녹음 전. 지금 녹음할 목록은 docs/audio_todo.md의 링크 문서)
+## 노란 십자 섬 음성 — 2026-12-01 샌드위치 춤 레슨 (27개, 한국어·영어 모두 녹음 전. 지금 녹음할 목록은 docs/audio_todo.md의 링크 문서)
 샌드위치 춤 구호는 2층 섬 구호(기울여·올려·왼쪽 비켜·내려·돌아와·세워)를 그대로 쓴다.
 | 파일 이름 | 한국어 | English |
 |---|---|---|
 | courseRescued5.mp3 | 삐약이를 구했어! | You saved Peep! |
 | coursePuzzle_sandwich1.mp3 | 샌드위치 춤 | Sandwich dance |
-| coursePuzzle_sandwichHold.mp3 | 바르게 잡고 춤 | Hold it right, then dance |
 | coursePuzzle_sandwichDot.mp3 | 가운데만 노랄 때 | Only the center is yellow |
 | introYCross.mp3 | 이번엔 3층 윗면에 노란 십자를 만들 거야! | Now let's make a yellow cross on top of the third layer! |
 | introHold.mp3 | 큐브를 바르게 잡는 게 중요해! 큐브의 위쪽을 잘 봐! | Holding the cube the right way is important! Look at the top of the cube! |
@@ -136,15 +135,12 @@
 | introHoldDot.mp3 | 가운데만 노란색이면 아무렇게나 잡아도 돼! | If only the center is yellow, you can hold it any way! |
 | introSandwich.mp3 | 노란 십자를 만들어 주는 샌드위치 춤이야! | This is the sandwich dance that makes the yellow cross! |
 | introSandwichNote.mp3 | 십자가 될 때까지 반복해! | Repeat until you get the cross! |
-| introHoldTurn.mp3 | 방향이 다르면 윗면을 돌려서 바르게 잡아! | If it faces the wrong way, turn the top to hold it right! |
-| introHoldTurnNote.mp3 | 왼쪽은 노랑, 내 쪽은 노랑이 아니게! | Yellow on the left, no yellow on your side! |
-| introDot.mp3 | 가운데만 노란색이면 아무 데서나 춤! | If only the center is yellow, dance anywhere! |
-| introDotNote.mp3 | 그다음은 바르게 잡고 또 춤! | Then hold it right and dance again! |
+| introDot.mp3 | 가운데만 노랄 때도 한 번 해볼까? | Let's try it when only the center is yellow, too! |
+| introDotNote.mp3 | 십자가 될 때까지 샌드위치 춤을 추면 돼! | Do the sandwich dance until you get the cross! |
 | ycrossAsk.mp3 | 윗면에 노란 십자를 만들어 봐! | Make a yellow cross on top! |
 | ycrossRight.mp3 | 노란 십자 완성! | Yellow cross done! |
 | ycrossAway.mp3 | 앗, 멀어졌어. 되돌려 볼까? | Oops, it moved away. Undo it? |
 | ycrossTipSandwich1.mp3 | 반짝이는 버튼을 차례로 눌러! 구호도 같이 해 봐! | Press the shining buttons in order, and say the chants too! |
-| ycrossTipHold.mp3 | 왼쪽은 노랑, 내 쪽은 노랑이 아니게 돌리고 춤! | Yellow on the left, no yellow on your side, then dance! |
 | ycrossTipDot.mp3 | 가운데만 노란색이면 바로 춤! 그다음은 바르게 잡고 또 춤! | Only the center is yellow? Dance right away! Then hold it right and dance again! |
 | practiceGuideIntro4.mp3 | 노란 십자를 같이 만들어 보자! | Let's make the yellow cross together! |
 | courseGoal4.mp3 | 윗면에 노란 십자를 만들자! | Let's make a yellow cross on top! |

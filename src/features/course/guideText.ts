@@ -51,7 +51,7 @@ const WHY: Record<GuideWhy, { key: MessageKey; slide?: SlideId }> = {
   edgeStuck: { key: 'courseWhyEdgeStuck', slide: 'slideRight' },
   pairDown: { key: 'layer2PairDone', slide: 'pairDown' },
   pairDownFront: { key: 'layer2PairDone', slide: 'pairDownFront' },
-  shapeTurn: { key: 'courseWhyShapeTurn', slide: 'ycHoldTurn' },
+  shapeTurn: { key: 'courseWhyShapeTurn', slide: 'ycHold' },
   shapeDot: { key: 'courseWhyShapeDot', slide: 'ycDot' },
   shapeL: { key: 'courseWhyShapeHeld', slide: 'ycSandwich' },
   shapeLine: { key: 'courseWhyShapeHeld', slide: 'ycSandwich' },
@@ -64,7 +64,7 @@ const SLIDE_NAME: Partial<Record<SlideId, MessageKey>> = {
   cornerDance1: 'coursePuzzle_dance1', cornerDanceMore: 'coursePuzzle_danceMore', cornerBring: 'coursePuzzle_bring',
   slideRight: 'moveName_slideR', slideFront: 'moveName_slideF', slideMatch: 'coursePuzzle_slideMatch',
   pairCall: 'pairCallLabel', pairDown: 'pairDownLabel', pairCallFront: 'pairCallLabel', pairDownFront: 'pairDownLabel',
-  ycSandwich: 'coursePuzzle_sandwich1', ycHoldTurn: 'coursePuzzle_sandwichHold', ycDot: 'coursePuzzle_sandwichDot',
+  ycSandwich: 'coursePuzzle_sandwich1', ycDot: 'coursePuzzle_sandwichDot',
 };
 
 // 묶음 하나의 이유 문구 키

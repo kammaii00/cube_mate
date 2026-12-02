@@ -42,7 +42,6 @@ export function yellowCells(state: string): number[] {
 /** 종류마다 누를 수 있는 버튼: 춤 한 번은 기울여 · 오른손 춤(한 덩어리) · 세워 차례로, 나머지는 윗면 돌리기와 샌드위치 춤 */
 const BUTTONS: Record<YCrossKind, PuzzleButton[]> = {
   sandwich1: ['F', 'dance', "F'"],
-  sandwichHold: ['U', "U'", 'sandwich'],
   sandwichDot: ['U', "U'", 'sandwich'],
 };
 
