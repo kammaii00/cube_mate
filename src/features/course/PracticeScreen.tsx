@@ -73,6 +73,8 @@ export function PracticeScreen({ island, stage, alone, review, from, onWin, onBa
   const [pieces, setPieces] = useState<GuideStep[]>([]);
   const [index, setIndex] = useState(0);
   const [ask, setAsk] = useState<Ask>(carry ? 'help' : null);
+  /** 보여 주기 화면이 맨 처음 화면(앞 단계 안내 없이 바로)이면 뒤로 누를 때 섬 화면으로 나간다 */
+  const [direct, setDirect] = useState(carry);
   /** 마지막으로 보여 준 큐브 모습 (아직이라고 했을 때 다시 찍지 않고 같이 만들려고) */
   const [shown, setShown] = useState('');
   /** 칠하기 화면에 먼저 채워 둘 색 (카메라가 몇 칸을 헷갈렸을 때 찍은 색 그대로, 아니면 빈 큐브) */
@@ -106,6 +108,7 @@ export function PracticeScreen({ island, stage, alone, review, from, onWin, onBa
   // 같이 해 보기에서 앞 단계를 다 만들었다고(check) 또는 같이 만들자고(help) 하고 큐비한테 보여 주러 간다
   function show(why: Ask) {
     setAsk(why);
+    setDirect(false);
     setPhase('scan');
   }
 
@@ -190,17 +193,17 @@ export function PracticeScreen({ island, stage, alone, review, from, onWin, onBa
     setPhase('paint');
   }
 
-  if (phase === 'scan') return <ScanScreen onComplete={photographed} onManual={paintAll} onBack={() => setPhase(retry)} />;
+  if (phase === 'scan') return <ScanScreen onComplete={photographed} onManual={paintAll} onBack={() => (direct ? onBack() : setPhase(retry))} />;
   // 칠하기: 큐브 색을 다 칠하면(고치면) 카메라로 보여 준 것과 똑같이 다음 조각 하나를 같이 한다
   if (phase === 'paint') {
     const fixing = paintFrom.includes('?') ? 'manual' : 'scanUnsure';
-    return <EditScreen initialState={paintFrom} source={fixing} onSolved={() => undefined} onReady={(state) => scanned(state)} onBack={() => setPhase(retry)} />;
+    return <EditScreen initialState={paintFrom} source={fixing} onSolved={() => undefined} onReady={(state) => scanned(state)} onBack={() => setPhase('scan')} />;
   }
 
   return (
     <main className="screen guide course">
       <header className="topbar">
-        <button className="link" onClick={phase === 'same' || phase === 'mix' || phase === 'work' ? onBack : () => setPhase(phase === 'before' ? 'mix' : retry)}>‹ {t('back')}</button>
+        <button className="link" onClick={phase === 'same' || phase === 'mix' || phase === 'before' || phase === 'work' ? onBack : () => setPhase(retry)}>‹ {t('back')}</button>
         <IslandTitle island={island} />
         <SoundToggle />
       </header>
@@ -208,7 +211,7 @@ export function PracticeScreen({ island, stage, alone, review, from, onWin, onBa
         // 앞 섬에서 끝낸 큐브 그대로인지 묻는다: 똑같으면 그 모양으로 바로 같이, 다르면 지금 큐브를 큐비한테 보여 주기
         <>
           <div className="cube-stage"><Cube3D state={flipUpsideDown(from)} /></div>
-          <CheckPrompt onYes={() => scanned(from, 'help')} onNo={() => show('help')} />
+          <CheckPrompt onYes={() => scanned(from, 'help')} onNo={() => { setAsk('help'); setDirect(true); setPhase('scan'); }} />
         </>
       )}
       {phase === 'mix' && (
