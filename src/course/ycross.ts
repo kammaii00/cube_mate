@@ -63,10 +63,10 @@ function setupOf(kind: YCrossKind, rand: () => number): Move[] {
 export function makeYCross(kind: YCrossKind, rand = Math.random): Puzzle {
   const solved = applyMoves(YELLOW_UP, randomTurns('y', rand));
   const state = yellowEdgesOnly(applyMoves(solved, setupOf(kind, rand)));
-  // 반짝이는 칸 = 노란 두 색 조각의 노란 칸 (돌리면 따라 움직인다), 빈 십자 자리는 하늘색
+  // 반짝이는 칸 = 노란 두 색 조각의 노란 칸 (돌리면 따라 움직인다). 빈 십자 자리는 하늘색으로 칠하지 않고 회색 그대로 둔다
   const cells = yellowCells(state);
   const buttons = BUTTONS[kind];
-  const base = { kind, state, cells, slot: TOP_EDGES, buttons, goal: isYellowCross };
+  const base = { kind, state, cells, buttons, goal: isYellowCross };
   // 춤 한 번(동작 나눔): 버튼 3개(기울여 · 오른손 춤 · 세워)를 차례로 다 눌러야 성공
   if (kind === 'sandwich1') return { ...base, guided: true, distance: (s) => (isYellowCross(s) ? 0 : 1) };
   return { ...base, distance: (s) => stepsTo(s, buttons, isYellowCross, kind === 'sandwichDot' ? 7 : 5) };
