@@ -5,7 +5,7 @@ import { FR, SLIDE_FRONT, SLIDE_RIGHT, grayTop, layer2Setup } from '../../course
 import { UF, YELLOW_UP, daisyBase } from '../../course/petal';
 import { CORNERS, EDGES, centerPairs, followCells } from '../../course/pieces';
 import { DANCE, SANDWICH, keepWhite, paintSlot } from '../../course/puzzle';
-import { UNSANDWICH, ycrossPath, yellowCells, yellowEdgesOnly } from '../../course/ycross';
+import { HOLD_CELLS, UNSANDWICH, ycrossPath, yellowCells, yellowEdgesOnly } from '../../course/ycross';
 import type { MessageKey } from '../../i18n';
 
 /** 조각 하나 스르르 옮기기 (to = 갈 자리 칸들, axis = 굴리는 축) */
@@ -148,8 +148,6 @@ const ycross = (setup: Move[], moves: Move[], from = 0, fast = false) => {
 const DOT_SETUP: Move[] = [...SANDWICH, ...SANDWICH, 'U', ...SANDWICH];
 /** 바르게 잡은 모습: 왼쪽 가운데와 뒤 가운데가 노랑 (십자에서 샌드위치 춤을 두 번 거꾸로) */
 const HELD_SETUP: Move[] = [...UNSANDWICH, ...UNSANDWICH];
-/** 바르게 잡기에서 보는 두 칸: 왼쪽 가운데(노랑이어야 함)와 내 쪽(앞) 가운데(노랑이 아니어야 함) */
-const HOLD_CELLS = [3, 7];
 
 // 멈춘 그림 한 장 (노란 칸만 색, 말하는 동안 hint 칸이 깜빡인다)
 const ystill = (setup: Move[], hint?: number[]) => {

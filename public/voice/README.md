@@ -141,10 +141,10 @@
 | ycrossRight.mp3 | 노란 십자 완성! | Yellow cross done! |
 | ycrossAway.mp3 | 앗, 멀어졌어. 되돌려 볼까? | Oops, it moved away. Undo it? |
 | ycrossTipSandwich1.mp3 | 반짝이는 버튼을 차례로 눌러! 구호도 같이 해 봐! | Press the shining buttons in order, and say the chants too! |
-| ycrossTipDot.mp3 | 가운데만 노란색이면 바로 춤! 그다음은 바르게 잡고 또 춤! | Only the center is yellow? Dance right away! Then hold it right and dance again! |
+| ycrossTipDot.mp3 | 가운데만 노란색이면 바로 춤! 모양이 생기면 큐브를 돌려 바르게 잡고 또 춤! | Only the center is yellow? Dance right away! When a shape shows up, turn the cube to hold it right and dance again! |
 | practiceGuideIntro4.mp3 | 노란 십자를 같이 만들어 보자! | Let's make the yellow cross together! |
 | courseGoal4.mp3 | 윗면에 노란 십자를 만들자! | Let's make a yellow cross on top! |
-| courseWhyShapeTurn.mp3 | 왼쪽은 노랑, 내 쪽은 노랑이 아니게 윗면을 돌리자! | Turn the top: yellow on the left, no yellow on your side! |
+| courseWhyShapeTurn.mp3 | 큐브를 돌려서 왼쪽은 노랑, 내 쪽은 노랑이 아니게 잡자! | Turn the cube: yellow on the left, no yellow on your side! |
 | courseWhyShapeDot.mp3 | 가운데만 노란색이야! 바로 춤! | Only the center is yellow! Dance right away! |
 | courseWhyShapeHeld.mp3 | 바르게 잡았어! 샌드위치 춤! | You are holding it right! Sandwich dance! |
 | practiceGoal5.mp3 | 2층까지 만든 다음, 윗면에 노란 십자를 만들어! | Make the second layer, then a yellow cross on top! |

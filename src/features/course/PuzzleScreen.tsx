@@ -12,6 +12,8 @@ import { useI18n, type MessageKey } from '../../i18n';
 import { Cube3D } from '../../render/Cube3D';
 import { afterVoice, useSay } from '../../voice/voice';
 import { Bubble } from '../../widgets/Bubble';
+import { HOLD_CELLS, isHeldRight, yellowShape } from '../../course/ycross';
+import { usePairFlash } from './useCellFlash';
 import { StampRow } from '../../widgets/PraiseStamp';
 import { MoveIcon } from '../../widgets/MoveIcon';
 
@@ -110,6 +112,25 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
   const busy = !!move || done;
   /** 춤 버튼 하나(미끄럼틀·오른손 춤)가 돌아가는 중이면 그 버튼이 커진다 */
   const bigDance = !!formula && !!move;
+  // 노란 십자 '가운데만 노랄 때': 모양이 있는데 바르게 안 잡혔으면 윗면을 보여 주고 왼쪽 가운데(4번)·내 쪽 가운데(8번)를 반짝인다.
+  // 큐브를 돌려서 바르게 잡으면 원래 시점으로 돌아오고 다시 춤을 춘다. (춤이 도는 동안은 옆면이 보이게 윗면 보기를 잠깐 푼다)
+  const ycross = kind === 'sandwichDot';
+  const shape = ycross ? yellowShape(cube.state) : null;
+  const holding = !done && !(move && cube.dance) && (shape === 'l' || shape === 'line') && !isHeldRight(cube.state);
+  const held = !done && (shape === 'l' || shape === 'line') && isHeldRight(cube.state);
+  const holdFlash = usePairFlash(holding ? [HOLD_CELLS] : null, true);
+  const [look, setLook] = useState<{ kind: 'top' | 'reset'; id: number } | null>(ycross ? { kind: 'reset', id: 1 } : null);
+  useEffect(() => {
+    if (!ycross) return;
+    setLook((l) => ({ kind: holding ? 'top' : 'reset', id: (l?.id ?? 0) + 1 }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [holding]);
+  // 바르게 안 잡혔다고 알려 주고, 바르게 잡으면 춤을 이어 가라고 한다
+  useEffect(() => {
+    if (holding) say('courseWhyShapeTurn');
+    else if (held) say('courseWhyShapeHeld');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [holding, held]);
 
   // 문제가 나오면 무엇을 할지 말해 준다
   useEffect(() => {
@@ -205,7 +226,7 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
   const hint = done || move || puzzle.guided ? null : away >= HINT_AFTER ? nextButton(cube.state, puzzle) : null;
   const centers = { U: cube.state[4], F: cube.state[22], R: cube.state[13] } as { U: Face; F: Face; R: Face };
   const filled = wins + (done && (review || away < HINT_AFTER) ? 1 : 0);
-  const title = done ? text.right : note === 'away' ? text.away : note === 'reset' ? 'petalReset' : note === 'pair' ? 'layer2PairDone' : text.ask;
+  const title = done ? text.right : holding ? 'courseWhyShapeTurn' : note === 'away' ? text.away : note === 'reset' ? 'petalReset' : note === 'pair' ? 'layer2PairDone' : held ? 'courseWhyShapeHeld' : text.ask;
   return (
     <>
       <div className="quiz-progress" aria-label={`${filled}/${WINS_PER_LEVEL}`}>
@@ -213,7 +234,7 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
       </div>
       <div className="cube-stage petal-stage">
         {/* 끌어서 뒤를 봐도 손을 떼면 처음 방향으로 돌아온다 (버튼 화살표가 보이는 방향과 맞아야 해서 고정하지 않는다) */}
-        <Cube3D state={paintSlot(cube.state, puzzle.slot)} move={move} playId={cube.id} duration={cube.dance ? DANCE_MS : TURN_MS} lead={cube.dance ? DANCE_LEAD_MS : undefined} highlight={cube.cells} glow={!move} dim={false} onAnimationEnd={turned} />
+        <Cube3D state={paintSlot(cube.state, puzzle.slot)} move={move} playId={cube.id} duration={cube.dance ? DANCE_MS : TURN_MS} lead={cube.dance ? DANCE_LEAD_MS : undefined} highlight={cube.cells} glow={!move} dim={false} sticky={ycross} view={look} flash={holdFlash} onAnimationEnd={turned} />
       </div>
       <Bubble tone={done || note === 'pair' ? 'good' : note ? 'warn' : 'normal'}>
         <strong className="move-title">{t(title)}</strong>

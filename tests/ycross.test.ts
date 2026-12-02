@@ -6,7 +6,7 @@ import { stepCheers } from '../src/course/cheer';
 import { guideChunks } from '../src/course/guide';
 import { checkCenter, checkFace, remainingPieces } from '../src/course/practice';
 import { SANDWICH, nextButton, press } from '../src/course/puzzle';
-import { TOP_EDGES, UNSANDWICH, makeYCross, yellowShape } from '../src/course/ycross';
+import { UNSANDWICH, isHeldRight, isYellowCross, makeYCross, ycrossPath, yellowShape } from '../src/course/ycross';
 import { YELLOW_UP } from '../src/course/petal';
 import { solveBeginner } from '../src/solver/beginner';
 
@@ -40,21 +40,41 @@ describe('노란 십자 화면 연습', () => {
     expect(puzzle.goal(puzzle.buttons.reduce((s, b) => press(s, b), puzzle.state))).toBe(true);
   });
 
-  it('모양 맞추기·점 문제는 힌트 버튼만 따라가면 풀리고, 점 문제는 점에서 시작한다', () => {
-    for (const kind of ['sandwichDot'] as const)
-      for (let seed = 1; seed < 15; seed++) {
-        const puzzle = makeYCross(kind, seeded(seed));
-        expect(puzzle.goal(puzzle.state)).toBe(false);
-        if (kind === 'sandwichDot') expect(yellowShape(puzzle.state)).toBe('dot');
-        let state = puzzle.state;
-        for (let k = 0; k < 7 && !puzzle.goal(state); k++) state = press(state, nextButton(state, puzzle)!);
-        expect(puzzle.goal(state)).toBe(true);
-      }
+  it('가운데만 노랄 때 문제는 점에서 시작하고, 힌트 버튼만 따라가면 풀린다', () => {
+    for (let seed = 1; seed < 15; seed++) {
+      const puzzle = makeYCross('sandwichDot', seeded(seed));
+      expect(puzzle.buttons).toEqual(['y', "y'", 'sandwich']);
+      expect(puzzle.goal(puzzle.state)).toBe(false);
+      expect(yellowShape(puzzle.state)).toBe('dot');
+      let state = puzzle.state;
+      for (let k = 0; k < 7 && !puzzle.goal(state); k++) state = press(state, nextButton(state, puzzle)!);
+      expect(puzzle.goal(state)).toBe(true);
+    }
+  });
+
+  it('점에서 춤을 한 번 추면 바르게 안 잡힌 모양이 생겨서, 큐브를 돌려 잡아야 한다 (일부러 돌려야 하는 상황)', () => {
+    for (let seed = 1; seed < 15; seed++) {
+      const puzzle = makeYCross('sandwichDot', seeded(seed));
+      const after = press(puzzle.state, 'sandwich');
+      expect(['l', 'line']).toContain(yellowShape(after));
+      expect(isHeldRight(after)).toBe(false);
+      // 큐브를 통째로 돌리면(y 한두 번) 바르게 잡히고, 모양은 그대로다
+      const turned = [['y'], ["y'"], ['y', 'y']].map((t) => applyMoves(after, t as never)).filter(isHeldRight);
+      expect(turned.length).toBeGreaterThan(0);
+      expect(yellowShape(turned[0])).toBe(yellowShape(after));
+    }
+  });
+
+  it('바르게 잡고 춤추는 규칙대로 하면 점에서도 십자가 된다', () => {
+    for (let seed = 1; seed < 15; seed++) {
+      const puzzle = makeYCross('sandwichDot', seeded(seed));
+      expect(isYellowCross(applyMoves(puzzle.state, ycrossPath(puzzle.state)))).toBe(true);
+    }
   });
 });
 
 describe('노란 십자 같이 해 보기', () => {
-  it('샌드위치 춤은 점이거나, ㄱ자가 뒤·왼쪽이거나, 막대가 가로일 때만 춘다', () => {
+  it('샌드위치 춤은 가운데만 노랗거나 바르게 잡았을 때만 추고, 모양이 있는데 아니면 큐브를 통째로 돌려 잡는다', () => {
     for (let k = 0; k < 40; k++) {
       const solution = solveBeginner(randomState(), { oneDance: true });
       const mission = solution.missions.find((m) => m.stage === 4);
@@ -62,11 +82,13 @@ describe('노란 십자 같이 해 보기', () => {
       let state = remainingPieces(solution, 3).reduce((s, p) => applyMoves(s, p.moves), solution.start);
       for (const chunk of guideChunks(state, mission)) {
         if (chunk.slide === 'sandwich') {
-          const [back, left, right] = TOP_EDGES.map((i) => state[i] === 'D');
           const shape = yellowShape(state);
-          expect(shape === 'dot' || (shape === 'l' && back && left) || (shape === 'line' && left && right)).toBe(true);
+          expect(shape === 'dot' || isHeldRight(state)).toBe(true);
           expect(chunk.why).toBe(shape === 'dot' ? 'shapeDot' : shape === 'l' ? 'shapeL' : 'shapeLine');
-        } else expect(chunk.why).toBe('shapeTurn');
+        } else {
+          expect(chunk.why).toBe('shapeTurn');
+          expect(chunk.moves.every((m) => m[0] === 'y')).toBe(true);
+        }
         state = applyMoves(state, chunk.moves);
       }
       expect(yellowShape(state)).toBe('cross');

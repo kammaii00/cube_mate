@@ -43,6 +43,8 @@ export function fromAllSides(alg: string): Macro[] {
 
 /** 윗면만 돌리는 세 가지 회전 */
 export const U_TURNS = ['U', "U'", 'U2'].map(makeMacro);
+/** 큐브를 통째로 돌리는 세 가지 (노란 십자: 바르게 잡기) */
+export const Y_TURNS = ['y', "y'", 'y2'].map(makeMacro);
 /** 18가지 기본 회전 전부 */
 export const ALL_TURNS = [...'URFDLB'].flatMap((f) => [f, f + "'", f + '2'].map(makeMacro));
 

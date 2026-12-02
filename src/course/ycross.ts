@@ -3,10 +3,12 @@
 import { applyMoves, invertMove, type Move } from '../core/moves';
 import { YELLOW_UP } from './petal';
 import { PIECES } from './pieces';
-import { SANDWICH, buttonMoves, nextButton, pickOne, press, randomTurns, stepsTo, type Puzzle, type PuzzleButton, type YCrossKind } from './puzzle';
+import { SANDWICH, randomTurns, stepsTo, type Puzzle, type PuzzleButton, type YCrossKind } from './puzzle';
 
 /** 윗면 모서리 칸 (뒤, 왼쪽, 오른쪽, 앞): 노란 십자가 될 자리 */
 export const TOP_EDGES = [1, 3, 5, 7];
+/** 바르게 잡을 때 보는 두 칸: 왼쪽 가운데(4번, 노랑이어야 함)와 내 쪽(앞) 가운데(8번, 노랑이 아니어야 함) */
+export const HOLD_CELLS = [3, 7];
 /** 노란색 (노란색이 위인 큐브의 윗면 가운데 글자) */
 const YELLOW = 'D';
 /** 샌드위치 춤을 거꾸로 (문제를 만들 때 십자에서 거꾸로 춰서 모양을 작게 만든다) */
@@ -21,6 +23,11 @@ export function yellowShape(state: string): YShape {
   if (count === 4) return 'cross';
   if (count === 0) return 'dot';
   return (back && front) || (left && right) ? 'line' : 'l';
+}
+
+// 바르게 잡았는지: 윗면 왼쪽 가운데(4번)는 노랑이고, 내 쪽(앞) 가운데(8번)는 노랑이 아니다
+export function isHeldRight(state: string): boolean {
+  return state[3] === YELLOW && state[7] !== YELLOW;
 }
 
 // 노란 십자가 다 됐는지
@@ -39,20 +46,17 @@ export function yellowCells(state: string): number[] {
   return [...state].flatMap((c, i) => (c === YELLOW && i % 9 !== 4 ? [i] : []));
 }
 
-/** 종류마다 누를 수 있는 버튼: 춤 한 번은 기울여 · 오른손 춤(한 덩어리) · 세워 차례로, 나머지는 윗면 돌리기와 샌드위치 춤 */
+/** 종류마다 누를 수 있는 버튼: 춤 한 번은 기울여 · 오른손 춤(한 덩어리) · 세워 차례로, 나머지는 큐브 통째로 돌리기(y)와 샌드위치 춤 */
 const BUTTONS: Record<YCrossKind, PuzzleButton[]> = {
   sandwich1: ['F', 'dance', "F'"],
-  sandwichDot: ['U', "U'", 'sandwich'],
+  sandwichDot: ['y', "y'", 'sandwich'],
 };
 
-/** 종류마다 다 맞춘 모습에서 거꾸로 하는 회전 (막대 가로 / 막대 세로·꺾인 모양 다른 방향 / 점) */
+/** 종류마다 만드는 모습 (다 맞춘 모습에서 회전: 막대 가로 / 가운데만 노란 점) */
 function setupOf(kind: YCrossKind, rand: () => number): Move[] {
   if (kind === 'sandwich1') return UNSANDWICH;
   // 점: 다 맞춘 모습에서 샌드위치 춤 두 번 → 윗면 한 번 → 춤 한 번이면 노란 모서리가 모두 옆을 본다
-  if (kind === 'sandwichDot') return [...SANDWICH, ...SANDWICH, 'U', ...SANDWICH, ...randomTurns('U', rand)];
-  // 맞춰 잡기: 세로 막대, 또는 뒤·왼쪽이 아닌 곳의 꺾인 모양 (윗면을 1~3번 돌려 놓는다)
-  const twice = pickOne([false, true], rand);
-  return [...UNSANDWICH, ...(twice ? UNSANDWICH : []), ...(twice ? randomTurns('U', rand, 1) : [pickOne(['U', "U'"] as Move[], rand)])];
+  return [...SANDWICH, ...SANDWICH, 'U', ...SANDWICH, ...randomTurns('U', rand)];
 }
 
 // 문제 하나를 만든다: 큐브를 통째로 무작위로 돌린 다 맞춘 모습에서 샌드위치 춤을 거꾸로 춰서 노란 모양을 작게 만든다
@@ -68,16 +72,20 @@ export function makeYCross(kind: YCrossKind, rand = Math.random): Puzzle {
   return { ...base, distance: (s) => stepsTo(s, buttons, isYellowCross, kind === 'sandwichDot' ? 7 : 5) };
 }
 
-// 배운 방법(윗면 돌려 맞춰 잡고 샌드위치 춤)으로 노란 십자까지 가는 회전들 (소개 장면용)
+// 배운 방법(바르게 잡고 샌드위치 춤, 십자가 될 때까지)으로 노란 십자까지 가는 회전들 (소개 장면용).
+// 모양이 있는데 바르게 안 잡혔으면 큐브 통째로 돌려(y) 잡고, 가운데만 노랗거나 잘 잡혔으면 바로 춤
 export function ycrossPath(state: string): Move[] {
-  const buttons: PuzzleButton[] = ['U', "U'", 'sandwich'];
-  const rule = { buttons, distance: (s: string) => stepsTo(s, buttons, isYellowCross, 7) };
   const moves: Move[] = [];
-  for (let s = state, k = 0; k < 8 && !isYellowCross(s); k++) {
-    const button = nextButton(s, rule);
-    if (!button) break;
-    moves.push(...buttonMoves(button));
-    s = press(s, button);
+  let s = state;
+  for (let k = 0; k < 8 && !isYellowCross(s); k++) {
+    if (yellowShape(s) !== 'dot' && !isHeldRight(s)) {
+      const turn = (['y', "y'", 'y2'] as Move[]).find((t) => isHeldRight(applyMoves(s, [t])));
+      const turns: Move[] = turn === 'y2' ? ['y', 'y'] : turn ? [turn] : [];
+      moves.push(...turns);
+      s = applyMoves(s, turns);
+    }
+    moves.push(...SANDWICH);
+    s = applyMoves(s, SANDWICH);
   }
   return moves;
 }

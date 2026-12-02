@@ -7,6 +7,8 @@ export const ycrossKo = {
   coursePuzzle_sandwich1: '샌드위치 춤',
   coursePuzzle_sandwichDot: '가운데만 노랄 때',
   moveName_sandwich: '🥪 샌드위치 춤',
+  moveName_y: '큐브 돌리기 ←',
+  moveName_yi: '큐브 돌리기 →',
   // 첫 레슨 소개: 목표 → 바르게 잡기(왼쪽 가운데 노랑, 내 쪽 가운데 노랑 아님) → 가운데만 노랄 때 → 샌드위치 춤
   introYCross: '이번엔 3층 윗면에 노란 십자를 만들 거야!',
   introHold: '큐브를 바르게 잡는 게 중요해! 큐브의 위쪽을 잘 봐!',
@@ -22,11 +24,11 @@ export const ycrossKo = {
   ycrossRight: '노란 십자 완성!',
   ycrossAway: '앗, 멀어졌어. 되돌려 볼까?',
   ycrossTipSandwich1: '반짝이는 버튼을 차례로 눌러! 구호도 같이 해 봐!',
-  ycrossTipDot: '가운데만 노란색이면 바로 춤! 그다음은 바르게 잡고 또 춤!',
+  ycrossTipDot: '가운데만 노란색이면 바로 춤! 모양이 생기면 큐브를 돌려 바르게 잡고 또 춤!',
   // 같이 해 보기
   practiceGuideIntro4: '노란 십자를 같이 만들어 보자!',
   courseGoal4: '윗면에 노란 십자를 만들자!',
-  courseWhyShapeTurn: '왼쪽은 노랑, 내 쪽은 노랑이 아니게 윗면을 돌리자!',
+  courseWhyShapeTurn: '큐브를 돌려서 왼쪽은 노랑, 내 쪽은 노랑이 아니게 잡자!',
   courseWhyShapeDot: '가운데만 노란색이야! 바로 춤!',
   courseWhyShapeHeld: '바르게 잡았어! 샌드위치 춤!',
   // 진짜 큐브 연습

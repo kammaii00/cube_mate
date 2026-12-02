@@ -220,7 +220,7 @@ export class CubeScene {
   // 버튼으로 큐브 보는 방향을 바꾼다: 옆으로 90°, 위아래 뒤집기, 윗면이 잘 보이게 앞으로 기울이기, 처음 방향
   turnView(kind: 'side' | 'flip' | 'top' | 'reset'): void {
     const goal = this.viewGoal;
-    this.viewHome = kind === 'top' ? TOP_VIEW : null;
+    this.viewHome = kind === 'top' ? TOP_VIEW : kind === 'reset' ? { yaw: 0, pitch: 0 } : null;
     if (kind === 'reset') this.viewGoal = { yaw: 0, pitch: 0 };
     else if (kind === 'top') this.viewGoal = TOP_VIEW;
     else if (kind === 'side') this.viewGoal = { ...goal, yaw: goal.yaw + Math.PI / 2 };

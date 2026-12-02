@@ -1,9 +1,9 @@
 // 5~8단계(노란 십자 → 노란 면 → 꼭짓점 자리 → 모서리 자리): 윗줄 돌리기와 공식 하나만으로 맞춘다.
-// 큐브를 통째로 돌리지 않으므로 아이는 "모양을 맞춰 잡고 → 공식"만 반복하면 된다.
+// 노란 십자(5단계)는 큐브를 통째로 돌려 바르게 잡고(y) 공식을 하고, 나머지는 윗줄 돌리기와 공식만 반복한다.
 import { CORNER_FACELETS, EDGE_FACELETS } from '../../core/validate';
 import { FORMULAS, type FormulaId, type LessonBuilder, type Why } from './lesson';
 import { CORNERS, EDGES, topStickerOnly, trackCorner, trackEdge } from './pieces';
-import { U_TURNS, makeMacro, searchPath, type Tracked } from './search';
+import { U_TURNS, Y_TURNS, makeMacro, searchPath, type Macro, type Tracked } from './search';
 
 // 윗면 모서리 4칸 중 노란 칸의 모양(점 / ㄴ자 / 일자)을 알아낸다
 function crossShape(state: string): Why {
@@ -16,14 +16,14 @@ function crossShape(state: string): Why {
 // 한 단계를 푼다: "윗줄 돌리기 + 공식 하나"의 가장 짧은 조합을 찾아 묶음으로 기록한다
 function runStage(
   b: LessonBuilder, stage: number, tracked: Tracked[], piece: number[],
-  formula: FormulaId, setupWhy: Why, whyOf: (state: string) => Why,
+  formula: FormulaId, setupWhy: Why, whyOf: (state: string) => Why, turns: Macro[] = U_TURNS,
 ): void {
-  const macros = [...U_TURNS, makeMacro(FORMULAS[formula].join(' '))];
+  const macros = [...turns, makeMacro(FORMULAS[formula].join(' '))];
   const path = searchPath(tracked, macros, 12);
   if (!path) throw new Error(`초보자 풀이 실패: ${stage + 1}단계`);
   b.begin(stage, piece);
   for (const index of path) {
-    if (index < U_TURNS.length) b.add('setup', macros[index].moves, setupWhy);
+    if (index < turns.length) b.add('setup', macros[index].moves, setupWhy);
     else b.formula(formula, 1, whyOf(b.state));
   }
   b.end();
@@ -39,7 +39,8 @@ export function solveLastLayer(b: LessonBuilder): void {
   const topCorners = CORNERS.top.flatMap((s) => CORNER_FACELETS[s]);
   const topEdges = EDGES.top.flatMap((s) => EDGE_FACELETS[s]);
 
-  runStage(b, 4, edgesUp(), topFace, 'cross', 'setupShape', crossShape);
+  // 노란 십자는 아이가 큐브를 손으로 돌려 바르게 잡는 단계라 윗줄이 아니라 큐브 통째로 돌린다 (노란 모양은 같은 방향으로 바뀐다)
+  runStage(b, 4, edgesUp(), topFace, 'cross', 'setupShape', crossShape, Y_TURNS);
   runStage(b, 5, [...edgesUp(), ...cornersUp()], topFace, 'fish', 'setupShape', () => 'fish');
   runStage(b, 6, [...edgesUp(), ...cornersHome()], topCorners, 'corners', 'setupLast', () => 'swapCorners');
   runStage(b, 7, [...cornersHome(), ...edgesHome()], topEdges, 'edges', 'setupLast', () => 'cycleEdges');

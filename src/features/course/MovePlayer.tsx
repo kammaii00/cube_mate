@@ -14,6 +14,8 @@ import { describeMove } from '../guide/moveText';
 import { DanceStrip } from './DanceStrip';
 import { whyKey, whySlide, type GoalCard } from './guideText';
 import { PieceIntro } from './PieceIntro';
+import { usePairFlash } from './useCellFlash';
+import { HOLD_CELLS } from '../../course/ycross';
 import type { SlideId } from './introSlides';
 
 /** 빨리 맞추기와 같은 속도 (90° 한 번에 1.5초) */
@@ -84,6 +86,10 @@ export function MovePlayer({ start, moves, intro, stepLabel, chunks, goal, onDon
   let pos = 0;
   while (chunks && step - pos > 0 && chunks[step - pos - 1] === chunk) pos++;
   const why = chunk && pos === 0 ? whyKey(chunk) : null;
+  // 노란 십자: 큐브를 돌려 바르게 잡는 차례에는 윗면을 보여 주고 4번(왼쪽 가운데)·8번(내 쪽 가운데)을 반짝인다. 그 밖의 차례에는 원래 시점
+  const hasHold = !!chunks?.some((c) => c.why === 'shapeTurn');
+  const lookTop = hasHold && chunk?.why === 'shapeTurn';
+  const holdFlash = usePairFlash(lookTop && !atGoal ? [HOLD_CELLS] : null, true);
 
   // 목표를 말해 주고, 회전이 바뀌거나 다시 보기를 누르면 (묶음 첫 회전이면 이유부터) 그 회전을 말해 준다
   useEffect(() => {
@@ -137,7 +143,7 @@ export function MovePlayer({ start, moves, intro, stepLabel, chunks, goal, onDon
     <>
       <p className="course-step">{t(stepLabel, { i: step + 1, n: moves.length })}</p>
       <div className="cube-stage">
-        <Cube3D state={states[step]} move={move} playId={playId} duration={TURN_MS} lead={why ? WHY_LEAD_MS : undefined} glow />
+        <Cube3D state={states[step]} move={move} playId={playId} duration={TURN_MS} lead={why ? WHY_LEAD_MS : undefined} glow sticky={hasHold} view={hasHold ? { kind: lookTop ? 'top' : 'reset', id: playId } : null} flash={holdFlash} />
       </div>
       <Bubble>
         {step === 0 && !again && !goal && <small>{t(intro)}</small>}

@@ -1,6 +1,6 @@
 // 돌리기 버튼 그림: 비스듬한 3×3 큐브에서 움직이는 줄(층)만 색을 칠하고, 그 줄을 따라 가는 큰 화살표를 그린다
 import { FACE_COLORS, type Face } from '../core/faces';
-import { parseMove, type Move } from '../core/moves';
+import { parseMove, wholeTurns, type Move } from '../core/moves';
 
 interface Props {
   move: Move;
@@ -56,8 +56,34 @@ function headPath(from: Point, to: Point, size = 7): string {
   return `M${tip} L${left} L${right} Z`.replace(/,/g, ' ');
 }
 
-// 돌리기 하나를 그림으로 그린다 (반대 방향은 화살표 길을 거꾸로)
+// 큐브 통째로 돌리기 그림: 세 면을 모두 색칠하고, 윗면 둘레를 도는 큰 화살표를 그린다 (y = 앞면이 왼쪽으로, y' = 오른쪽으로)
+function WholeTurnIcon({ move, colors, size }: { move: Move; colors: Props['colors']; size: number }) {
+  const left = wholeTurns(move) === 1;
+  const from: Point = left ? [52, 24] : [8, 24];
+  const to: Point = left ? [8, 24] : [52, 24];
+  const arc = `M${from} Q30 40 ${to}`.replace(/,/g, ' ');
+  return (
+    <svg width={size} height={size} viewBox="0 0 60 60" aria-hidden="true">
+      {(['U', 'F', 'R'] as const).map((side) =>
+        [0, 1, 2].flatMap((row) =>
+          [0, 1, 2].map((col) => {
+            const corners = [MAP[side](col / 3, row / 3), MAP[side]((col + 1) / 3, row / 3), MAP[side]((col + 1) / 3, (row + 1) / 3), MAP[side](col / 3, (row + 1) / 3)];
+            return <path key={`${side}${row}${col}`} d={`M${corners.join(' L')} Z`.replace(/,/g, ' ')} fill={FACE_COLORS[colors[side]]} stroke={DARK} strokeWidth="1.2" strokeLinejoin="round" />;
+          }),
+        ),
+      )}
+      <path d="M8 18 L30 8 L52 18 L52 44 L30 54 L8 44 Z M8 18 L30 28 L52 18 M30 28 L30 54" fill="none" stroke={DARK} strokeWidth="2.5" strokeLinejoin="round" />
+      <path d={arc} fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" />
+      <path d={headPath([30, 32], to)} fill="#fff" stroke="#fff" strokeWidth="4" strokeLinejoin="round" />
+      <path d={arc} fill="none" stroke={DARK} strokeWidth="3.5" strokeLinecap="round" />
+      <path d={headPath([30, 32], to)} fill={DARK} stroke={DARK} strokeWidth="1.5" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// 돌리기 하나를 그림으로 그린다 (반대 방향은 화살표 길을 거꾸로, 큐브 통째로 돌리기는 따로)
 export function MoveIcon({ move, colors, size = 56 }: Props) {
+  if (wholeTurns(move)) return <WholeTurnIcon move={move} colors={colors} size={size} />;
   const { face, turns } = parseMove(move);
   const turning = face as Side;
   const points = turns === 3 ? [...PATHS[turning]].reverse() : PATHS[turning];

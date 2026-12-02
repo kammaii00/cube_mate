@@ -48,7 +48,8 @@ describe('배우며 풀기 (초보자 공식)', () => {
             expect(chunk.moves).toEqual(Array.from({ length: chunk.reps! }, () => one).flat());
           }
           if (chunk.kind === 'turnCube') expect(chunk.moves.every((m) => m[0] === 'y')).toBe(true);
-          if (chunk.kind === 'setup') expect(chunk.moves.every((m) => m[0] === 'U')).toBe(true);
+          // 윗줄 돌리기만 (노란 십자 단계는 큐브를 통째로 돌려 바르게 잡는다)
+          if (chunk.kind === 'setup') expect(chunk.moves.every((m) => m[0] === 'U' || (mission.stage === 4 && m[0] === 'y'))).toBe(true);
         }
       const frames = buildFrames(start, missions);
       const steps = frames.filter((f) => f.type === 'move');
