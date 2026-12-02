@@ -238,7 +238,8 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
       </div>
       <Bubble tone={done || note === 'pair' ? 'good' : note ? 'warn' : 'normal'}>
         <strong className="move-title">{t(title)}</strong>
-        {!done && <small className="course-tip">{t(text.tip)}</small>}
+        {/* 노란 십자: 큐브를 돌려 잡는 중이거나 바르게 잡은 뒤에는 처음 안내(보조 말풍선)가 지금 상황과 맞지 않아 숨긴다 */}
+        {!done && !holding && !held && <small className="course-tip">{t(text.tip)}</small>}
       </Bubble>
       {/* 춤 버튼을 누르면 그 버튼만 커져서 동작 그림과 구호를 보여 주고 (지금 동작이 밝아진다), 다른 버튼은 춤이 끝날 때까지 사라진다 */}
       <div className={`move-zone${puzzle.buttons.some(isDance) ? ' has-dance' : ''}`} ref={zoneRef} style={bigDance && lockHeight ? { minHeight: lockHeight } : undefined}>

@@ -31,12 +31,12 @@ export const ycrossKo = {
   // 같이 해 보기
   practiceGuideIntro4: '노란 십자를 같이 만들어 보자!',
   courseGoal4: '윗면에 노란 십자를 만들자!',
-  courseWhyShapeTurn: '큐브를 돌려서 왼쪽은 노랑, 내 쪽은 노랑이 아니게 잡자!',
-  courseWhyShapeDot: '가운데만 노란색이야! 바로 춤!',
-  courseWhyShapeHeld: '바르게 잡았어! 샌드위치 춤!',
+  courseWhyShapeTurn: '큐브를 돌려서 왼쪽은 노랑, 내 쪽은 노랑이 아니게 잡아!',
+  courseWhyShapeDot: '가운데만 노란색이야! 바로 샌드위치 춤!',
+  courseWhyShapeHeld: '바르게 잡았어! 이제 계속 샌드위치 춤을 춰!',
   // 진짜 큐브 연습
   practiceGoal5: '2층까지 만든 다음, 윗면에 노란 십자를 만들어!',
-  practiceTip5: '왼쪽은 노랑, 내 쪽은 노랑이 아니게 잡고 샌드위치 춤!',
+  practiceTip5: '왼쪽은 노랑, 내 쪽은 노랑이 아니게 잡고 샌드위치 춤을 춰!',
   practiceCheck5: '노란 십자가 됐는지 확인하자!',
   practiceBefore4: '먼저 혼자 2층까지 만들어 봐!',
   practiceNotYet4: '아직 2층이 안 됐어!',

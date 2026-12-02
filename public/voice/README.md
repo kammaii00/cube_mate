@@ -147,11 +147,11 @@
 | ycrossTipDot.mp3 | 가운데만 노란색이면 바로 샌드위치 춤을 시작해! | Only the center is yellow? Start the sandwich dance right away! |
 | practiceGuideIntro4.mp3 | 노란 십자를 같이 만들어 보자! | Let's make the yellow cross together! |
 | courseGoal4.mp3 | 윗면에 노란 십자를 만들자! | Let's make a yellow cross on top! |
-| courseWhyShapeTurn.mp3 | 큐브를 돌려서 왼쪽은 노랑, 내 쪽은 노랑이 아니게 잡자! | Turn the cube: yellow on the left, no yellow on your side! |
-| courseWhyShapeDot.mp3 | 가운데만 노란색이야! 바로 춤! | Only the center is yellow! Dance right away! |
-| courseWhyShapeHeld.mp3 | 바르게 잡았어! 샌드위치 춤! | You are holding it right! Sandwich dance! |
+| courseWhyShapeTurn.mp3 | 큐브를 돌려서 왼쪽은 노랑, 내 쪽은 노랑이 아니게 잡아! | Turn the cube: yellow on the left, no yellow on your side! |
+| courseWhyShapeDot.mp3 | 가운데만 노란색이야! 바로 샌드위치 춤! | Only the center is yellow! Start the sandwich dance right away! |
+| courseWhyShapeHeld.mp3 | 바르게 잡았어! 이제 계속 샌드위치 춤을 춰! | You are holding it right! Now keep doing the sandwich dance! |
 | practiceGoal5.mp3 | 2층까지 만든 다음, 윗면에 노란 십자를 만들어! | Make the second layer, then a yellow cross on top! |
-| practiceTip5.mp3 | 왼쪽은 노랑, 내 쪽은 노랑이 아니게 잡고 샌드위치 춤! | Yellow on the left, no yellow on your side, then the sandwich dance! |
+| practiceTip5.mp3 | 왼쪽은 노랑, 내 쪽은 노랑이 아니게 잡고 샌드위치 춤을 춰! | Yellow on the left, no yellow on your side, then the sandwich dance! |
 | practiceCheck5.mp3 | 노란 십자가 됐는지 확인하자! | Let's check the yellow cross! |
 | practiceBefore4.mp3 | 먼저 혼자 2층까지 만들어 봐! | First, make the second layer by yourself! |
 | practiceNotYet4.mp3 | 아직 2층이 안 됐어! | The second layer isn't done yet! |
@@ -223,3 +223,4 @@
 - 2026-11-29: 위 표 한국어 47개를 새로 녹음해 교체함(audios/추가 → audios/audio_201~247, public/voice/<키>.mp3). 영어 음성은 아직 옛 녹음.
 - 2026-11-30: 1층 introCornerDance1("세 색 조각을 쏙 넣는 마법 동작이 있어. 이름은 오른손 춤!") 한국어를 새로 녹음해 교체함(audios/audio_299). 영어 음성은 새 문장으로 아직 녹음 전.
 - 2026-12-01: 한국어 5개 적용(audios/audio_300~304): coursePuzzle_bring·coursePuzzle_dance1·coursePuzzle_danceMore(1층 레벨 이름 '오른손 춤' 붙임), courseSoonTap, introCornerHand(오른손으로 오른쪽 줄을 올렸다 내리는 춤이야!).
+- 2026-12-02: 노란 십자 섬 한국어 30개 적용(audios/audio_305~334 → public/voice/<키>.mp3). 영어는 아직 녹음 전.
