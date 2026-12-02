@@ -23,6 +23,8 @@ const TURN_MS = 650;
 const DANCE_MS = 800;
 const DANCE_LEAD_MS = 250;
 const NEXT_MS = 1300;
+/** 바르게 잡은 뒤 윗면에서 4번·8번을 반짝여 보여 주는 시간(ms) */
+const CONFIRM_MS = 1800;
 /** 이만큼 멀어지는 쪽으로 돌리면 눌러야 할 버튼을 반짝여 알려 준다 */
 const HINT_AFTER = 2;
 
@@ -109,7 +111,9 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
   const move = cube.queue[0] ?? null;
   /** 순서대로 누르는 연습에서 지금까지 차례대로 눌렀는지 */
   const onTrack = cube.history.every((b, i) => b === puzzle.buttons[i]);
-  const busy = !!move || done;
+  /** 큐브를 돌려 바르게 잡은 직후, 윗면에서 4번·8번을 반짝여 보여 주는 중 (이 동안은 버튼을 막는다) */
+  const [confirming, setConfirming] = useState(false);
+  const busy = !!move || done || confirming;
   /** 춤 버튼 하나(미끄럼틀·오른손 춤)가 돌아가는 중이면 그 버튼이 커진다 */
   const bigDance = !!formula && !!move;
   // 노란 십자 '가운데만 노랄 때': 모양이 있는데 바르게 안 잡혔으면 윗면을 보여 주고 왼쪽 가운데(4번)·내 쪽 가운데(8번)를 반짝인다.
@@ -118,20 +122,34 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
   const shape = ycross ? yellowShape(cube.state) : null;
   const holding = !done && !(move && cube.dance) && (shape === 'l' || shape === 'line') && !isHeldRight(cube.state);
   const held = !done && (shape === 'l' || shape === 'line') && isHeldRight(cube.state);
-  const holdFlash = usePairFlash(holding ? [HOLD_CELLS] : null, true);
+  // 바르게 안 잡혔다고 알려 주고, 돌려서 바르게 잡은 순간에는 바로 "바르게 잡았어!" 하지 않고 윗면에서 4번·8번을 잠깐 더 반짝여 보여 준 뒤 말한다.
+  // (춤을 춰서 저절로 바르게 잡힌 모양이 된 때는 바로 말한다)
+  const wasHolding = useRef(false);
+  useEffect(() => {
+    if (!ycross) return;
+    const justHeld = wasHolding.current && !holding && held;
+    wasHolding.current = holding;
+    if (holding) say('courseWhyShapeTurn');
+    else if (!held) return;
+    else if (!justHeld) say('courseWhyShapeHeld');
+    else {
+      setConfirming(true);
+      const timer = setTimeout(() => {
+        setConfirming(false);
+        say('courseWhyShapeHeld');
+      }, CONFIRM_MS);
+      return () => clearTimeout(timer);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [holding, held]);
+  const topNow = holding || confirming;
+  const holdFlash = usePairFlash(topNow ? [HOLD_CELLS] : null, true);
   const [look, setLook] = useState<{ kind: 'top' | 'reset'; id: number } | null>(ycross ? { kind: 'reset', id: 1 } : null);
   useEffect(() => {
     if (!ycross) return;
-    setLook((l) => ({ kind: holding ? 'top' : 'reset', id: (l?.id ?? 0) + 1 }));
+    setLook((l) => ({ kind: topNow ? 'top' : 'reset', id: (l?.id ?? 0) + 1 }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [holding]);
-  // 바르게 안 잡혔다고 알려 주고, 바르게 잡으면 춤을 이어 가라고 한다
-  useEffect(() => {
-    if (holding) say('courseWhyShapeTurn');
-    else if (held) say('courseWhyShapeHeld');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [holding, held]);
-
+  }, [topNow]);
   // 문제가 나오면 무엇을 할지 말해 준다
   useEffect(() => {
     say([text.ask, text.tip]);
@@ -226,7 +244,7 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
   const hint = done || move || puzzle.guided ? null : away >= HINT_AFTER ? nextButton(cube.state, puzzle) : null;
   const centers = { U: cube.state[4], F: cube.state[22], R: cube.state[13] } as { U: Face; F: Face; R: Face };
   const filled = wins + (done && (review || away < HINT_AFTER) ? 1 : 0);
-  const title = done ? text.right : holding ? 'courseWhyShapeTurn' : note === 'away' ? text.away : note === 'reset' ? 'petalReset' : note === 'pair' ? 'layer2PairDone' : held ? 'courseWhyShapeHeld' : text.ask;
+  const title = done ? text.right : holding || confirming ? 'courseWhyShapeTurn' : note === 'away' ? text.away : note === 'reset' ? 'petalReset' : note === 'pair' ? 'layer2PairDone' : held ? 'courseWhyShapeHeld' : text.ask;
   return (
     <>
       <div className="quiz-progress" aria-label={`${filled}/${WINS_PER_LEVEL}`}>
@@ -239,7 +257,7 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
       <Bubble tone={done || note === 'pair' ? 'good' : note ? 'warn' : 'normal'}>
         <strong className="move-title">{t(title)}</strong>
         {/* 노란 십자: 큐브를 돌려 잡는 중이거나 바르게 잡은 뒤에는 처음 안내(보조 말풍선)가 지금 상황과 맞지 않아 숨긴다 */}
-        {!done && !holding && !held && <small className="course-tip">{t(text.tip)}</small>}
+        {!done && !holding && !held && !confirming && <small className="course-tip">{t(text.tip)}</small>}
       </Bubble>
       {/* 춤 버튼을 누르면 그 버튼만 커져서 동작 그림과 구호를 보여 주고 (지금 동작이 밝아진다), 다른 버튼은 춤이 끝날 때까지 사라진다 */}
       <div className={`move-zone${puzzle.buttons.some(isDance) ? ' has-dance' : ''}`} ref={zoneRef} style={bigDance && lockHeight ? { minHeight: lockHeight } : undefined}>
