@@ -64,13 +64,15 @@ function goalPicture(stage: number) {
 export function PracticeScreen({ island, stage, alone, review, from, onWin, onBack }: Props) {
   const { t } = useI18n();
   const say = useSay();
-  const [phase, setPhase] = useState<Phase>(from && !alone ? 'same' : 'mix');
+  // 시작: 이어 갈 큐브가 있으면 그것부터, 흰 꽃(첫 섬)은 섞기부터, 이어 갈 큐브가 없는 다음 섬은 지금 큐브를 바로 보여 주기부터 (또 섞으라고 하지 않는다)
+  const carry = !alone && stage > 0 && !from;
+  const [phase, setPhase] = useState<Phase>(from && !alone ? 'same' : carry ? 'scan' : 'mix');
   const [helped, setHelped] = useState(false);
   const [note, setNote] = useState<{ key: MessageKey; params?: Record<string, number> } | null>(null);
   /** 보여 준 큐브에서 남은 조각들과, 지금 같이 하는 조각 번호 */
   const [pieces, setPieces] = useState<GuideStep[]>([]);
   const [index, setIndex] = useState(0);
-  const [ask, setAsk] = useState<Ask>(null);
+  const [ask, setAsk] = useState<Ask>(carry ? 'help' : null);
   /** 마지막으로 보여 준 큐브 모습 (아직이라고 했을 때 다시 찍지 않고 같이 만들려고) */
   const [shown, setShown] = useState('');
   /** 칠하기 화면에 먼저 채워 둘 색 (카메라가 몇 칸을 헷갈렸을 때 찍은 색 그대로, 아니면 빈 큐브) */
@@ -203,10 +205,10 @@ export function PracticeScreen({ island, stage, alone, review, from, onWin, onBa
         <SoundToggle />
       </header>
       {phase === 'same' && from && (
-        // 앞 섬에서 끝낸 큐브 그대로인지 묻는다: 똑같으면 그 모양으로 바로 같이, 다르면 처음처럼 (앞 단계는 혼자 만들고) 보여 주기
+        // 앞 섬에서 끝낸 큐브 그대로인지 묻는다: 똑같으면 그 모양으로 바로 같이, 다르면 지금 큐브를 큐비한테 보여 주기
         <>
           <div className="cube-stage"><Cube3D state={flipUpsideDown(from)} /></div>
-          <CheckPrompt onYes={() => scanned(from, 'help')} onNo={() => setPhase(first ? 'before' : 'mix')} />
+          <CheckPrompt onYes={() => scanned(from, 'help')} onNo={() => show('help')} />
         </>
       )}
       {phase === 'mix' && (

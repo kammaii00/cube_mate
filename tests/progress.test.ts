@@ -4,7 +4,7 @@ import { SOLVED } from '../src/core/faces';
 import { flipUpsideDown } from '../src/core/moves';
 import { randomState } from '../src/core/scramble';
 import { dayOf, freshHistory, logSuccess, streakOf } from '../src/course/history';
-import { islandDone, islandOpen, loadCourse, recordWin, runFor, saveRun } from '../src/course/progress';
+import { islandDone, islandOpen, levelPassed, loadCourse, recordWin, runFor, saveRun } from '../src/course/progress';
 import { ISLANDS } from '../src/course/skills';
 
 const KEY = 'cube-mate-course2';
@@ -48,26 +48,28 @@ describe('옛 기록 옮기기', () => {
 });
 
 describe('통과·별·친구 구출', () => {
-  it('화면 연습은 1번 성공으로 통과, 3번째에 별을 받는다', () => {
+  it('화면 연습은 3번 성공해야 통과하고, 3번째에 다음 레벨이 열린다', () => {
     let data = loadCourse();
     const first = recordWin(data, 1, 0, true);
-    expect(first.passed).toBe(true);
-    expect(first.star).toBe(false);
+    expect(first.passed).toBe(false);
+    expect(levelPassed(first.data, 1, 0)).toBe(false);
     data = recordWin(first.data, 1, 0, true).data;
     const third = recordWin(data, 1, 0, true);
-    expect(third.star).toBe(true);
-    expect(third.passed).toBe(false);
+    expect(third.passed).toBe(true);
+    expect(levelPassed(third.data, 1, 0)).toBe(true);
+    expect(third.data.history.events.filter((e) => e.t === 'pass')).toHaveLength(1);
+    // 통과한 뒤 더 해도 다시 통과로 치지 않는다
+    expect(recordWin(third.data, 1, 0, true).passed).toBe(false);
   });
 
-  it('진짜 큐브 레벨은 도움을 받아도 1번이면 통과하고 친구를 구하며, 별은 없다', () => {
+  it('진짜 큐브 레벨은 도움을 받아도 1번이면 통과하고 친구를 구한다', () => {
     let data = loadCourse();
     const last = ISLANDS[1].levels.length - 1;
-    for (let k = 0; k < last; k++) data = recordWin(data, 1, k, true).data;
+    for (let k = 0; k < last; k++) for (let n = 0; n < 3; n++) data = recordWin(data, 1, k, true).data;
     expect(islandDone(data, 1)).toBe(false);
     const win = recordWin(data, 1, last, true, true);
     expect(win.passed).toBe(true);
     expect(win.rescued).toBe(true);
-    expect(win.star).toBe(false);
     expect(win.data.history.events.filter((e) => e.t === 'cube')).toEqual([{ t: 'cube', d: dayOf(), i: 1, l: last, h: true }]);
     expect(win.data.history.events.some((e) => e.t === 'clear')).toBe(true);
     // 저장도 되어 있다
@@ -96,8 +98,8 @@ describe('출석 기록', () => {
   it('같은 날은 한 번만 출석으로 넣고, 연속 출석은 오늘(안 했으면 어제)까지 센다', () => {
     const now = new Date(2026, 11, 2, 12).getTime();
     let h = freshHistory();
-    h = logSuccess(h, ['star'], 1, 0, false, now - 2 * DAY);
-    h = logSuccess(h, ['star'], 1, 1, false, now - DAY);
+    h = logSuccess(h, ['pass'], 1, 0, false, now - 2 * DAY);
+    h = logSuccess(h, ['pass'], 1, 1, false, now - DAY);
     h = logSuccess(h, [], 1, 1, false, now - DAY);
     expect(h.days).toEqual(['2026-11-30', '2026-12-01']);
     expect(streakOf(h, now)).toBe(2);

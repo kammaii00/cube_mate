@@ -1,6 +1,6 @@
 // 의견 보내기: 아이가 쓴 의견을 구글 시트(Apps Script 웹 앱)로 보낸다. 이름·연락처는 받지 않는다
 import { ISLANDS } from '../../course/skills';
-import { loadCourse, starsOf } from '../../course/progress';
+import { loadCourse, passedCount } from '../../course/progress';
 import { loadRewards } from '../../rewards/store';
 
 /** 의견을 받을 Apps Script 웹 앱 주소. 비어 있으면 의견 보내기 버튼을 숨긴다 */
@@ -26,7 +26,7 @@ export function tooSoon(): boolean {
 // 어디까지 했는지 짧게 적는다 (빨리 맞추기 완성 횟수, 섬마다 별 수)
 function progressText(): string {
   const course = loadCourse();
-  const stars = ISLANDS.map((island, i) => `${starsOf(course, i)}/${island.levels.length}`).join(' ');
+  const stars = ISLANDS.map((island, i) => `${passedCount(course, i)}/${island.levels.length}`).join(' ');
   return `빨리 맞추기 ${loadRewards().solves}번 · 섬 별 ${stars}`;
 }
 

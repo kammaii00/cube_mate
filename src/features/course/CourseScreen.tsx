@@ -1,6 +1,6 @@
 // 꼬마 코스(큐브 배우기 섬) 화면: 섬 지도 → 조각 알기 퀴즈 / 진짜 섞은 큐브 연습 → 결과(별·친구 구출)를 오간다
 import { useEffect, useState } from 'react';
-import { UNLOCK_ALL, currentLevel, firstOpenLevel, islandDone, loadCourse, markIntro, recordWin, runFor, saveRun, starsOf, type WinResult } from '../../course/progress';
+import { UNLOCK_ALL, currentLevel, firstOpenLevel, islandDone, levelPassed, loadCourse, markIntro, passedCount, recordWin, runFor, saveRun, type WinResult } from '../../course/progress';
 import { ISLANDS, WINS_PER_LEVEL, isQuick, practiceLevel, puzzleOf } from '../../course/skills';
 import { useI18n, type MessageKey } from '../../i18n';
 import { recordSolve, type SolveReward } from '../../rewards/store';
@@ -66,10 +66,10 @@ interface TitleOptions {
   sea?: boolean;
 }
 
-// 결과 뒤 "다음" 레벨: 방금 처음 통과했거나 별을 받았으면 아직 통과 못 한 첫 레벨, 아니면 같은 레벨 한 번 더
+// 결과 뒤 "다음" 레벨: 방금 처음 통과했으면 아직 통과 못 한 첫 레벨, 아니면 같은 레벨 한 번 더
 function nextAfter(island: number, level: number, result: WinResult): number {
   const open = firstOpenLevel(result.data, island);
-  return (result.passed || result.star) && open >= 0 ? open : level;
+  return result.passed && open >= 0 ? open : level;
 }
 
 type Phase =
@@ -79,7 +79,7 @@ type Phase =
   /** 새 단계 전에 제목을 크게 보여 주는 중 (nextUp: 결과 카드 "다음"으로 옴, newIsland: 처음 가는 섬, sea: 지도에서 와서 바다 위에 띄움) */
   | { name: 'title'; island: number; level: number } & TitleOptions
   | { name: 'intro'; island: number; level: number }
-  /** review: 별을 이미 받은 빠른 레벨(퀴즈·화면 연습)을 복습 중일 때 이번 판에서 맞힌 수 (3개면 한 판 끝) */
+  /** review: 이미 통과한 빠른 레벨(퀴즈·화면 연습)을 복습 중일 때 이번 판에서 맞힌 수 (3개면 한 판 끝) */
   | { name: 'play'; island: number; level: number; no: number; review?: number }
   | { name: 'result'; island: number; level: number; helped: boolean; counted: boolean; result: WinResult; sticker: SolveReward | null; review?: boolean };
 
@@ -109,9 +109,9 @@ export function CourseScreen({ onHome }: Props) {
     say('courseSoonTap');
   }
 
-  // 지도에서 섬을 눌렀을 때: 다 깼거나 별을 받은 레벨이 있으면(로컬 개발이면 늘) 레벨을 고르고, 아니면 바로 지금 레벨로 간다 (둘 다 바다 위에서 보여 준다)
+  // 지도에서 섬을 눌렀을 때: 다 깼거나 통과한 레벨이 있으면(로컬 개발이면 늘) 레벨을 고르고, 아니면 바로 지금 레벨로 간다 (둘 다 바다 위에서 보여 준다)
   function enter(island: number) {
-    if (UNLOCK_ALL || islandDone(data, island) || starsOf(data, island) > 0) return setPhase({ name: 'pick', island, sea: true });
+    if (UNLOCK_ALL || islandDone(data, island) || passedCount(data, island) > 0) return setPhase({ name: 'pick', island, sea: true });
     titled(island, currentLevel(data, island), { newIsland: data.wins[island].every((w) => w === 0), sea: true });
   }
 
@@ -127,10 +127,10 @@ export function CourseScreen({ onHome }: Props) {
     start(island, level, review);
   }
 
-  // 문제를 바로 시작한다 (별 받은 빠른 레벨이면 복습 한 판으로)
+  // 문제를 바로 시작한다 (이미 통과한 빠른 레벨이면 복습 한 판으로)
   function start(island: number, level: number, review: number) {
     setCount((n) => n + 1);
-    const reviewing = isQuick(ISLANDS[island], level) && data.wins[island][level] >= WINS_PER_LEVEL;
+    const reviewing = isQuick(ISLANDS[island], level) && levelPassed(data, island, level);
     setPhase({ name: 'play', island, level, no: count + 1, review: reviewing ? review : undefined });
   }
 
@@ -140,21 +140,21 @@ export function CourseScreen({ onHome }: Props) {
     start(island, level, 0);
   }
 
-  // 성공을 기록한다. 퀴즈·화면 연습은 별·구출이 없으면 결과 카드 없이 다음 문제로 간다 (처음 통과했으면 다음 레벨로).
+  // 성공을 기록한다. 퀴즈·화면 연습은 결과 카드 없이 다음 문제로 간다 (처음 통과했으면 다음 레벨로).
   // 진짜 큐브 레벨은 끝난 큐브 모양(end)을 기억해 두고 다음 섬에서 이어 간다
   function won(island: number, level: number, helped: boolean, review?: number, end?: string) {
     const info = ISLANDS[island];
     // 복습: 3문제를 맞히면 한 판 끝 (별·기록은 그대로)
     if (review !== undefined) {
       if (review + 1 < WINS_PER_LEVEL) return play(island, level, review + 1);
-      return setPhase({ name: 'result', island, level, helped: false, counted: false, result: { data, passed: false, star: false, rescued: false }, sticker: null, review: true });
+      return setPhase({ name: 'result', island, level, helped: false, counted: false, result: { data, passed: false, rescued: false }, sticker: null, review: true });
     }
     const quick = isQuick(info, level);
     const counted = quick ? !helped : practiceLevel(info, level).together || !helped;
     const recorded = recordWin(data, island, level, counted, helped);
     const result = !quick && end ? { ...recorded, data: saveRun(recorded.data, island + 1, end) } : recorded;
     setData(result.data);
-    if (quick && !result.star && !result.rescued) {
+    if (quick) {
       const to = nextAfter(island, level, result);
       return to === level ? play(island, level) : titled(island, to, { nextUp: true });
     }

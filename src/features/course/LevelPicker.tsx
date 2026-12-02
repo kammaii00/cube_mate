@@ -1,12 +1,11 @@
 // 레벨 고르기: 별을 받은 레벨이 있는 섬에 다시 들어오면, 열린 레벨 중 하고 싶은 걸 고른다 (복습)
 import { useEffect } from 'react';
-import { lastOpenLevel, levelStar, type CourseData } from '../../course/progress';
-import { ISLANDS, WINS_PER_LEVEL, isQuick, practiceLevel, puzzleOf } from '../../course/skills';
+import { lastOpenLevel, levelPassed, winsNeeded, type CourseData } from '../../course/progress';
+import { ISLANDS, practiceLevel, puzzleOf } from '../../course/skills';
 import { useI18n, type MessageKey, type Translate } from '../../i18n';
 import { useSay } from '../../voice/voice';
 import { Bubble } from '../../widgets/Bubble';
 import { StampRow } from '../../widgets/PraiseStamp';
-import { StarIcon } from '../../widgets/StarIcon';
 import { ColorDots } from '../../widgets/ColorDots';
 import { LevelPicture } from './LevelPicture';
 
@@ -55,10 +54,10 @@ export function LevelPicker({ data, island, onPick }: Props) {
       <Bubble><strong className="move-title">{t('courseChoose')}</strong></Bubble>
       <ol className="level-list">
         {info.levels.map((_, k) => {
-          // 진짜 큐브 레벨은 한 번 통과하면 도장 하나 (별은 나중에 혼자 판에서)
-          const goal = isQuick(info, k) ? WINS_PER_LEVEL : 1;
+          // 퀴즈·화면 연습은 도장 3개, 진짜 큐브는 도장 1개로 통과
+          const goal = winsNeeded(island, k);
           const wins = Math.min(goal, data.wins[island][k]);
-          const star = levelStar(data, island, k);
+          const passed = levelPassed(data, island, k);
           return (
             <li key={k}>
               <button className="level-card" disabled={k > open} onClick={() => onPick(k)} aria-label={levelName(island, k, t)}>
@@ -67,7 +66,7 @@ export function LevelPicker({ data, island, onPick }: Props) {
                   <small>{levelDots(island, k) > 0 && <ColorDots count={levelDots(island, k)} size={11} />} {levelName(island, k, t)}</small>
                   <StampRow count={wins} total={goal} size={26} />
                 </span>
-                <StarIcon filled={star} size={42} />
+                <span className={`level-check${passed ? ' on' : ''}`} aria-hidden>{passed ? '✅' : ''}</span>
               </button>
             </li>
           );

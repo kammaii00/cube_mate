@@ -170,3 +170,6 @@ html.at-sea body { background: #8fd6f5 url("data:image/svg+xml,%3Csvg xmlns='htt
 .dance-big .dance-strip.sandwich .dance-step svg { width: 36px; height: 36px; }
 /* 샌드위치 춤 차례 연습: 기울여 · [💃 오른손 춤] · 세워 (가운데 춤 버튼을 넓게) */
 .move-grid.n3.mid { grid-template-columns: 1fr 2fr 1fr; }
+
+/* 레벨 고르기: 통과한 레벨 표시 (별은 섬 단위로만) */
+.level-check { width: 42px; height: 42px; display: grid; place-items: center; font-size: 30px; }

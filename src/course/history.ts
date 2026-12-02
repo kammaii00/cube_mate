@@ -1,8 +1,8 @@
 // 출석·성공 기록: 나중에 연속 출석과 랭킹 포인트를 계산할 수 있게 날짜를 붙인 기록만 이 기기에 쌓는다
 // (포인트 숫자는 저장하지 않는다. 규칙이 바뀌어도 이 기록으로 다시 계산한다)
 
-/** 기록 종류: star 화면 연습·퀴즈 레벨 첫 별, clear 섬 첫 통과(진짜 큐브), cube 진짜 큐브 레벨 성공(도움 여부 h) */
-export type HistoryKind = 'star' | 'clear' | 'cube';
+/** 기록 종류: pass 화면 연습·퀴즈 레벨 첫 통과, clear 섬 첫 통과(진짜 큐브), cube 진짜 큐브 레벨 성공(도움 여부 h) */
+export type HistoryKind = 'pass' | 'clear' | 'cube';
 
 export interface HistoryEvent {
   /** 종류 */

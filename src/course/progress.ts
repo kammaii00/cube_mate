@@ -76,19 +76,19 @@ export function saveCourse(data: CourseData): void {
   }
 }
 
-// 레벨을 통과했는지 (한 번이라도 성공)
+// 레벨을 통과하려면 몇 번 성공해야 하는지 (퀴즈·화면 연습은 세 번, 진짜 큐브는 한 번)
+export function winsNeeded(island: number, level: number): number {
+  return isQuick(ISLANDS[island], level) ? WINS_PER_LEVEL : PASS_WINS;
+}
+
+// 레벨을 통과했는지
 export function levelPassed(data: CourseData, island: number, level: number): boolean {
-  return data.wins[island][level] >= PASS_WINS;
+  return data.wins[island][level] >= winsNeeded(island, level);
 }
 
-// 레벨 별을 받았는지 (퀴즈·화면 연습만 3번 성공으로. 진짜 큐브 레벨 별은 혼자 판이 생기면 따로 센다)
-export function levelStar(data: CourseData, island: number, level: number): boolean {
-  return isQuick(ISLANDS[island], level) && data.wins[island][level] >= WINS_PER_LEVEL;
-}
-
-// 섬에서 별을 받은 레벨 수
-export function starsOf(data: CourseData, island: number): number {
-  return ISLANDS[island].levels.filter((_, k) => levelStar(data, island, k)).length;
+// 섬에서 통과한 레벨 수 (섬 별은 혼자 판이 생기면 따로 센다)
+export function passedCount(data: CourseData, island: number): number {
+  return ISLANDS[island].levels.filter((_, k) => levelPassed(data, island, k)).length;
 }
 
 // 섬을 다 깼는지 (= 모든 레벨을 한 번씩 통과해서 친구를 구했는지)
@@ -117,11 +117,10 @@ export function currentLevel(data: CourseData, island: number): number {
   return k < 0 ? ISLANDS[island].levels.length - 1 : k;
 }
 
-/** 성공을 기록한 결과: 이번에 처음 통과했는지, 별을 받았는지, 섬을 다 깼는지 */
+/** 성공을 기록한 결과: 이번에 처음 통과했는지, 섬을 다 깼는지 */
 export interface WinResult {
   data: CourseData;
   passed: boolean;
-  star: boolean;
   rescued: boolean;
 }
 
@@ -132,14 +131,14 @@ export function recordWin(data: CourseData, island: number, level: number, count
   const wins = data.wins.map((row) => [...row]);
   if (counted) wins[island][level] = Math.min(WINS_PER_LEVEL, before + 1);
   const quick = isQuick(ISLANDS[island], level);
-  const passed = before < PASS_WINS && wins[island][level] >= PASS_WINS;
-  const star = quick && before < WINS_PER_LEVEL && wins[island][level] >= WINS_PER_LEVEL;
+  const need = winsNeeded(island, level);
+  const passed = before < need && wins[island][level] >= need;
   const rescued = !wasDone && islandDone({ ...data, wins }, island);
-  const kinds: HistoryKind[] = [...(star ? ['star' as const] : []), ...(quick ? [] : ['cube' as const]), ...(rescued ? ['clear' as const] : [])];
+  const kinds: HistoryKind[] = [...(quick && passed ? ['pass' as const] : []), ...(quick ? [] : ['cube' as const]), ...(rescued ? ['clear' as const] : [])];
   const history = counted || !quick ? logSuccess(data.history, kinds, island, level, helped) : data.history;
   const next = { ...data, wins, history };
   saveCourse(next);
-  return { data: next, passed, star, rescued };
+  return { data: next, passed, rescued };
 }
 
 // 섬을 끝낸 큐브 모양을 기억해 둔다 (다음 섬에서 다시 섞지 않고 이어 간다)
