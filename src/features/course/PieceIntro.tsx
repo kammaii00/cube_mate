@@ -126,7 +126,9 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
   /** true면 장이 열리자마자 큐브를 돌려 윗면을 똑바로 보여 준다 */
   const lookTop = !!slide.lookTop;
   /** 움직임 도중 설명하려고 멈춘 중인 쉼표 (윗면을 보여 주고 4번·8번을 반짝이며 말한다), 끝낸 쉼표 자리, 시점 바꿈 횟수 */
-  const [pausing, setPausing] = useState<{ at: number; text: MessageKey } | null>(null);
+  const [pausing, setPausing] = useState<{ at: number; text: MessageKey; then?: MessageKey } | null>(null);
+  /** 쉼표를 마치고 3면 시점으로 돌아온 뒤 말풍선에 보여 줄 말 ("이제 계속 …") */
+  const [goText, setGoText] = useState<MessageKey | null>(null);
   const [pauseDone, setPauseDone] = useState(-1);
   const [pauseSeq, setPauseSeq] = useState(0);
   /** 쉼표에서 말이 끝나 3면 시점으로 돌아가는 중 (돌아오는 동안은 아직 이어 가지 않는다) */
@@ -141,6 +143,7 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
     setFlash(null);
     setPausing(null);
     setPauseEnding(false);
+    setGoText(null);
     setPauseDone(-1);
   }
 
@@ -187,6 +190,7 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
       setFlash((f) => ({ cells: slide.finish!, id: (f?.id ?? 0) + 1 }));
       const timer = setTimeout(() => {
         setPauseDone(-1);
+        setGoText(null);
         setView({ state: slide.base ?? SOLVED, cells: slide.cells, move: null, gliding: false, id: view.id, step: 0 });
       }, FINISH_MS);
       return () => clearTimeout(timer);
@@ -208,19 +212,24 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
   useEffect(() => {
     if (!pausing) return;
     say(pausing.text);
-    let settle: ReturnType<typeof setTimeout>;
+    let stopSettle = () => {};
     const stop = afterVoice(() => {
+      // 말이 끝나면 3면 시점으로 돌아가고, 이어서 할 말이 있으면 말풍선에 띄워 말한다 (돌아오는 동안 기다린다)
       setPauseEnding(true);
       setPauseSeq((s) => s + 1);
-      settle = setTimeout(() => {
+      if (pausing.then) {
+        setGoText(pausing.then);
+        say(pausing.then);
+      }
+      stopSettle = afterVoice(() => {
         setPauseDone(pausing.at);
         setPausing(null);
         setPauseEnding(false);
-      }, PAUSE_SETTLE_MS);
+      }, PAUSE_SETTLE_MS, 6000);
     }, PAUSE_MIN_MS);
     return () => {
       stop();
-      clearTimeout(settle);
+      stopSettle();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pausing]);
@@ -282,9 +291,11 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
             <ColorDots count={counted} colors={counted ? countColors(slide) : undefined} size={18} />
             {Array.from({ length: counted }, (_, i) => t(`introCount${i + 1}` as MessageKey)).join(' ')}
           </strong>
-        ) : pausing ? (
-          // 움직임 도중 설명하려고 멈춘 동안은 그 말을 말풍선에 보여 준다
-          <strong className="move-title">{t(pausing.text)}</strong>
+        ) : showTop ? (
+          // 움직임 도중 설명하려고 멈춘 동안은 그 말을 말풍선에 보여 주고, 3면 시점으로 돌아오면 이어 갈 말("이제 계속 …")로 바꾼다
+          <strong className="move-title">{t(pausing!.text)}</strong>
+        ) : goText ? (
+          <strong className="move-title">{t(goText)}</strong>
         ) : (
           <strong className="move-title">
             {slide.dots && <ColorDots count={slide.dots} colors={countColors(slide)} size={18} />}
@@ -292,7 +303,7 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
           </strong>
         )}
         {showAll && !counting && <small>{t(`${slide.text}All` as MessageKey)}</small>}
-        {!counting && !pausing && !slide.noNote && <small className="course-tip">{t(slide.note ?? (`${slide.text}Note` as MessageKey))}</small>}
+        {!counting && !pausing && !goText && !slide.noNote && <small className="course-tip">{t(slide.note ?? (`${slide.text}Note` as MessageKey))}</small>}
         {slide.pairs && <small>{t(`${slide.text}Match` as MessageKey)}</small>}
       </Bubble>
       {/* 둘째 장부터는 앞 장으로 돌아가는 버튼도 함께 */}
