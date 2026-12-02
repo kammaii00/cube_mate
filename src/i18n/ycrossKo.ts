@@ -27,7 +27,7 @@ export const ycrossKo = {
   ycrossRight: '노란 십자 완성!',
   ycrossAway: '앗, 멀어졌어. 되돌려 볼까?',
   ycrossTipSandwich1: '반짝이는 버튼을 차례로 눌러! 구호도 같이 해 봐!',
-  ycrossTipDot: '가운데만 노란색이면 바로 춤! 모양이 생기면 큐브를 돌려 바르게 잡고 또 춤!',
+  ycrossTipDot: '가운데만 노란색이면 바로 샌드위치 춤을 시작해!',
   // 같이 해 보기
   practiceGuideIntro4: '노란 십자를 같이 만들어 보자!',
   courseGoal4: '윗면에 노란 십자를 만들자!',

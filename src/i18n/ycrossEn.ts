@@ -25,7 +25,7 @@ export const ycrossEn: Record<keyof typeof ycrossKo, string> = {
   ycrossRight: 'Yellow cross done!',
   ycrossAway: 'Oops, it moved away. Undo it?',
   ycrossTipSandwich1: 'Press the shining buttons in order, and say the chants too!',
-  ycrossTipDot: 'Only the center is yellow? Dance right away! When a shape shows up, turn the cube to hold it right and dance again!',
+  ycrossTipDot: 'Only the center is yellow? Start the sandwich dance right away!',
   practiceGuideIntro4: "Let's make the yellow cross together!",
   courseGoal4: "Let's make a yellow cross on top!",
   courseWhyShapeTurn: "Turn the cube: yellow on the left, no yellow on your side!",
