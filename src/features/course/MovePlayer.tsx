@@ -7,8 +7,9 @@ import type { GuideChunk } from '../../course/guide';
 import { stepCheers } from '../../course/cheer';
 import { DANCE, danceMoves } from '../../course/puzzle';
 import { useI18n, type MessageKey } from '../../i18n';
+import { GLOW_ARROW_LEAD, GLOW_TIME, LEAD_TIME } from '../../render/CubeScene';
 import { Cube3D } from '../../render/Cube3D';
-import { useSay } from '../../voice/voice';
+import { afterVoice, useSay } from '../../voice/voice';
 import { Bubble } from '../../widgets/Bubble';
 import { describeMove } from '../guide/moveText';
 import { DanceStrip } from './DanceStrip';
@@ -20,8 +21,10 @@ import type { SlideId } from './introSlides';
 
 /** 빨리 맞추기와 같은 속도 (90° 한 번에 1.5초) */
 const TURN_MS = 1500;
-/** 묶음의 첫 회전은 이유를 먼저 듣도록 화살표를 보여 준 뒤 이만큼 기다렸다가 돌린다(ms) */
-const WHY_LEAD_MS = 2600;
+/** 이유 말이 끝난 뒤 큐브가 움직이기 시작하기까지 잠깐 쉬는 시간(ms) */
+const TALK_GAP_MS = 400;
+/** 말이 아무리 길어도 이만큼 지나면 움직인다(ms) */
+const TALK_MAX_MS = 12000;
 
 interface Props {
   start: string;
@@ -77,6 +80,8 @@ export function MovePlayer({ start, moves, intro, stepLabel, chunks, goal, onDon
   const [again, setAgain] = useState(false);
   /** true면 첫 회전 전에 목표 그림을 보여 주는 중 */
   const [atGoal, setAtGoal] = useState(!!goal);
+  /** 설명(처음 안내·이유)을 다 말한 playId (그 번호의 회전은 이 뒤에 움직인다) */
+  const [talkedId, setTalkedId] = useState(-1);
   /** 다시 보는 중인 소개 장면 (배운 방법 버튼) */
   const [review, setReview] = useState<SlideId | null>(null);
   const move = moves[step];
@@ -86,6 +91,10 @@ export function MovePlayer({ start, moves, intro, stepLabel, chunks, goal, onDon
   let pos = 0;
   while (chunks && step - pos > 0 && chunks[step - pos - 1] === chunk) pos++;
   const why = chunk && pos === 0 ? whyKey(chunk) : null;
+  /** 움직이기 전에 먼저 말할 설명: 처음 안내, 묶음의 이유 */
+  const talk = [...(step === 0 && !again && !goal ? [intro] : []), ...(why ? [why] : [])];
+  /** true면 설명을 말하는 중이라 큐브는 아직 움직이지 않는다 */
+  const talking = talk.length > 0 && talkedId !== playId;
   // 노란 십자: 큐브를 돌려 바르게 잡는 차례에는 윗면을 보여 주고 4번(왼쪽 가운데)·8번(내 쪽 가운데)을 반짝인다. 그 밖의 차례에는 원래 시점
   const hasHold = !!chunks?.some((c) => c.why === 'shapeTurn');
   const lookTop = hasHold && chunk?.why === 'shapeTurn';
@@ -94,13 +103,25 @@ export function MovePlayer({ start, moves, intro, stepLabel, chunks, goal, onDon
   // 목표를 말해 주고, 회전이 바뀌거나 다시 보기를 누르면 (묶음 첫 회전이면 이유부터) 그 회전을 말해 준다
   useEffect(() => {
     if (atGoal && goal) say([intro, goal.text]);
-    // 춤(미끄럼틀 춤, 1층 오른손 춤, 샌드위치 춤)은 동작마다 짧은 구호만 (비켜! 올려! 돌아와! 내려!), 나머지는 돌리는 말
+    // 설명(처음 안내·이유)이 있으면 그 말이 다 끝난 뒤에 큐브가 움직인다 (아래 구호 효과가 이어 받는다)
     else {
-      const cheer = cheerNow(chunk, pos);
-      say([...(step === 0 && !again && !goal ? [intro] : []), ...(why ? [why] : []), ...(cheer ? [cheer] : turnVoice(move, first))]);
+      if (!talk.length) return;
+      say(talk);
+      return afterVoice(() => setTalkedId(playId), TALK_GAP_MS, TALK_MAX_MS);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playId]);
+
+  // 큐브가 움직일 때: 춤(미끄럼틀 춤, 1층 오른손 춤, 샌드위치 춤)은 동작마다 짧은 구호(비켜! 올려! 돌아와! 내려!)를 회전이 시작되는 순간에 외치고,
+  // 나머지는 돌리는 말을 바로 해 준다
+  useEffect(() => {
+    if (atGoal || talking || !move) return;
+    const cheer = cheerNow(chunk, pos);
+    if (!cheer) return say(turnVoice(move, first));
+    const timer = setTimeout(() => say(cheer), wholeTurns(move) ? LEAD_TIME : GLOW_TIME + GLOW_ARROW_LEAD);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playId, talking, atGoal]);
 
   // 목표를 다 봤으면 첫 회전을 시작한다
   function startMoves() {
@@ -143,7 +164,7 @@ export function MovePlayer({ start, moves, intro, stepLabel, chunks, goal, onDon
     <>
       <p className="course-step">{t(stepLabel, { i: step + 1, n: moves.length })}</p>
       <div className="cube-stage">
-        <Cube3D state={states[step]} move={move} playId={playId} duration={TURN_MS} lead={why ? WHY_LEAD_MS : undefined} glow sticky={hasHold} view={hasHold ? { kind: lookTop ? 'top' : 'reset', id: playId } : null} flash={holdFlash} />
+        <Cube3D state={states[step]} move={talking ? undefined : move} playId={playId} duration={TURN_MS} glow sticky={hasHold} view={hasHold ? { kind: lookTop ? 'top' : 'reset', id: playId } : null} flash={holdFlash} />
       </div>
       <Bubble>
         {step === 0 && !again && !goal && <small>{t(intro)}</small>}

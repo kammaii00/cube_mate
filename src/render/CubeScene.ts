@@ -27,10 +27,10 @@ const VIEW_POSITION = VIEW_DIRECTION.clone().multiplyScalar(9.8);
  * 위(0,1,0)를 앞으로 pitch만큼 기울인 뒤 yaw만큼 돌리면 카메라 방향이 되도록 고른다 */
 const TOP_VIEW = { yaw: Math.atan2(VIEW_DIRECTION.x, VIEW_DIRECTION.z), pitch: Math.acos(VIEW_DIRECTION.y) };
 /** 화살표만 먼저 보여주고 회전을 시작하기까지 기다리는 시간(ms) */
-const LEAD_TIME = 800;
+export const LEAD_TIME = 800;
 /** 반짝임 먼저 보여주기: 돌릴 줄 테두리만 반짝이는 시간(ms), 그 뒤 화살표가 나오고 조금 있다 돈다 */
-const GLOW_TIME = 1800;
-const GLOW_ARROW_LEAD = 400;
+export const GLOW_TIME = 1800;
+export const GLOW_ARROW_LEAD = 400;
 
 /** 화면에 따로 표시할 칸들: 찾을 조각과 그 조각이 들어갈 자리 */
 export interface Marks {
