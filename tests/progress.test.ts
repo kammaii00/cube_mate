@@ -1,10 +1,10 @@
 // 꼬마 코스 기록 테스트: 옛 기록 옮기기, 통과·별·친구 구출, 이어 하는 큐브 판, 출석 기록
 import { beforeEach, describe, expect, it } from 'vitest';
 import { SOLVED } from '../src/core/faces';
-import { flipUpsideDown } from '../src/core/moves';
+import { applyMoves, flipUpsideDown, parseAlg } from '../src/core/moves';
 import { randomState } from '../src/core/scramble';
 import { dayOf, freshHistory, logSuccess, streakOf } from '../src/course/history';
-import { islandDone, islandOpen, levelPassed, loadCourse, recordWin, runFor, saveRun } from '../src/course/progress';
+import { greenFront, islandDone, islandOpen, levelPassed, loadCourse, recordWin, runFor, saveRun } from '../src/course/progress';
 import { ISLANDS } from '../src/course/skills';
 
 const KEY = 'cube-mate-course2';
@@ -84,6 +84,16 @@ describe('이어 하는 큐브 판', () => {
     expect(runFor(data, 2)).toBe(state);
     expect(runFor(data, 3)).toBeUndefined();
     expect(runFor(loadCourse(), 2)).toBe(state);
+  });
+
+  it('풀이 중 큐브를 통째로 돌려도(y) 저장할 때는 항상 초록이 앞이다', () => {
+    for (let n = 0; n < 10; n++) {
+      const s = randomState();
+      const turned = applyMoves(s, parseAlg("y'"));
+      expect(turned[22]).not.toBe('F');
+      expect(greenFront(turned)).toBe(s);
+      expect(saveRun(loadCourse(), 2, turned).run!.state).toBe(s);
+    }
   });
 
   it('위아래 뒤집기를 두 번 하면 원래 모양 (노란 위 ↔ 흰 위 바꾸기에 쓴다)', () => {

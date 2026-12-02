@@ -1,4 +1,5 @@
 // 꼬마 코스 기록: 레벨마다 성공한 횟수, 이어서 하는 큐브 판, 출석·성공 기록을 이 기기(localStorage)에만 저장한다
+import { applyMoves, parseAlg } from '../core/moves';
 import { freshHistory, logSuccess, readHistory, type History, type HistoryKind } from './history';
 import { ISLANDS, PASS_WINS, WINS_PER_LEVEL, isQuick } from './skills';
 
@@ -141,9 +142,16 @@ export function recordWin(data: CourseData, island: number, level: number, count
   return { data: next, passed, rescued };
 }
 
+// 큐브를 통째로 옆으로 돌려 앞 가운데 색이 초록(앞면)이 되게 한다 (풀이 중 큐브를 통째로 돌리는 y 회전이 있어서, 끝난 모양을 '초록이 앞' 기준으로 맞춘다)
+export function greenFront(state: string): string {
+  let now = state;
+  for (let n = 0; n < 4 && now[22] !== 'F'; n++) now = applyMoves(now, parseAlg('y'));
+  return now;
+}
+
 // 섬을 끝낸 큐브 모양을 기억해 둔다 (다음 섬에서 다시 섞지 않고 이어 간다)
 export function saveRun(data: CourseData, island: number, state: string, time: number = Date.now()): CourseData {
-  const next = { ...data, run: { island, state, at: time } };
+  const next = { ...data, run: { island, state: greenFront(state), at: time } };
   saveCourse(next);
   return next;
 }
