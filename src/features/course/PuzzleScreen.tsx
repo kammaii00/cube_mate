@@ -142,7 +142,7 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
       const stop = afterVoice(() => {
         setConfirming(false);
         setGoOn(true);
-        say('ycrossGo');
+        say('introDotGo');
       }, CONFIRM_MS, 6000);
       return stop;
     }
@@ -250,7 +250,7 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
   const hint = done || move || puzzle.guided ? null : away >= HINT_AFTER ? nextButton(cube.state, puzzle) : null;
   const centers = { U: cube.state[4], F: cube.state[22], R: cube.state[13] } as { U: Face; F: Face; R: Face };
   const filled = wins + (done && (review || away < HINT_AFTER) ? 1 : 0);
-  const title = done ? text.right : confirming ? 'introDotHeld' : holding ? 'courseWhyShapeTurn' : note === 'away' ? text.away : note === 'reset' ? 'petalReset' : note === 'pair' ? 'layer2PairDone' : held ? (goOn ? 'ycrossGo' : 'courseWhyShapeHeld') : text.ask;
+  const title = done ? text.right : confirming ? 'introDotHeld' : holding ? 'courseWhyShapeTurn' : note === 'away' ? text.away : note === 'reset' ? 'petalReset' : note === 'pair' ? 'layer2PairDone' : held ? (goOn ? 'introDotGo' : 'courseWhyShapeHeld') : text.ask;
   return (
     <>
       <div className="quiz-progress" aria-label={`${filled}/${WINS_PER_LEVEL}`}>

@@ -138,7 +138,6 @@
 | introDot.mp3 | 가운데만 노란색일 때도 한 번 해볼까? | Let's try it when only the center is yellow, too! |
 | introDotTurn.mp3 | 노란색이 왼쪽에는 있고 내 쪽에는 없는 방향으로 돌려야 해! | Turn it so there is yellow on your left and none on your side! |
 | introDotHeld.mp3 | 바르게 잡았어! | You are holding it right! |
-| ycrossGo.mp3 | 이제 계속 샌드위치 춤을 춰! | Now keep doing the sandwich dance! |
 | introDotGo.mp3 | 이제 계속 샌드위치 춤을 추면 돼! | Now just keep doing the sandwich dance! |
 | introDotNote.mp3 | 바로 샌드위치 춤을 시작해! | Start the sandwich dance right away! |
 | ycrossAsk.mp3 | 윗면에 노란 십자를 만들어 봐! | Make a yellow cross on top! |
