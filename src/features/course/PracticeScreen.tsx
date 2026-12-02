@@ -93,6 +93,12 @@ export function PracticeScreen({ island, stage, alone, review, from, onWin, onBa
   /** 큐비한테 보여 주기에서 돌아갈 곳 */
   const retry: Phase = alone ? 'work' : first ? 'before' : 'mix';
 
+  // 위쪽 '뒤로': 같이 해 보기는 어느 화면에서든 바로 섬 화면으로 나간다. 소개 다시 보기는 하던 화면으로, 혼자 해 보기의 확인 화면은 하던 화면으로 돌아간다
+  function backTo() {
+    if (phase === 'review' || (alone && (phase === 'face' || phase === 'sides'))) return setPhase('work');
+    onBack();
+  }
+
   // 단계가 바뀔 때 할 말
   useEffect(() => {
     if (phase === 'mix') say(['practiceMix', 'practiceHold', ...(alone || first ? [] : ['courseTogetherNote' as const])]);
@@ -203,7 +209,7 @@ export function PracticeScreen({ island, stage, alone, review, from, onWin, onBa
   return (
     <main className="screen guide course">
       <header className="topbar">
-        <button className="link" onClick={phase === 'same' || phase === 'mix' || phase === 'before' || phase === 'work' ? onBack : () => setPhase(retry)}>‹ {t('back')}</button>
+        <button className="link" onClick={backTo}>‹ {t('back')}</button>
         <IslandTitle island={island} />
         <SoundToggle />
       </header>
