@@ -8,7 +8,8 @@ import { followCells, homeFace } from '../../course/pieces';
 import type { Face } from '../../core/faces';
 import { useI18n, type MessageKey } from '../../i18n';
 import { Cube3D } from '../../render/Cube3D';
-import { isSpeaking, useSay } from '../../voice/voice';
+import { afterVoice, isSpeaking, useSay } from '../../voice/voice';
+import { HOLD_CELLS } from '../../course/ycross';
 import { Bubble } from '../../widgets/Bubble';
 import { ColorDots } from '../../widgets/ColorDots';
 import { DanceStrip } from './DanceStrip';
@@ -30,6 +31,9 @@ const CALM_STILL_MS = 500;
 const CALM_TURN_MS = 950;
 /** 반짝일 칸·구호가 있는 장면에서 큐비 말이 끝나길 기다리는 최대 시간(ms) */
 const HINT_MAX_MS = 15000;
+/** 설명하려고 멈출 때 최소로 멈추는 시간, 윗면 보기에서 돌아온 뒤 다음 움직임까지 기다리는 시간(ms) */
+const PAUSE_MIN_MS = 2200;
+const PAUSE_SETTLE_MS = 800;
 /** 조각 하나가 스르르 미끄러져 들어가는 시간(ms) */
 const GLIDE_MS = 2200;
 /** 같은 종류 조각 전부를 보여 주는 시간, 다 맞춘 칸을 반짝이는 시간(ms) */
@@ -121,12 +125,23 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
   const [replay, setReplay] = useState(0);
   /** true면 장이 열리자마자 큐브를 돌려 윗면을 똑바로 보여 준다 */
   const lookTop = !!slide.lookTop;
+  /** 움직임 도중 설명하려고 멈춘 중인 쉼표 (윗면을 보여 주고 4번·8번을 반짝이며 말한다), 끝낸 쉼표 자리, 시점 바꿈 횟수 */
+  const [pausing, setPausing] = useState<{ at: number; text: MessageKey } | null>(null);
+  const [pauseDone, setPauseDone] = useState(-1);
+  const [pauseSeq, setPauseSeq] = useState(0);
+  /** 쉼표에서 말이 끝나 3면 시점으로 돌아가는 중 (돌아오는 동안은 아직 이어 가지 않는다) */
+  const [pauseEnding, setPauseEnding] = useState(false);
+  const showTop = !!pausing && !pauseEnding;
+  const pauseFlash = usePairFlash(showTop ? [HOLD_CELLS] : null, true);
 
   // 지금 장의 애니메이션을 맨 처음 모습으로 되돌린다
   function rewind() {
     setView({ state: slide.base ?? SOLVED, cells: slide.cells, move: null, gliding: false, id: 0, step: 0 });
     setShowAll(!!slide.all);
     setFlash(null);
+    setPausing(null);
+    setPauseEnding(false);
+    setPauseDone(-1);
   }
 
   // 다시 보기 버튼: 음성은 그대로 두고 움직임만 처음부터 다시 튼다
@@ -167,17 +182,48 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
   useEffect(() => {
     const glides = glidesOf(slide);
     const n = glides.length || slide.moves.length;
-    if (counting || showAll || !n || view.move || view.gliding) return;
+    if (counting || showAll || !n || view.move || view.gliding || pausing) return;
     if (slide.finish && view.step === n) {
       setFlash((f) => ({ cells: slide.finish!, id: (f?.id ?? 0) + 1 }));
-      const timer = setTimeout(() => setView({ state: slide.base ?? SOLVED, cells: slide.cells, move: null, gliding: false, id: view.id, step: 0 }), FINISH_MS);
+      const timer = setTimeout(() => {
+        setPauseDone(-1);
+        setView({ state: slide.base ?? SOLVED, cells: slide.cells, move: null, gliding: false, id: view.id, step: 0 });
+      }, FINISH_MS);
       return () => clearTimeout(timer);
+    }
+    // 움직임 도중 설명이 필요한 자리(예: 큐브를 돌려 잡기 전후)면 먼저 멈춘다
+    const pause = slide.pauses?.find((p) => p.at === view.step && p.at !== pauseDone);
+    if (pause) {
+      setPausing(pause);
+      setPauseSeq((s) => s + 1);
+      return;
     }
     // 조각 하나 옮기기 장면: 회전 대신 조각을 스르르 보낸다
     if (glides.length) return waitStill(slide, view.step, () => setView((v) => ({ ...v, gliding: true, id: v.id + 1 })));
     const move = view.step < n ? slide.moves[view.step] : invertMove(slide.moves[2 * n - 1 - view.step]);
     return waitStill(slide, view.step, () => setView((v) => ({ ...v, move, id: v.id + 1 })));
-  }, [view, slide, showAll, counting]);
+  }, [view, slide, showAll, counting, pausing, pauseDone]);
+
+  // 쉼표: 윗면 보기로 바꿔 4번·8번을 반짝이며 설명을 말하고, 말이 끝나면 3면이 보이는 시점으로 돌아간 뒤 이어 간다
+  useEffect(() => {
+    if (!pausing) return;
+    say(pausing.text);
+    let settle: ReturnType<typeof setTimeout>;
+    const stop = afterVoice(() => {
+      setPauseEnding(true);
+      setPauseSeq((s) => s + 1);
+      settle = setTimeout(() => {
+        setPauseDone(pausing.at);
+        setPausing(null);
+        setPauseEnding(false);
+      }, PAUSE_SETTLE_MS);
+    }, PAUSE_MIN_MS);
+    return () => {
+      stop();
+      clearTimeout(settle);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pausing]);
 
   // 구호 그림 줄이 있는 장면: 회전이 시작될 때마다 그 동작의 구호를 외친다 (설명이 끝난 뒤에만 회전이 시작된다)
   useEffect(() => {
@@ -220,9 +266,9 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
           bright={slide.bright}
           glow={!(slide.fast || slide.calm) || !(view.move || glide)}
           dim={!slide.flip && !slide.vivid}
-          sticky={!!slide.flip || lookTop}
-          view={slide.flip ? { kind: 'flip', id: k + 1 } : lookTop ? { kind: 'top', id: k + 1 } : null}
-          flash={countFlash ?? pairFlash ?? hintFlash ?? flash}
+          sticky={!!slide.flip || lookTop || !!slide.pauses}
+          view={slide.flip ? { kind: 'flip', id: k + 1 } : lookTop ? { kind: 'top', id: k + 1 } : slide.pauses ? { kind: showTop ? 'top' : 'reset', id: (k + 1) * 1000 + pauseSeq } : null}
+          flash={countFlash ?? pairFlash ?? hintFlash ?? pauseFlash ?? flash}
           marks={slide.point && view.step === 0 && !view.move && !view.gliding ? { piece: slide.point.cells, label: { text: t(slide.point.label) } } : null}
           onAnimationEnd={turned}
         />

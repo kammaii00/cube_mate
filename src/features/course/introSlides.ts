@@ -56,6 +56,8 @@ export interface Slide {
   /** 춤 사이에 큐브를 돌리는 회전이 끼는 장면: 회전마다 그림 줄에서 밝힐 칸 번호(돌리는 회전은 -1)와 줄에 그릴 춤 동작들 */
   stripMap?: number[];
   stripSteps?: Move[];
+  /** 움직임 도중 설명하려고 멈추는 자리: at번째 회전 앞에서 윗면을 보여 주고 4번·8번을 반짝이며 text를 말한다 */
+  pauses?: { at: number; text: MessageKey }[];
   /** 장이 열리자마자 큐브를 돌려 윗면을 똑바로 보여 준다 (노란 십자 '큐브의 위쪽을 잘 봐!') */
   lookTop?: boolean;
   /** 작은 글씨(…Note) 문구가 없는 장면 */
@@ -171,7 +173,14 @@ const ydot = () => {
     }
     return count++ % SANDWICH.length;
   });
-  return { base, cells: yellowCells(base), moves, finish: yellowCells(applyMoves(base, moves)), vivid: true, fast: true, hint: [4], strip: 'cheer' as const, stripMap, stripSteps: SANDWICH };
+  // 큐브를 돌리는 회전(y)이 이어지는 자리마다: 돌리기 전엔 "이 방향으로 돌려야 해", 돌린 뒤엔 "바르게 잡았어!" 하고 윗면에서 4번·8번을 보여 준다
+  const pauses: { at: number; text: MessageKey }[] = [];
+  moves.forEach((m, i) => {
+    if (m[0] !== 'y') return;
+    if (moves[i - 1]?.[0] !== 'y') pauses.push({ at: i, text: 'introDotTurn' });
+    if (moves[i + 1]?.[0] !== 'y') pauses.push({ at: i + 1, text: 'introDotHeld' });
+  });
+  return { base, cells: yellowCells(base), moves, finish: yellowCells(applyMoves(base, moves)), vivid: true, fast: true, hint: [4], strip: 'cheer' as const, stripMap, stripSteps: SANDWICH, pauses };
 };
 
 export const SLIDES = {

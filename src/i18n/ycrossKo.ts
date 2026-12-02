@@ -18,6 +18,8 @@ export const ycrossKo = {
   introSandwichNote: '십자가 될 때까지 반복해!',
   // 바르게 잡고 춤 / 가운데만 노랄 때 소개
   introDot: '가운데만 노란색일 때도 한 번 해볼까?',
+  introDotTurn: '노란색이 왼쪽에는 있고 내 쪽에는 없는 방향으로 돌려야 해!',
+  introDotHeld: '바르게 잡았어!',
   introDotNote: '십자가 될 때까지 샌드위치 춤을 추면 돼!',
   // 화면 연습
   ycrossAsk: '윗면에 노란 십자를 만들어 봐!',
