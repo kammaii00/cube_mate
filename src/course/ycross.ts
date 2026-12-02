@@ -3,7 +3,7 @@
 import { applyMoves, invertMove, type Move } from '../core/moves';
 import { YELLOW_UP } from './petal';
 import { PIECES } from './pieces';
-import { SANDWICH, randomTurns, stepsTo, type Puzzle, type PuzzleButton, type YCrossKind } from './puzzle';
+import { SANDWICH, randomTurns, type Puzzle, type PuzzleButton, type YCrossKind } from './puzzle';
 
 /** 윗면 모서리 칸 (뒤, 왼쪽, 오른쪽, 앞): 노란 십자가 될 자리 */
 export const TOP_EDGES = [1, 3, 5, 7];
@@ -69,7 +69,26 @@ export function makeYCross(kind: YCrossKind, rand = Math.random): Puzzle {
   const base = { kind, state, cells, buttons, goal: isYellowCross };
   // 춤 한 번(동작 나눔): 버튼 3개(기울여 · 오른손 춤 · 세워)를 차례로 다 눌러야 성공
   if (kind === 'sandwich1') return { ...base, guided: true, distance: (s) => (isYellowCross(s) ? 0 : 1) };
-  return { ...base, distance: (s) => stepsTo(s, buttons, isYellowCross, kind === 'sandwichDot' ? 7 : 5) };
+  // 가운데만 노란색일 때: 배운 규칙(바르게 잡고 춤)을 따라가는 것이 가까워지는 것이다
+  return { ...base, distance: ruleSteps };
+}
+
+// 배운 방법(바르게 잡고 샌드위치 춤, 십자가 될 때까지)대로 하면 버튼을 몇 번 더 눌러야 하는지.
+// 모양이 있는데 바르게 안 잡혔으면 큐브 돌리기를 1번(한 방향) 또는 2번 누르고, 그다음 춤. (연습에서 "멀어졌어"를 판단할 때 쓴다: 한 번 돌려서 바르게 잡히는 중간 상태도 가까워진 것으로 센다)
+export function ruleSteps(state: string): number {
+  let steps = 0;
+  let s = state;
+  for (let k = 0; k < 8; k++) {
+    if (isYellowCross(s)) return steps;
+    if (yellowShape(s) !== 'dot' && !isHeldRight(s)) {
+      const turn = (['y', "y'"] as Move[]).find((t) => isHeldRight(applyMoves(s, [t])));
+      steps += turn ? 1 : 2;
+      s = applyMoves(s, turn ? [turn] : ['y', 'y']);
+    }
+    steps += 1;
+    s = applyMoves(s, SANDWICH);
+  }
+  return isYellowCross(s) ? steps : Infinity;
 }
 
 // 배운 방법(바르게 잡고 샌드위치 춤, 십자가 될 때까지)으로 노란 십자까지 가는 회전들 (소개 장면용).

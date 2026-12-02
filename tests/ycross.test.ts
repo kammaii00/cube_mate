@@ -6,7 +6,7 @@ import { stepCheers } from '../src/course/cheer';
 import { guideChunks } from '../src/course/guide';
 import { checkCenter, checkFace, remainingPieces } from '../src/course/practice';
 import { SANDWICH, buttonMoves, nextButton, press } from '../src/course/puzzle';
-import { UNSANDWICH, isHeldRight, isYellowCross, makeYCross, ycrossPath, yellowShape } from '../src/course/ycross';
+import { UNSANDWICH, isHeldRight, isYellowCross, makeYCross, ruleSteps, ycrossPath, yellowShape } from '../src/course/ycross';
 import { YELLOW_UP } from '../src/course/petal';
 import { solveBeginner } from '../src/solver/beginner';
 
@@ -73,6 +73,22 @@ describe('노란 십자 화면 연습', () => {
       const turned = [['y'], ["y'"], ['y', 'y']].map((t) => applyMoves(after, t as never)).filter(isHeldRight);
       expect(turned.length).toBeGreaterThan(0);
       expect(yellowShape(turned[0])).toBe(yellowShape(after));
+    }
+  });
+
+  it('돌려서 바르게 잡는 도중에는 한 번 돌릴 때마다 가까워진다 ("앗 멀어졌어"가 나오면 안 된다)', () => {
+    for (let seed = 1; seed < 15; seed++) {
+      const puzzle = makeYCross('sandwichDot', seeded(seed));
+      const after = press(puzzle.state, 'sandwich');
+      expect(isHeldRight(after)).toBe(false);
+      // 어느 쪽으로든 큐브를 한 번 돌리면 그다음 규칙 길이가 줄어든다
+      for (const turn of ['y', "y'"] as const) {
+        const once = press(after, turn);
+        if (isHeldRight(once) || ruleSteps(once) < ruleSteps(after)) continue;
+        throw new Error('한 번 돌렸는데 멀어짐');
+      }
+      expect(ruleSteps(press(after, 'y'))).toBeLessThan(puzzle.distance(after));
+      expect(ruleSteps(press(after, "y'"))).toBeLessThan(puzzle.distance(after));
     }
   });
 
