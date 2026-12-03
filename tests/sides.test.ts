@@ -1,4 +1,4 @@
-// 옆 색 섬 테스트: 물고기 춤이 앞·왼쪽 옆 색만 바꾸고, 화면 연습이 풀리며, 꼬마 코스 풀이가 "맞춰 보고 오른쪽·뒤에 두고 춤" 규칙을 지키는지
+// 옆 색 섬 테스트: 짝꿍 바꾸기 춤이 앞·왼쪽 옆 색만 바꾸고, 화면 연습이 풀리며, 꼬마 코스 풀이가 "맞춰 보고 오른쪽·뒤에 두고 춤" 규칙을 지키는지
 import { describe, expect, it } from 'vitest';
 import { applyMoves } from '../src/core/moves';
 import { randomState } from '../src/core/scramble';
@@ -16,7 +16,7 @@ function seeded(seed: number) {
   return () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 }
 
-describe('물고기 춤', () => {
+describe('짝꿍 바꾸기 춤', () => {
   it('풀이 엔진 공식과 같고, 구호는 올려·왼쪽 비켜·내려·왼쪽 비켜·올려·왼쪽 두 번·내려·왼쪽 비켜', () => {
     expect(FISH).toEqual(FORMULAS.fishDance);
     expect(stepCheers(FISH)).toEqual(['cheerRaise', 'cheerAwayLeft', 'cheerDown', 'cheerAwayLeft', 'cheerRaise', 'cheerAwayTwice', 'cheerDown', 'cheerAwayLeft']);
@@ -32,7 +32,7 @@ describe('물고기 춤', () => {
 });
 
 describe('화면 연습', () => {
-  it('물고기 춤 8버튼을 차례로 누르면 옆 색 완성', () => {
+  it('짝꿍 바꾸기 춤 8버튼을 차례로 누르면 옆 색 완성', () => {
     const p = makeSides('fish1', seeded(3));
     expect(p.guided).toBe(true);
     expect(p.goal(p.buttons.reduce(press, p.state))).toBe(true);
@@ -59,7 +59,7 @@ describe('화면 연습', () => {
 });
 
 describe('같이 해 보기 (꼬마 코스 풀이)', () => {
-  it('섞은 큐브를 끝까지 풀고, 옆 색 단계는 맞춰 보기·잡기·물고기 춤(많아야 2번)만 쓴다', () => {
+  it('섞은 큐브를 끝까지 풀고, 옆 색 단계는 맞춰 보기·잡기·짝꿍 바꾸기 춤(많아야 2번)만 쓴다', () => {
     for (let n = 0; n < 150; n++) {
       const sol = solveBeginner(randomState(), { oneDance: true, kidLast: true });
       const steps = remainingPieces({ start: sol.start, moves: sol.moves, missions: sol.missions }, 5).filter((p) => p.stage === 5);

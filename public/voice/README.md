@@ -122,35 +122,35 @@
 | cheerStand.mp3 | 세워! | Stand! |
 | cheerAwayRight.mp3 | 오른쪽 비켜! | Away right! |
 
-## 옆 색 섬 음성 — 2026-12-03 물고기 춤 레슨 (31개, 한국어·영어 모두 녹음 전. 지금 녹음할 목록은 docs/audio_todo.md의 링크 문서)
-물고기 춤 구호는 오른손 춤 구호(올려·왼쪽 비켜·내려)에 '왼쪽 두 번!'(cheerAwayTwice) 하나만 더한다.
+## 옆 색 섬 음성 — 2026-12-03 짝꿍 바꾸기 춤 레슨 (31개, 한국어·영어 모두 녹음 전. 지금 녹음할 목록은 docs/audio_todo.md의 링크 문서)
+짝꿍 바꾸기 춤 구호는 오른손 춤 구호(올려·왼쪽 비켜·내려)에 '왼쪽 두 번!'(cheerAwayTwice) 하나만 더한다.
 | 파일 이름 | 한국어 | English |
 |---|---|---|
 | courseRescued6.mp3 | 뻐끔이를 구했어! | You saved Bubbly! |
-| coursePuzzle_fish1.mp3 | 물고기 춤 | Fish dance |
+| coursePuzzle_fish1.mp3 | 짝꿍 바꾸기 춤 | Partner swap dance |
 | coursePuzzle_fishHold.mp3 | 맞춰 보고 춤추기 | Check and dance |
 | cheerAwayTwice.mp3 | 왼쪽 두 번! | Left twice! |
 | introSide.mp3 | 이번엔 노란 십자 옆 색을 그 아래 가운데랑 똑같이 맞출 거야! | Now let’s match the side colors of the yellow cross with the centers below! |
 | introSideNote.mp3 | 옆 색이랑 가운데가 같은 색끼리 짝이야! | Each side color pairs with the same-color center! |
-| introFish.mp3 | 옆 색 두 개를 바꿔 주는 물고기 춤이야! | This is the fish dance. It swaps two side colors! |
+| introFish.mp3 | 옆 색 두 개를 바꿔 주는 짝꿍 바꾸기 춤이야! | This is the partner swap dance. It swaps two side colors! |
 | introFishNote.mp3 | 오른쪽이랑 뒤는 그대로, 앞이랑 왼쪽만 바뀌어! | Right and back stay. Only front and left swap! |
 | introSideHold.mp3 | 위 줄을 돌려서 맞는 옆을 두 개 찾아! | Turn the top row to find two sides that match! |
-| introSideHoldNote.mp3 | 맞는 두 개를 오른쪽과 뒤에 두고 물고기 춤! | Put the two matching ones at the right and back, then fish dance! |
+| introSideHoldNote.mp3 | 맞는 두 개를 오른쪽과 뒤에 두고 짝꿍 바꾸기 춤! | Put the two matching ones at the right and back, then do the partner swap dance! |
 | introSideAny.mp3 | 맞는 두 개가 마주 보고 있으면? | What if the two matching ones face each other? |
-| introSideAnyNote.mp3 | 아무 데서나 물고기 춤을 한 번 추고 다시 봐! | Fish dance once from anywhere, then look again! |
+| introSideAnyNote.mp3 | 아무 데서나 짝꿍 바꾸기 춤을 한 번 추고 다시 봐! | Do the partner swap dance once from anywhere, then look again! |
 | sideAsk.mp3 | 옆 색을 가운데랑 똑같이 맞춰 봐! | Match the side colors with the centers! |
 | sideRight.mp3 | 옆 색 완성! | Side colors done! |
 | sideAway.mp3 | 앗, 멀어졌어. 되돌려 볼까? | Oops, it moved away. Undo it? |
 | sideTipFish1.mp3 | 반짝이는 버튼을 차례로 눌러! 구호도 같이 해 봐! | Press the shining buttons in order, and say the chants too! |
-| sideTipHold.mp3 | 위 줄을 돌려 맞는 두 개를 찾고, 오른쪽과 뒤에 두고 물고기 춤! | Turn the top row to find two matches, put them at the right and back, then fish dance! |
+| sideTipHold.mp3 | 위 줄을 돌려 맞는 두 개를 찾고, 오른쪽과 뒤에 두고 짝꿍 바꾸기 춤! | Turn the top row to find two matches, put them at the right and back, then do the partner swap dance! |
 | practiceGuideIntro5.mp3 | 옆 색을 같이 맞춰 보자! | Let’s match the side colors together! |
 | courseGoal5.mp3 | 노란 십자 옆 색을 가운데랑 똑같이 맞추자! | Let’s make the yellow cross side colors match the centers! |
 | courseWhySideTurn.mp3 | 위 줄을 돌려서 맞는 옆을 찾아! | Turn the top row to find matching sides! |
 | courseWhySideHold.mp3 | 맞는 두 개가 오른쪽과 뒤에 오게 큐브를 돌려! | Turn the cube so the two matches are at the right and back! |
-| courseWhySideSwap.mp3 | 이제 물고기 춤! | Now the fish dance! |
-| courseWhySideAny.mp3 | 맞는 두 개가 마주 봐! 아무 데서나 물고기 춤! | The two matches face each other! Fish dance from anywhere! |
+| courseWhySideSwap.mp3 | 이제 짝꿍 바꾸기 춤! | Now the partner swap dance! |
+| courseWhySideAny.mp3 | 맞는 두 개가 마주 봐! 아무 데서나 짝꿍 바꾸기 춤! | The two matches face each other! Do the partner swap dance from anywhere! |
 | practiceGoal6.mp3 | 노란 십자까지 만든 다음, 옆 색을 가운데랑 똑같이 맞춰! | Make the yellow cross, then match its side colors with the centers! |
-| practiceTip6.mp3 | 맞는 두 개를 오른쪽과 뒤에 두고 물고기 춤을 춰! | Put the two matching sides at the right and back and fish dance! |
+| practiceTip6.mp3 | 맞는 두 개를 오른쪽과 뒤에 두고 짝꿍 바꾸기 춤을 춰! | Put the two matching sides at the right and back and do the partner swap dance! |
 | practiceCheck6.mp3 | 노란 십자가 그대로인지 먼저 확인하자! | First check that the yellow cross is still there! |
 | practiceSides5.mp3 | 노란 십자 옆 색이 아래 가운데랑 다 같아? | Do all the yellow cross side colors match the centers below? |
 | practiceSidesFix5.mp3 | 옆 색을 가운데랑 똑같이 다시 맞춰 보자! | Let’s match the side colors with the centers again! |

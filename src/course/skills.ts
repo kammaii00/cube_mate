@@ -84,7 +84,7 @@ export const ISLANDS: Island[] = [
   {
     id: 6,
     kind: 'practice',
-    // 옆 색을 맞추는 노란·빨강 모서리 친구 (뻐끔이: 물고기 춤 섬의 물고기)
+    // 옆 색을 맞추는 노란·빨강 모서리 친구 (뻐끔이)
     friend: { shape: 'edge', colors: ['D', 'R'] },
     stage: 5,
     levels: [{ puzzle: 'fish1' }, { puzzle: 'fishHold' }, ...PRACTICE_LEVELS],

@@ -174,5 +174,5 @@ html.at-sea body { background: #8fd6f5 url("data:image/svg+xml,%3Csvg xmlns='htt
 /* 레벨 고르기: 통과한 레벨 표시 (별은 섬 단위로만) */
 .level-check { width: 42px; height: 42px; display: grid; place-items: center; font-size: 30px; }
 
-/* 옆 색 섬 규칙 연습: 위 줄 ←·→, 큐브 돌리기 ←·→ 네 버튼 아래에 물고기 춤 버튼 한 줄 */
+/* 옆 색 섬 규칙 연습: 위 줄 ←·→, 큐브 돌리기 ←·→ 네 버튼 아래에 짝꿍 바꾸기 춤 버튼 한 줄 */
 .move-grid.n5 .move-btn.dance { grid-column: 1 / -1; }

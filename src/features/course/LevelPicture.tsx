@@ -75,7 +75,7 @@ export function LevelPicture({ island, level, scale = 1 }: Props) {
       {pic.dance && <em>💃</em>}
       {pic.slide && <em>🛝</em>}
       {pic.sandwich && <em>🥪</em>}
-      {pic.fish && <em>🐟</em>}
+      {pic.fish && <em>🤝</em>}
       {pic.mark && <em>{pic.mark}</em>}
     </span>
   );
