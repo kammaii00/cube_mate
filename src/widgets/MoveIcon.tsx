@@ -81,7 +81,7 @@ function WholeTurnIcon({ move, colors, size }: { move: Move; colors: Props['colo
   );
 }
 
-// 돌리기 하나를 그림으로 그린다 (반대 방향은 화살표 길을 거꾸로, 큐브 통째로 돌리기는 따로)
+// 돌리기 하나를 그림으로 그린다 (반대 방향은 화살표 길을 거꾸로, 두 번 돌리기는 ×2, 큐브 통째로 돌리기는 따로)
 export function MoveIcon({ move, colors, size = 56 }: Props) {
   if (wholeTurns(move)) return <WholeTurnIcon move={move} colors={colors} size={size} />;
   const { face, turns } = parseMove(move);
@@ -105,6 +105,8 @@ export function MoveIcon({ move, colors, size = 56 }: Props) {
       <path d={head} fill="#fff" stroke="#fff" strokeWidth="4" strokeLinejoin="round" />
       <path d={line} fill="none" stroke={DARK} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
       <path d={head} fill={DARK} stroke={DARK} strokeWidth="1.5" strokeLinejoin="round" />
+      {/* 두 번 돌리기(예: 물고기 춤의 위 줄 두 번)는 오른쪽 아래에 ×2 */}
+      {turns === 2 && <text x="58" y="58" fontSize="17" fontWeight="900" textAnchor="end" fill={DARK} stroke="#fff" strokeWidth="3.5" paintOrder="stroke">×2</text>}
     </svg>
   );
 }

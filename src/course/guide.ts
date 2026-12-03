@@ -4,6 +4,7 @@ import type { Face } from '../core/faces';
 import { applyMoves, parseMove, type Move } from '../core/moves';
 import type { Chunk, Mission } from '../solver/beginner/lesson';
 import { followCells } from './pieces';
+import { SIDE_CELLS, SIDE_CENTERS } from './sides';
 
 /** 꼬마 코스에서 말해 주는 이유 (흰 꽃은 꽃잎 올리기를 더 잘게 나눈다) */
 export type GuideWhy =
@@ -11,14 +12,15 @@ export type GuideWhy =
   | 'turnColor' | 'setupPetal' | 'drop'
   | 'turnSlot' | 'setupAbove' | 'cornerRight' | 'cornerFront' | 'cornerUp' | 'turnStuck' | 'cornerStuck'
   | 'edgeSlot' | 'edgeTurnStuck' | 'setupMatch' | 'edgeFront' | 'edgeRight' | 'edgeStuck' | 'pairDown' | 'pairDownFront'
-  | 'shapeTurn' | 'shapeDot' | 'shapeL' | 'shapeLine';
+  | 'shapeTurn' | 'shapeDot' | 'shapeL' | 'shapeLine'
+  | 'sideTurn' | 'sideHold' | 'sideSwap' | 'sideAny';
 
-/** 같은 이유로 하는 회전 묶음 (dance면 오른손 춤을 reps번 춘다, slide면 2층 미끄럼틀 춤이나 노란 십자 샌드위치 춤) */
+/** 같은 이유로 하는 회전 묶음 (dance면 오른손 춤을 reps번 춘다, slide면 2층 미끄럼틀 춤이나 노란 십자 샌드위치 춤, 옆 색 물고기 춤) */
 export interface GuideChunk {
   why: GuideWhy;
   moves: Move[];
   dance: boolean;
-  slide?: 'slideR' | 'slideF' | 'sandwich';
+  slide?: 'slideR' | 'slideF' | 'sandwich' | 'fish';
   /** 춤의 일부만 하는 묶음의 동작들 (짝꿍 이야기: 미끄럼틀 춤 앞 4동작 / 뒤 4동작) */
   steps?: Move[];
   reps: number;
@@ -76,12 +78,16 @@ function splitPetal(start: string, moves: Move[], piece: number[]): GuideChunk[]
 
 /** 노란 십자 단계의 이유: 윗면 돌려 모양 맞추기, 점·꺾인 모양·막대에서 샌드위치 춤 */
 const SHAPE_WHY: Partial<Record<Chunk['why'], GuideWhy>> = { setupShape: 'shapeTurn', shapeDot: 'shapeDot', shapeL: 'shapeL', shapeLine: 'shapeLine' };
+/** 옆 색 단계의 이유: 윗면 돌려 맞춰 보기, 맞는 두 개를 오른쪽·뒤에 잡기, 물고기 춤(잡고 / 아무 데서나) */
+const SIDE_WHY: Partial<Record<Chunk['why'], GuideWhy>> = { setupSide: 'sideTurn', holdSide: 'sideHold', sideSwap: 'sideSwap', sideAny: 'sideAny' };
 
 // 미션(조각 하나)의 묶음들을 꼬마 코스 묶음으로 바꾼다
 export function guideChunks(start: string, mission: Mission): GuideChunk[] {
   return mission.chunks.flatMap((c): GuideChunk[] => {
     // 노란 십자: 윗면 돌리기와 샌드위치 춤 (조각 하나가 아니라 윗면 모양을 보고 한다)
     if (mission.stage === 4 && SHAPE_WHY[c.why]) return [{ why: SHAPE_WHY[c.why]!, moves: c.moves, dance: false, slide: c.formula === 'cross' ? 'sandwich' : undefined, reps: 1 }];
+    // 옆 색: 윗면 돌리기, 큐브 잡기, 물고기 춤 (윗면 모서리 넷을 함께 본다)
+    if (mission.stage === 5 && SIDE_WHY[c.why]) return [{ why: SIDE_WHY[c.why]!, moves: c.moves, dance: false, slide: c.formula === 'fishDance' ? 'fish' : undefined, reps: c.reps ?? 1 }];
     if (c.why === 'petal') return splitPetal(applyMoves(start, movesBefore(mission, c)), c.moves, followAll(mission.piece, movesBefore(mission, c)));
     const why = SAME[c.why] ?? 'petalMove';
     const slide = c.formula ? SLIDES[c.formula] : undefined;
@@ -129,8 +135,10 @@ export interface GoalView {
 const CROSS_SPOTS = [1, 3, 5, 7];
 
 // 조각 하나의 목표 그림을 만든다 (조각이 자기 자리에 거꾸로 있으면 진짜 색 그대로 조각만 반짝인다)
-// 노란 십자는 조각 대신 윗면: 아직 노란색이 아닌 십자 자리를 하늘색으로 칠하고 십자 자리를 반짝인다
+// 노란 십자는 조각 대신 윗면: 아직 노란색이 아닌 십자 자리를 하늘색으로 칠하고 십자 자리를 반짝인다.
+// 옆 색은 노란 십자 조각의 옆 칸과 그 아래 가운데를 반짝인다
 export function goalView(start: string, piece: number[], slot: number[], stage: number): GoalView {
+  if (stage === 5) return { state: start, highlight: [...SIDE_CELLS, ...SIDE_CENTERS], piece: [], slot: [], stuck: false };
   if (stage === 4) {
     const state = [...start].map((c, i) => (CROSS_SPOTS.includes(i) && c !== 'D' ? 'S' : c)).join('');
     return { state, highlight: [...CROSS_SPOTS, 4], piece: [], slot: [], stuck: false };

@@ -203,7 +203,7 @@ export const courseKo = {
   /** 구한 친구가 몇 색 조각인지 (친구 모양: 가운데 1, 두 색 2, 세 색 3) */
   friendKind1: '한 색 친구야!', friendKind2: '두 색 친구야!', friendKind3: '세 색 친구야!',
   courseRescuedText: '친구가 큐비랑 같이 놀러 왔어. 스티커도 한 장!',
-  courseGraduate: '노란 십자 완성! 다음 섬은 준비 중이야!',
+  courseGraduate: '옆 색 완성! 다음 섬은 준비 중이야!',
   courseNext: '🔄 한 번 더 하기',
   courseMap: '🏝 섬 지도로 가기',
   courseLeft1: '한 번만 더 하면 별!',

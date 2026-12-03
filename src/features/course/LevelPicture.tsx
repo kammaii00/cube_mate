@@ -14,6 +14,7 @@ interface Picture {
   dance?: boolean;
   slide?: boolean;
   sandwich?: boolean;
+  fish?: boolean;
   mark?: string;
 }
 /** 퀴즈: 찾기는 조각만, 집 찾기는 점선 빈자리 */
@@ -35,6 +36,8 @@ const PUZZLE_PICTURES: Record<PuzzleKind, Picture> = {
   slideMatch: { moves: ['U'], slide: true },
   sandwich1: { colors: ['D', 'F'], sandwich: true },
   sandwichDot: { colors: ['D'], sandwich: true, mark: '🔁' },
+  fish1: { colors: ['D', 'R'], fish: true },
+  fishHold: { moves: ['U'], fish: true },
 };
 /** 돌리기 그림의 면 색 (노란색 위로 잡은 큐브: 위 노랑, 앞 초록, 오른쪽 주황) */
 const YELLOW_UP = { U: 'D', F: 'F', R: 'L' } as const;
@@ -45,7 +48,7 @@ function pictureOf(island: number, level: number): Picture {
   if (info.kind === 'quiz') return QUIZ_PICTURES[level];
   const puzzle = puzzleOf(info, level);
   if (puzzle) return PUZZLE_PICTURES[puzzle];
-  const colors: Face[] = info.stage === 3 ? ['F', 'R'] : info.stage === 4 ? ['D', 'F'] : ['U', 'F', 'R'];
+  const colors: Face[] = info.stage === 3 ? ['F', 'R'] : info.stage === 4 ? ['D', 'F'] : info.stage === 5 ? ['D', 'R'] : ['U', 'F', 'R'];
   return { colors, mark: practiceLevel(info, level).together ? '🤝' : '✋' };
 }
 
@@ -67,11 +70,12 @@ export function LevelPicture({ island, level, scale = 1 }: Props) {
       {pic.moves ? (
         pic.moves.map((m) => <MoveIcon key={m} move={m} colors={YELLOW_UP} size={pic.moves!.length > 1 ? small : big} />)
       ) : (
-        <PieceIcon colors={pic.colors ?? []} size={pic.dance || pic.slide || pic.sandwich ? small : big} empty={pic.slot} />
+        <PieceIcon colors={pic.colors ?? []} size={pic.dance || pic.slide || pic.sandwich || pic.fish ? small : big} empty={pic.slot} />
       )}
       {pic.dance && <em>💃</em>}
       {pic.slide && <em>🛝</em>}
       {pic.sandwich && <em>🥪</em>}
+      {pic.fish && <em>🐟</em>}
       {pic.mark && <em>{pic.mark}</em>}
     </span>
   );

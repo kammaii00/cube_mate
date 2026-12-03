@@ -5,6 +5,7 @@ import { rewardsKo } from './rewardsKo';
 import { courseKo } from './courseKo';
 import { layer2Ko } from './layer2Ko';
 import { ycrossKo } from './ycrossKo';
+import { sideKo } from './sideKo';
 
 export const ko = {
   ...lessonKo,
@@ -13,6 +14,7 @@ export const ko = {
   ...courseKo,
   ...layer2Ko,
   ...ycrossKo,
+  ...sideKo,
   appName: 'Cube Mate',
   cubiTapHint: '큐비를 눌러 봐!',
   voiceOff: '큐비 목소리 끄기',

@@ -34,6 +34,7 @@ const CROSS = { ask: 'crossAsk', right: 'crossRight', away: 'petalAway' } as con
 const CORNER = { ask: 'cornerAsk', right: 'cornerRight', away: 'cornerAway' } as const;
 const LAYER2 = { ask: 'layer2Ask', right: 'layer2Right', away: 'layer2Away' } as const;
 const YCROSS = { ask: 'ycrossAsk', right: 'ycrossRight', away: 'ycrossAway' } as const;
+const SIDE = { ask: 'sideAsk', right: 'sideRight', away: 'sideAway' } as const;
 const TEXT: Record<PuzzleKind, { ask: MessageKey; right: MessageKey; away: MessageKey; tip: MessageKey }> = {
   side: { ...PETAL, tip: 'petalTipSide' },
   bottom: { ...PETAL, tip: 'petalTipBottom' },
@@ -49,6 +50,8 @@ const TEXT: Record<PuzzleKind, { ask: MessageKey; right: MessageKey; away: Messa
   slideMatch: { ...LAYER2, tip: 'layer2TipMatch' },
   sandwich1: { ...YCROSS, tip: 'ycrossTipSandwich1' },
   sandwichDot: { ...YCROSS, tip: 'ycrossTipDot' },
+  fish1: { ...SIDE, tip: 'sideTipFish1' },
+  fishHold: { ...SIDE, tip: 'sideTipHold' },
 };
 
 interface Props {

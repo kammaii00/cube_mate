@@ -12,10 +12,12 @@ export type CornerKind = 'dance1' | 'danceMore' | 'bring';
 export type Layer2Kind = 'slide1' | 'slideFront' | 'slideChoose' | 'slideMatch';
 /** 노란 십자 섬: 샌드위치 춤 한 번(막대 → 십자) / 가운데만 노랄 때 십자까지 */
 export type YCrossKind = 'sandwich1' | 'sandwichDot';
-export type PuzzleKind = PetalKind | CrossKind | CornerKind | Layer2Kind | YCrossKind;
+/** 옆 색 섬: 물고기 춤 한 번(앞·왼쪽 바꾸기) / 맞춰 보고 잡고 춤 */
+export type SideKind = 'fish1' | 'fishHold';
+export type PuzzleKind = PetalKind | CrossKind | CornerKind | Layer2Kind | YCrossKind | SideKind;
 
-/** 버튼 하나: 한 면 돌리기, 또는 춤 하나를 한 번에 (오른손 춤, 오른쪽·왼쪽 미끄럼틀 춤, 샌드위치 춤) */
-export type DanceButton = 'dance' | 'slideR' | 'slideF' | 'sandwich';
+/** 버튼 하나: 한 면 돌리기, 또는 춤 하나를 한 번에 (오른손 춤, 오른쪽·왼쪽 미끄럼틀 춤, 샌드위치 춤, 물고기 춤) */
+export type DanceButton = 'dance' | 'slideR' | 'slideF' | 'sandwich' | 'fish';
 export type PuzzleButton = Move | DanceButton;
 export const DANCE: Move[] = ['R', 'U', "R'", "U'"];
 /** 미끄럼틀 춤 (2층 섬): 오른쪽 = U R U' R' · U' F' U F, 앞 = U' F' U F · U R U' R' */
@@ -27,14 +29,19 @@ export const SLIDE_MOVES: Record<'slideR' | 'slideF', Move[]> = {
 /** 샌드위치 춤 (노란 십자 섬): 앞면 기울이기 · 오른손 춤 · 앞면 세우기 = F R U R' U' F' */
 export const SANDWICH: Move[] = ['F', ...DANCE, "F'"];
 
+/** 물고기 춤 (옆 색 섬): 올려 · 왼쪽 비켜 · 내려 · 왼쪽 비켜 · 올려 · 왼쪽 두 번 · 내려 · 왼쪽 비켜 = R U R' U R U2 R' U.
+ * 오른쪽과 뒤의 옆 색은 그대로 두고 앞과 왼쪽 모서리를 바꾼다 */
+export const FISH: Move[] = ['R', 'U', "R'", 'U', 'R', 'U2', "R'", 'U'];
+
 // 춤 버튼인지 (한 번 누르면 여러 회전을 빠르게 돈다)
 export function isDance(button: PuzzleButton): button is DanceButton {
-  return button === 'dance' || button === 'slideR' || button === 'slideF' || button === 'sandwich';
+  return button === 'dance' || button === 'slideR' || button === 'slideF' || button === 'sandwich' || button === 'fish';
 }
 
 // 춤 버튼이 도는 회전들
 export function danceMoves(button: DanceButton): Move[] {
   if (button === 'dance') return DANCE;
+  if (button === 'fish') return FISH;
   return button === 'sandwich' ? SANDWICH : SLIDE_MOVES[button];
 }
 

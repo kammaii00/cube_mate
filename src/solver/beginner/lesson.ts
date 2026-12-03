@@ -13,6 +13,10 @@ export const FORMULAS = {
   fish: parseAlg("R U R' U R U2 R'"),
   corners: parseAlg("R' F R' B2 R F' R' B2 R2"),
   edges: parseAlg("R U' R U R U R U' R' U' R2"),
+  /** 꼬마 코스 마지막 층: 물고기 춤(옆 색 두 개 바꾸기), 왔다갔다 춤(꼭짓점 자리 바꾸기), 꼭짓점 돌리기 */
+  fishDance: parseAlg("R U R' U R U2 R' U"),
+  swing: parseAlg("U R U' L' U R' U' L"),
+  twist: parseAlg("R' D' R D"),
 } satisfies Record<string, Move[]>;
 export type FormulaId = keyof typeof FORMULAS;
 
@@ -28,7 +32,8 @@ export type Why =
   | 'turnSlot' | 'turnStuck' | 'setupAbove' | 'cornerRight' | 'cornerFront' | 'cornerUp' | 'cornerStuck'
   | 'setupMatch' | 'edgeFront' | 'edgeRight' | 'edgeStuck'
   | 'setupShape' | 'shapeDot' | 'shapeL' | 'shapeLine' | 'fish'
-  | 'setupLast' | 'swapCorners' | 'cycleEdges';
+  | 'setupLast' | 'swapCorners' | 'cycleEdges'
+  | 'setupSide' | 'holdSide' | 'sideSwap' | 'sideAny' | 'holdCorner' | 'cornerSwap' | 'cornerAny' | 'setupTwist' | 'twistCorner';
 
 export interface Chunk {
   kind: ChunkKind;

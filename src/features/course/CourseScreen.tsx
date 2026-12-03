@@ -29,7 +29,8 @@ interface Props {
  * 흰 꽃: 흰 꽃 모습과 옆 꽃잎 올리기, 아래 꽃잎, 자리 비우기.
  * 흰 십자: 흰 십자 모습과 꽃잎 내리기, 색 맞춰 내리기. 1층: 1층 모습과 스르르 제자리로·오른손 춤 한 번, 여러 번, 데려와서 춤.
  * 2층: 2층 모습·스르르 미끄럼틀·세 색 친구 불러오기·손잡고 내려가기, 오른쪽·왼쪽 미끄럼틀 규칙, 색 맞춰 보내기.
- * 노란 십자: 목표·바르게 잡기(왼쪽 노랑, 내 쪽 노랑 아님)·가운데만 노랄 때·샌드위치 춤, 가운데만 노랄 때도 해 보기 */
+ * 노란 십자: 목표·바르게 잡기(왼쪽 노랑, 내 쪽 노랑 아님)·가운데만 노랄 때·샌드위치 춤, 가운데만 노랄 때도 해 보기.
+ * 옆 색: 목표·물고기 춤, 맞는 두 개를 오른쪽·뒤에 두고 춤·마주 보면 아무 데서나 춤 */
 const INTRO: Record<number, SlideId[]> = {
   0: ['center', 'edge'],
   1: ['corner'],
@@ -48,6 +49,8 @@ const INTRO: Record<number, SlideId[]> = {
   43: ['slideMatch'],
   50: ['ycGoal', 'ycHold', 'ycHoldDot', 'ycSandwich'],
   51: ['ycDot'],
+  60: ['sdGoal', 'sdFish'],
+  61: ['sdHold', 'sdAny'],
 };
 const introId = (island: number, level: number) => island * 10 + level;
 /** 진짜 큐브 연습에서 막혔을 때 다시 볼 소개 (섬마다 화면 연습에서 배운 방법들) */
@@ -57,6 +60,7 @@ const REVIEW: Record<number, SlideId[]> = {
   3: ['cornerDance1', 'cornerDanceMore', 'cornerBring'],
   4: ['pairCall', 'pairDown', 'pairCallFront', 'pairDownFront', 'slideRight', 'slideFront', 'slideMatch'],
   5: ['ycHold', 'ycSandwich', 'ycDot'],
+  6: ['sdFish', 'sdHold', 'sdAny'],
 };
 
 /** 단계 제목 카드 옵션 */

@@ -18,6 +18,8 @@ export function goalCard(step: GuideStep): GoalCard {
   const view = goalView(step.start, step.piece, step.slot, step.stage);
   // 노란 십자: 조각 하나가 아니라 윗면 십자
   if (step.stage === 4) return { view, text: 'courseGoal4', label: 'pointEdge' };
+  // 옆 색: 노란 십자 조각 넷의 옆 색을 아래 가운데와
+  if (step.stage === 5) return { view, text: 'courseGoal5', label: 'pointEdge' };
   // 2층: 노란색이 없는 모서리 하나를 2층 자리에
   if (step.stage === 3) return { view, text: view.stuck ? 'courseGoalStuck3' : 'courseGoal3', label: 'pointEdge' };
   const label: MessageKey = view.side ? (`pointPetal${view.side}` as MessageKey) : step.stage === 2 ? 'pointCorner' : 'pointPetal';
@@ -55,6 +57,10 @@ const WHY: Record<GuideWhy, { key: MessageKey; slide?: SlideId }> = {
   shapeDot: { key: 'courseWhyShapeDot', slide: 'ycDot' },
   shapeL: { key: 'courseWhyShapeHeld', slide: 'ycSandwich' },
   shapeLine: { key: 'courseWhyShapeHeld', slide: 'ycSandwich' },
+  sideTurn: { key: 'courseWhySideTurn', slide: 'sdHold' },
+  sideHold: { key: 'courseWhySideHold', slide: 'sdHold' },
+  sideSwap: { key: 'courseWhySideSwap', slide: 'sdFish' },
+  sideAny: { key: 'courseWhySideAny', slide: 'sdAny' },
 };
 
 /** 소개 장면의 이름 (화면 연습 레벨 이름과 같다) */
@@ -65,6 +71,7 @@ const SLIDE_NAME: Partial<Record<SlideId, MessageKey>> = {
   slideRight: 'moveName_slideR', slideFront: 'moveName_slideF', slideMatch: 'coursePuzzle_slideMatch',
   pairCall: 'pairCallLabel', pairDown: 'pairDownLabel', pairCallFront: 'pairCallLabel', pairDownFront: 'pairDownLabel',
   ycSandwich: 'coursePuzzle_sandwich1', ycDot: 'coursePuzzle_sandwichDot',
+  sdFish: 'coursePuzzle_fish1', sdHold: 'coursePuzzle_fishHold', sdAny: 'coursePuzzle_fishHold',
 };
 
 // 묶음 하나의 이유 문구 키

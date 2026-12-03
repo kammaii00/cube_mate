@@ -1,8 +1,8 @@
-// 춤 구호: 동작마다 짧은 말을 붙여 노래처럼 외운다 (2층 미끄럼틀 춤, 1층 오른손 춤, 노란 십자 샌드위치 춤 공통)
+// 춤 구호: 동작마다 짧은 말을 붙여 노래처럼 외운다 (2층 미끄럼틀 춤, 1층 오른손 춤, 노란 십자 샌드위치 춤, 옆 색 물고기 춤 공통)
 import type { Move } from '../core/moves';
 
 /** 미끄럼틀 춤 구호(4박자 × 2): 위 줄 비켜(오른쪽 줄 마디는 왼쪽으로, 앞면 마디는 오른쪽으로) / 옆 줄 올려(오른쪽) 또는 기울여(앞면) / 위 줄 돌아와 / 옆 줄 내려(오른쪽) 또는 세워(앞면) */
-export type Cheer = 'cheerAwayLeft' | 'cheerAwayRight' | 'cheerRaise' | 'cheerTilt' | 'cheerBack' | 'cheerDown' | 'cheerStand';
+export type Cheer = 'cheerAwayLeft' | 'cheerAwayRight' | 'cheerRaise' | 'cheerTilt' | 'cheerBack' | 'cheerDown' | 'cheerStand' | 'cheerAwayTwice';
 
 // 춤 동작들(8개 또는 한 마디 4개) 중 i번째 동작의 구호
 export function cheerOf(moves: Move[], i: number): Cheer {
@@ -15,10 +15,11 @@ export function cheerOf(moves: Move[], i: number): Cheer {
   return right ? 'cheerDown' : 'cheerStand';
 }
 
-/** 1층 오른손 춤(R U R' U')의 구호: 올려! 왼쪽 비켜! 내려! 돌아와! (2층 미끄럼틀 춤과 같은 말) */
+/** 1층 오른손 춤(R U R' U')의 구호: 올려! 왼쪽 비켜! 내려! 돌아와! (2층 미끄럼틀 춤과 같은 말). 물고기 춤의 위 두 번(U2)은 '왼쪽 두 번!' */
 export function danceCheer(move: Move): Cheer {
   if (move === 'R') return 'cheerRaise';
   if (move === 'U') return 'cheerAwayLeft';
+  if (move === 'U2') return 'cheerAwayTwice';
   if (move === "R'") return 'cheerDown';
   return 'cheerBack';
 }
@@ -31,11 +32,15 @@ export function isSandwich(moves: Move[]): boolean {
   return moves.length === 6 && moves[0] === 'F' && moves[5] === "F'" && moves.slice(1, 5).every((m, i) => m === RIGHT_HAND[i]);
 }
 
+/** 물고기 춤 동작 순서 (R U R' U R U2 R' U) */
+const FISH_STEPS = ['R', 'U', "R'", 'U', 'R', 'U2', "R'", 'U'];
+
 // 춤 동작들 전체의 구호: 오른손 춤(반복 포함)은 올려·왼쪽 비켜·내려·돌아와, 샌드위치 춤은 기울여 + 오른손 춤 + 세워,
-// 미끄럼틀 춤(또는 그 한 마디)은 비켜·올려/기울여·돌아와·내려/세워
+// 물고기 춤은 올려·왼쪽 비켜·내려·왼쪽 비켜·올려·왼쪽 두 번·내려·왼쪽 비켜, 미끄럼틀 춤(또는 그 한 마디)은 비켜·올려/기울여·돌아와·내려/세워
 export function stepCheers(moves: Move[]): Cheer[] {
   const isRightHand = moves.length % 4 === 0 && moves.every((m, i) => m === RIGHT_HAND[i % 4]);
-  if (isRightHand) return moves.map(danceCheer);
+  const isFish = moves.length % 8 === 0 && moves.every((m, i) => m === FISH_STEPS[i % 8]);
+  if (isRightHand || isFish) return moves.map(danceCheer);
   if (isSandwich(moves)) return ['cheerTilt', ...moves.slice(1, 5).map(danceCheer), 'cheerStand'];
   return moves.map((_, i) => cheerOf(moves, i));
 }

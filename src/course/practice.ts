@@ -1,20 +1,20 @@
-// 진짜 섞은 큐브 연습(흰 꽃·흰 십자·1층·2층·노란 십자): 한 면만 보고 다 했는지 확인하고, 큐비에게 보여 줬을 때 다음 조각 하나를 고른다
+// 진짜 섞은 큐브 연습(흰 꽃·흰 십자·1층·2층·노란 십자·옆 색): 한 면만 보고 다 했는지 확인하고, 큐비에게 보여 줬을 때 다음 조각 하나를 고른다
 import type { Face } from '../core/faces';
 import { applyMoves, type Move } from '../core/moves';
 import { guideChunks, guideSlot, type GuideChunk } from './guide';
 import { PIECES, pieceAt } from './pieces';
 import type { Solution } from '../solver/solverClient';
 
-/** 단계별로 확인할 면 (가운데 색): 흰 꽃·노란 십자는 노란 면, 십자·1층·2층은 흰 면 */
+/** 단계별로 확인할 면 (가운데 색): 흰 꽃·노란 십자·옆 색은 노란 면, 십자·1층·2층은 흰 면 */
 export function checkCenter(stage: number): Face {
-  return stage === 0 || stage === 4 ? 'D' : 'U';
+  return stage === 0 || stage >= 4 ? 'D' : 'U';
 }
 
 // 보여 준 면(9칸 색 글자, 방향 무관)으로 단계를 다 했는지와 몇 개 했는지 센다
-// (흰 꽃·흰 십자는 십자 4칸이 흰색, 1층·2층은 흰 면 전체, 노란 십자는 노란 면의 십자 4칸이 노란색. 옆 줄은 따로 묻는다)
+// (흰 꽃·흰 십자는 십자 4칸이 흰색, 1층·2층은 흰 면 전체, 노란 십자·옆 색은 노란 면의 십자 4칸이 노란색. 옆 줄·옆 색은 따로 묻는다)
 export function checkFace(stage: number, cells: string): { ok: boolean; count: number; total: number } {
   const spots = stage === 2 || stage === 3 ? [0, 1, 2, 3, 5, 6, 7, 8] : [1, 3, 5, 7];
-  const color = stage === 4 ? 'D' : 'U';
+  const color = stage >= 4 ? 'D' : 'U';
   const count = spots.filter((i) => cells[i] === color).length;
   return { ok: count === spots.length, count, total: spots.length };
 }
@@ -29,7 +29,7 @@ export interface GuideStep {
   slot: number[];
   /** 이 조각의 색들 (정렬한 글자, 예: 'FU') — 다른 모습에서 이 조각을 찾을 때 쓴다 */
   colors: string;
-  /** 이 조각이 속한 단계 (0 흰 꽃, 1 흰 십자, 2 1층, 3 2층, 4 노란 십자: 노란 십자는 조각 대신 윗면 전체) */
+  /** 이 조각이 속한 단계 (0 흰 꽃, 1 흰 십자, 2 1층, 3 2층, 4 노란 십자, 5 옆 색: 노란 십자·옆 색은 조각 대신 윗면 전체) */
   stage: number;
 }
 

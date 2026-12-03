@@ -4,6 +4,7 @@ import { CORNER_FACELETS, EDGE_FACELETS } from '../../core/validate';
 import { FORMULAS, type FormulaId, type LessonBuilder, type Why } from './lesson';
 import { CORNERS, EDGES, topStickerOnly, trackCorner, trackEdge } from './pieces';
 import { U_TURNS, Y_TURNS, makeMacro, searchPath, type Macro, type Tracked } from './search';
+import { solveKidLast } from './kidLast';
 
 // 윗면 모서리 4칸 중 노란 칸의 모양(점 / ㄴ자 / 일자)을 알아낸다
 function crossShape(state: string): Why {
@@ -29,8 +30,8 @@ function runStage(
   b.end();
 }
 
-// 5~8단계를 차례로 진행한다
-export function solveLastLayer(b: LessonBuilder): void {
+// 5~8단계를 차례로 진행한다 (kid면 노란 십자 뒤를 꼬마 코스 순서로: 옆 색 → 꼭짓점 자리 → 꼭짓점 돌리기)
+export function solveLastLayer(b: LessonBuilder, kid = false): void {
   const edgesUp = () => EDGES.top.flatMap((s) => topStickerOnly(trackEdge(b.state, s)));
   const cornersUp = () => CORNERS.top.flatMap((s) => topStickerOnly(trackCorner(b.state, s)));
   const cornersHome = () => CORNERS.top.flatMap((s) => trackCorner(b.state, s));
@@ -41,6 +42,7 @@ export function solveLastLayer(b: LessonBuilder): void {
 
   // 노란 십자는 아이가 큐브를 손으로 돌려 바르게 잡는 단계라 윗줄이 아니라 큐브 통째로 돌린다 (노란 모양은 같은 방향으로 바뀐다)
   runStage(b, 4, edgesUp(), topFace, 'cross', 'setupShape', crossShape, Y_TURNS);
+  if (kid) return solveKidLast(b);
   runStage(b, 5, [...edgesUp(), ...cornersUp()], topFace, 'fish', 'setupShape', () => 'fish');
   runStage(b, 6, [...edgesUp(), ...cornersHome()], topCorners, 'corners', 'setupLast', () => 'swapCorners');
   runStage(b, 7, [...cornersHome(), ...edgesHome()], topEdges, 'edges', 'setupLast', () => 'cycleEdges');

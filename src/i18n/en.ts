@@ -6,6 +6,7 @@ import { rewardsEn } from './rewardsEn';
 import { courseEn } from './courseEn';
 import { layer2En } from './layer2En';
 import { ycrossEn } from './ycrossEn';
+import { sideEn } from './sideEn';
 
 export const en: Messages = {
   ...lessonEn,
@@ -14,6 +15,7 @@ export const en: Messages = {
   ...courseEn,
   ...layer2En,
   ...ycrossEn,
+  ...sideEn,
   appName: 'Cube Mate',
   cubiTapHint: 'Tap Cubi!',
   voiceOff: "Turn off Cubi's voice",
