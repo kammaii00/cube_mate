@@ -71,7 +71,7 @@ export function Cube3D({ state, move, glide, playId = 0, duration = 1100, lead, 
   useEffect(() => {
     const scene = sceneRef.current;
     if (!scene) return;
-    scene.setLabels({ piece: t('pointPiece'), slot: t('pointSlot') });
+    scene.setLabels({ piece: t('pointPiece'), slot: t('pointSlot'), behind: t('pointBehind'), below: t('pointBelow') });
     scene.setBright(bright ?? []);
     if (!move && !glide) {
       scene.setState(state, highlight, marks, glow, dim);

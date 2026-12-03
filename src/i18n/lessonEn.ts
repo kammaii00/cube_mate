@@ -53,6 +53,7 @@ export const lessonEn: typeof lessonKo = {
   missionHidden: 'The piece hides at the back. Follow the arrow and find it on your cube.',
   missionSlot: 'The glowing pink spot is where it goes.',
   pointPiece: 'This piece', pointSlot: 'Goes here',
+  pointBehind: 'Look at the back!', pointBelow: 'Look underneath!',
   missionFound: 'Found it! ▶',
   dragHint: '👆 Drag the cube to look at its back. Let go and it turns back.',
   whyPetal: 'Lifting a white petal next to the yellow center',

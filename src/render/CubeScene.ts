@@ -42,8 +42,8 @@ export interface Marks {
   quietSlot?: boolean;
 }
 
-/** 화살표 이름표 글자 (조각, 자리). 안 보이는 쪽을 가리키는 화살표에는 이름표를 붙이지 않는다 */
-export type PointerLabels = Partial<Record<'piece' | 'slot', string>>;
+/** 화살표 이름표 글자 (조각, 자리). 큐브에 가려진 쪽을 가리키는 화살표에는 조각 이름 대신 behind(뒤쪽)·below(아래쪽) 글자를 붙인다 */
+export type PointerLabels = Partial<Record<'piece' | 'slot' | 'behind' | 'below', string>>;
 
 interface Animation {
   cubies: THREE.Group[];
@@ -320,7 +320,9 @@ export class CubeScene {
     const hidden = cells.every((i) => VIEW_DIRECTION.dot(new THREE.Vector3(...FACELETS[i].normal)) <= 0);
     const { target, out } = this.surfaceOf(cells);
     // 눈에 보이는 칸이 없으면 큐브 밖에서, 보이면 그 칸 바로 앞에서 가리킨다
-    if (hidden) this.pointers[index].showOutside(target, out, label?.text ?? '', tone, label?.color);
+    // 가려진 조각은 이름 대신 어느 쪽을 보라는 짧은 글자 (아래쪽이면 '아래를 봐!', 그 밖에는 '뒤쪽을 봐!')
+    const where = out[1] / (Math.hypot(...out) || 1) < -0.7 ? this.labels.below : this.labels.behind;
+    if (hidden) this.pointers[index].showOutside(target, out, label?.text ? (where ?? label.text) : '', tone, label?.color);
     else if (!quiet) this.pointers[index].show(target, out, base, tone, label?.color);
   }
 

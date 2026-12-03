@@ -51,6 +51,7 @@ export const lessonKo = {
   missionHidden: '조각이 뒤쪽에 숨어 있어요. 화살표가 가리키는 곳을 내 큐브에서 찾아봐요.',
   missionSlot: '분홍색으로 반짝이는 곳이 들어갈 자리예요.',
   pointPiece: '이 조각', pointSlot: '들어갈 자리',
+  pointBehind: '뒤쪽을 봐!', pointBelow: '아래쪽을 봐!',
   missionFound: '찾았어요! ▶',
   dragHint: '👆 큐브를 손가락으로 돌려서 뒤쪽을 볼 수 있어요. 손을 떼면 제자리로 돌아와요.',
   whyPetal: '흰색 꽃잎을 노란 가운데 옆으로 올리는 중이에요',
