@@ -23,6 +23,9 @@ import type { SlideId } from './introSlides';
 const TURN_MS = 1500;
 /** 이유 말이 끝난 뒤 큐브가 움직이기 시작하기까지 잠깐 쉬는 시간(ms) */
 const TALK_GAP_MS = 400;
+/** 한 회전이 끝난 뒤 다음 회전으로 넘어가기 전에 쉬는 시간(ms): 같은 춤 안에서는 짧게, 묶음이 바뀌면 길게 */
+const NEXT_GAP_MS = 1000;
+const NEXT_CHUNK_GAP_MS = 2000;
 /** 말이 아무리 길어도 이만큼 지나면 움직인다(ms) */
 const TALK_MAX_MS = 12000;
 
@@ -82,6 +85,8 @@ export function MovePlayer({ start, moves, intro, stepLabel, chunks, goal, onDon
   const [atGoal, setAtGoal] = useState(!!goal);
   /** 설명(처음 안내·이유)을 다 말한 playId (그 번호의 회전은 이 뒤에 움직인다) */
   const [talkedId, setTalkedId] = useState(-1);
+  /** 회전을 다 보여 준 playId (이 뒤에 쉬었다가 저절로 다음 회전으로 넘어간다) */
+  const [endedId, setEndedId] = useState(-1);
   /** 다시 보는 중인 소개 장면 (배운 방법 버튼) */
   const [review, setReview] = useState<SlideId | null>(null);
   const move = moves[step];
@@ -98,6 +103,11 @@ export function MovePlayer({ start, moves, intro, stepLabel, chunks, goal, onDon
   // 노란 십자: 큐브를 돌려 바르게 잡는 차례에는 윗면을 보여 주고 4번(왼쪽 가운데)·8번(내 쪽 가운데)을 반짝인다. 그 밖의 차례에는 원래 시점
   const hasHold = !!chunks?.some((c) => c.why === 'shapeTurn');
   const lookTop = hasHold && chunk?.why === 'shapeTurn';
+  /** 같은 춤 안의 둘째 동작부터는 반짝임 없이 화살표만 잠깐 보여 주고 바로 돈다 (춤이 이어서 흘러가게) */
+  const flowing = pos > 0 && !!chunk && !!(chunk.dance || chunk.slide || chunk.steps);
+  const waitMs = wholeTurns(move) || flowing ? LEAD_TIME : GLOW_TIME + GLOW_ARROW_LEAD;
+  /** 마지막 회전까지 다 보여 준 뒤 */
+  const finished = step === moves.length - 1 && endedId === playId;
   const holdFlash = usePairFlash(lookTop && !atGoal ? [HOLD_CELLS] : null, true);
 
   // 목표를 말해 주고, 회전이 바뀌거나 다시 보기를 누르면 (묶음 첫 회전이면 이유부터) 그 회전을 말해 준다
@@ -118,10 +128,18 @@ export function MovePlayer({ start, moves, intro, stepLabel, chunks, goal, onDon
     if (atGoal || talking || !move) return;
     const cheer = cheerNow(chunk, pos);
     if (!cheer) return say(turnVoice(move, first));
-    const timer = setTimeout(() => say(cheer), wholeTurns(move) ? LEAD_TIME : GLOW_TIME + GLOW_ARROW_LEAD);
+    const timer = setTimeout(() => say(cheer), waitMs);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playId, talking, atGoal]);
+
+  // 회전을 다 보여 주면 잠깐 쉬었다가 저절로 다음 회전으로 넘어간다 (마지막 회전 뒤에는 '돌렸어!'를 눌러 끝낸다)
+  useEffect(() => {
+    if (atGoal || talking || endedId !== playId || step >= moves.length - 1) return;
+    const timer = setTimeout(() => goTo(step + 1), chunks?.[step + 1] === chunk ? NEXT_GAP_MS : NEXT_CHUNK_GAP_MS);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [endedId, playId, talking, atGoal]);
 
   // 목표를 다 봤으면 첫 회전을 시작한다
   function startMoves() {
@@ -164,7 +182,7 @@ export function MovePlayer({ start, moves, intro, stepLabel, chunks, goal, onDon
     <>
       <p className="course-step">{t(stepLabel, { i: step + 1, n: moves.length })}</p>
       <div className="cube-stage">
-        <Cube3D state={states[step]} move={talking ? undefined : move} playId={playId} duration={TURN_MS} glow sticky={hasHold} view={hasHold ? { kind: lookTop ? 'top' : 'reset', id: playId } : null} flash={holdFlash} />
+        <Cube3D state={states[step]} move={talking ? undefined : move} playId={playId} duration={TURN_MS} glow={!flowing} onAnimationEnd={() => setEndedId(playId)} sticky={hasHold} view={hasHold ? { kind: lookTop ? 'top' : 'reset', id: playId } : null} flash={holdFlash} />
       </div>
       <Bubble>
         {step === 0 && !again && !goal && <small>{t(intro)}</small>}
@@ -173,10 +191,10 @@ export function MovePlayer({ start, moves, intro, stepLabel, chunks, goal, onDon
         {chunk && (chunk.dance || chunk.slide || chunk.steps) && <DanceStrip steps={danceSteps(chunk)} words={stepCheers(danceSteps(chunk)).map((c) => t(c))} at={pos % danceSteps(chunk).length} round={Math.floor(pos / danceSteps(chunk).length) + 1} rounds={chunk.reps} colors={centersOf(states[step])} />}
         {how && <button className="link how-to" onClick={() => setReview(how.slide)}>📖 {t('courseHowTo', { name: t(how.name) })}</button>}
       </Bubble>
-      <button className="btn primary big" onClick={() => goTo(step + 1)}>{t('guideNext')} ▶</button>
+      <button className="btn primary big" style={{ visibility: finished ? 'visible' : 'hidden' }} disabled={!finished} onClick={() => goTo(step + 1)}>{t('guideNext')} ▶</button>
       <div className="row">
         <button className="btn small" disabled={step === 0} onClick={() => goTo(step - 1)}>◀ {t('guidePrev')}</button>
-        <button className="btn small" onClick={() => goTo(step)}>↻ {t('guideReplay')}</button>
+        <button className="btn small" onClick={() => goTo(step - pos)}>↻ {t('guideReplay')}</button>
       </div>
     </>
   );
