@@ -122,39 +122,41 @@
 | cheerStand.mp3 | 세워! | Stand! |
 | cheerAwayRight.mp3 | 오른쪽 비켜! | Away right! |
 
-## 옆 색 섬 음성 — 2026-12-03 자리 바꾸기 춤 레슨 (31개, 한국어·영어 모두 녹음 전. 지금 녹음할 목록은 docs/audio_todo.md의 링크 문서)
+## 옆 색 섬 음성 — 2026-12-03 자리 바꾸기 춤 레슨 (33개, 한국어 적용 2026-12-03, 영어 녹음 전. 지금 녹음할 목록은 docs/audio_todo.md의 링크 문서)
 자리 바꾸기 춤 구호는 오른손 춤 구호(올려·왼쪽 비켜·내려)에 '왼쪽 두 번!'(cheerAwayTwice) 하나만 더한다.
 | 파일 이름 | 한국어 | English |
 |---|---|---|
-| courseRescued6.mp3 | 뻐끔이를 구했어! | You saved Bubbly! |
+| courseRescued6.mp3 | 폴짝이를 구했어! | You saved Hoppy! |
 | coursePuzzle_fish1.mp3 | 자리 바꾸기 춤 | Swap places dance |
 | coursePuzzle_fishHold.mp3 | 맞춰 보고 춤추기 | Check and dance |
 | cheerAwayTwice.mp3 | 왼쪽 두 번! | Left twice! |
-| introSide.mp3 | 이번엔 노란 십자 옆 색을 그 아래 가운데랑 똑같이 맞출 거야! | Now let’s match the side colors of the yellow cross with the centers below! |
-| introSideNote.mp3 | 옆 색이랑 가운데가 같은 색끼리 짝이야! | Each side color pairs with the same-color center! |
+| introSide.mp3 | 이번엔 노란 십자의 옆 색을 맞출 거야! | Now let’s match the side colors of the yellow cross! |
+| introSideSwap.mp3 | 앞 조각이랑 왼쪽 조각이 서로 자리를 바꾸면 돼! | The front piece and the left piece just need to swap places! |
+| introSideSwapNote.mp3 | 두 조각이 휙! 자리를 바꾸는 걸 잘 봐! | Watch the two pieces zoom into each other’s spots! |
 | introFish.mp3 | 옆 색 두 개를 바꿔 주는 자리 바꾸기 춤이야! | This is the swap places dance. It swaps two side colors! |
 | introFishNote.mp3 | 오른쪽이랑 뒤는 그대로, 앞이랑 왼쪽만 바뀌어! | Right and back stay. Only front and left swap! |
-| introSideHold.mp3 | 위 줄을 돌려서 맞는 옆을 두 개 찾아! | Turn the top row to find two sides that match! |
-| introSideHoldNote.mp3 | 맞는 두 개를 오른쪽과 뒤에 두고 자리 바꾸기 춤! | Put the two matching ones at the right and back, then do the swap places dance! |
-| introSideAny.mp3 | 맞는 두 개가 마주 보고 있으면? | What if the two matching ones face each other? |
+| introSideHold.mp3 | 윗줄을 돌려서 맞는 옆을 두 개 찾아! | Turn the top row to find two sides that match! |
+| introSideHoldNote.mp3 | 맞는 두 개를 오른쪽과 뒤에 두고 자리 바꾸기 춤을 춰! | Put the two matching ones at the right and back, then do the swap places dance! |
+| introSideAny.mp3 | 맞는 두 개가 마주 보고 있으면 어떻게 할까? | What if the two matching ones face each other? |
 | introSideAnyNote.mp3 | 아무 데서나 자리 바꾸기 춤을 한 번 추고 다시 봐! | Do the swap places dance once from anywhere, then look again! |
 | sideAsk.mp3 | 옆 색을 가운데랑 똑같이 맞춰 봐! | Match the side colors with the centers! |
+| sideAskSwap.mp3 | 반짝이는 두 조각의 자리를 바꿔 봐! | Swap the places of the two shining pieces! |
 | sideRight.mp3 | 옆 색 완성! | Side colors done! |
 | sideAway.mp3 | 앗, 멀어졌어. 되돌려 볼까? | Oops, it moved away. Undo it? |
 | sideTipFish1.mp3 | 반짝이는 버튼을 차례로 눌러! 구호도 같이 해 봐! | Press the shining buttons in order, and say the chants too! |
-| sideTipHold.mp3 | 위 줄을 돌려 맞는 두 개를 찾고, 오른쪽과 뒤에 두고 자리 바꾸기 춤! | Turn the top row to find two matches, put them at the right and back, then do the swap places dance! |
+| sideTipHold.mp3 | 윗줄을 돌려서 맞는 두 개를 찾고 오른쪽과 뒤에 두고 자리 바꾸기 춤! | Turn the top row to find two matches, put them at the right and back, then do the swap places dance! |
 | practiceGuideIntro5.mp3 | 옆 색을 같이 맞춰 보자! | Let’s match the side colors together! |
 | courseGoal5.mp3 | 노란 십자 옆 색을 가운데랑 똑같이 맞추자! | Let’s make the yellow cross side colors match the centers! |
-| courseWhySideTurn.mp3 | 위 줄을 돌려서 맞는 옆을 찾아! | Turn the top row to find matching sides! |
+| courseWhySideTurn.mp3 | 윗줄을 돌려서 맞는 옆을 찾아! | Turn the top row to find matching sides! |
 | courseWhySideHold.mp3 | 맞는 두 개가 오른쪽과 뒤에 오게 큐브를 돌려! | Turn the cube so the two matches are at the right and back! |
 | courseWhySideSwap.mp3 | 이제 자리 바꾸기 춤! | Now the swap places dance! |
-| courseWhySideAny.mp3 | 맞는 두 개가 마주 봐! 아무 데서나 자리 바꾸기 춤! | The two matches face each other! Do the swap places dance from anywhere! |
+| courseWhySideAny.mp3 | 맞는 두 개가 마주 보고 있어! 아무 데서나 자리 바꾸기 춤을 춰 봐! | The two matches face each other! Do the swap places dance from anywhere! |
 | practiceGoal6.mp3 | 노란 십자까지 만든 다음, 옆 색을 가운데랑 똑같이 맞춰! | Make the yellow cross, then match its side colors with the centers! |
 | practiceTip6.mp3 | 맞는 두 개를 오른쪽과 뒤에 두고 자리 바꾸기 춤을 춰! | Put the two matching sides at the right and back and do the swap places dance! |
 | practiceCheck6.mp3 | 노란 십자가 그대로인지 먼저 확인하자! | First check that the yellow cross is still there! |
-| practiceSides5.mp3 | 노란 십자 옆 색이 아래 가운데랑 다 같아? | Do all the yellow cross side colors match the centers below? |
-| practiceSidesFix5.mp3 | 옆 색을 가운데랑 똑같이 다시 맞춰 보자! | Let’s match the side colors with the centers again! |
-| practiceBefore5.mp3 | 먼저 혼자 노란 십자까지 만들어 봐! | First make the yellow cross by yourself! |
+| practiceSides5.mp3 | 노란 십자 옆 색이 다 맞았어? | Do all the yellow cross side colors match? |
+| practiceSidesFix5.mp3 | 옆 색을 다시 맞춰 보자! | Let’s match the side colors again! |
+| practiceBefore5.mp3 | 먼저 노란 십자까지 혼자 만들어 봐! | First make the yellow cross by yourself! |
 | practiceNotYet5.mp3 | 아직 노란 십자가 안 됐어! | The yellow cross isn’t done yet! |
 | practiceStageDone4.mp3 | 노란 십자 완성! 이제 옆 색을 맞추자! | Yellow cross done! Now let’s match the side colors! |
 
@@ -242,9 +244,9 @@
 | introCount2.mp3 | 둘! | Two! | 〃 |
 | introCount3.mp3 | 셋! | Three! | 〃 |
 | quizHomeMatch.mp3 | 조각 색이 가운데 색이랑 똑같지? | Do the piece's colors match the center colors? | 제자리 찾기를 맞힌 뒤 |
-| friendKind1.mp3 | 한 색 친구야! | A one-color friend! | 친구를 구한 뒤 (뱅글이) |
-| friendKind2.mp3 | 두 색 친구야! | A two-color friend! | 친구를 구한 뒤 (모모·토토·콩콩) |
-| friendKind3.mp3 | 세 색 친구야! | A three-color friend! | 친구를 구한 뒤 (꼬꼬) |
+| friendKind1.mp3 | 한 색 친구야! | A one-color friend! | 친구를 구한 뒤 글자만, 음성은 재생 안 함 (뱅글이) |
+| friendKind2.mp3 | 두 색 친구야! | A two-color friend! | 친구를 구한 뒤 글자만, 음성은 재생 안 함 (모모·토토·콩콩) |
+| friendKind3.mp3 | 세 색 친구야! | A three-color friend! | 친구를 구한 뒤 글자만, 음성은 재생 안 함 (꼬꼬) |
 
 ### 빈자리 → 넣을 자리·꽃잎 없는 자리 (2026-11-29 추가로 다시 녹음)
 | 파일 이름 | 한국어 | English |

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { FACELETS, FACE_COLORS, FACE_NORMALS, type Face, type Vec3 } from '../core/faces';
 import { applyMove, parseMove, wholeTurns, type Move } from '../core/moves';
 import { glideTurn } from '../course/glide';
+import { placeSwapped, swapPaths, type CubiePath } from './swap';
 import { MoveArrow } from './arrow';
 import { Pointer } from './pointer';
 import { StickerGlow } from './glow';
@@ -59,6 +60,8 @@ interface Animation {
   pendingArrow?: { face: Face; turns: number; at: number } | null;
   /** 조각 하나 옮기기: 가는 동안 큐브 밖으로 살짝 띄우는 방향 (다른 조각과 겹치지 않게) */
   lift?: THREE.Vector3;
+  /** 두 조각 자리 바꾸기: 조각마다 가는 길 (있으면 축 회전 대신 이 길로) */
+  paths?: Map<THREE.Group, CubiePath>;
 }
 
 // 모서리가 둥근 사각형 스티커 모양을 만든다
@@ -423,12 +426,11 @@ export class CubeScene {
   playGlide(state: string, from: number[], to: number[], end: string, duration: number, keep?: number[] | null, only?: 0 | 1 | 2): Promise<void> {
     this.cancelAnimation();
     this.paint(state, null, keep);
-    const cubieAt = (cell: number) => [...this.homes].find(([, home]) => home.equals(new THREE.Vector3(...FACELETS[cell].pos)))?.[0];
-    const mover = cubieAt(from[0]);
-    if (mover && cubieAt(to[0]) === mover) return this.playFlip(mover, end, duration);
+    const mover = this.cubieAt(from[0]);
+    if (mover && this.cubieAt(to[0]) === mover) return this.playFlip(mover, end, duration);
     const turn = glideTurn(from[0], to[0], only);
     if (!mover || !turn) return Promise.resolve();
-    const hidden = cubieAt(to[0]);
+    const hidden = this.cubieAt(to[0]);
     if (hidden) hidden.visible = false;
     const axis = new THREE.Vector3(...([0, 1, 2].map((k) => (k === turn.axis ? 1 : 0)) as Vec3));
     const home = this.homes.get(mover)!;
@@ -436,6 +438,27 @@ export class CubeScene {
     return new Promise((resolve) => {
       this.animation = { cubies: [mover], axis, angle: (turn.sign * Math.PI) / 2, start: performance.now(), duration, endState: end, lift, resolve };
     });
+  }
+
+  // 윗면 두 조각이 서로 자리를 바꾼다: from 칸 조각과 to 칸 조각이 떠올라 동시에 좌우로 엇갈려 간다
+  playSwap(state: string, from: number[], to: number[], end: string, duration: number, keep?: number[] | null): Promise<void> {
+    this.cancelAnimation();
+    this.paint(state, null, keep);
+    const a = this.cubieAt(from[0]);
+    const b = this.cubieAt(to[0]);
+    const turn = glideTurn(from[0], to[0], 1);
+    if (!a || !b || !turn) return Promise.resolve();
+    const angle = (turn.sign * Math.PI) / 2;
+    const [forA, forB] = swapPaths(this.homes.get(a)!, this.homes.get(b)!, angle);
+    const paths = new Map([[a, forA], [b, forB]]);
+    return new Promise((resolve) => {
+      this.animation = { cubies: [a, b], axis: new THREE.Vector3(0, 1, 0), angle, start: performance.now(), duration, endState: end, paths, resolve };
+    });
+  }
+
+  // 칸이 붙어 있는 조각을 찾는다
+  private cubieAt(cell: number): THREE.Group | undefined {
+    return [...this.homes].find(([, home]) => home.equals(new THREE.Vector3(...FACELETS[cell].pos)))?.[0];
   }
 
   // 조각 하나를 제자리에서 뒤집는다: 조각 자리를 지나는 축 둘레로 반 바퀴 (밖으로 톡 튀어나왔다 들어간다)
@@ -468,6 +491,11 @@ export class CubeScene {
       const t = Math.min(1, Math.max(0, (now - anim.start) / anim.duration));
       const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       for (const cubie of anim.cubies) {
+        const path = anim.paths?.get(cubie);
+        if (path) {
+          placeSwapped(cubie, this.homes.get(cubie)!, path, eased);
+          continue;
+        }
         cubie.position.copy(this.homes.get(cubie)!).applyAxisAngle(anim.axis, anim.angle * eased);
         cubie.quaternion.setFromAxisAngle(anim.axis, anim.angle * eased);
         if (anim.lift) cubie.position.addScaledVector(anim.lift, Math.sin(Math.PI * eased));

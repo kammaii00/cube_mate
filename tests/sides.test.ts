@@ -1,4 +1,5 @@
 // 옆 색 섬 테스트: 자리 바꾸기 춤이 앞·왼쪽 옆 색만 바꾸고, 화면 연습이 풀리며, 꼬마 코스 풀이가 "맞춰 보고 오른쪽·뒤에 두고 춤" 규칙을 지키는지
+import { swapState } from '../src/course/glide';
 import { describe, expect, it } from 'vitest';
 import { applyMoves } from '../src/core/moves';
 import { randomState } from '../src/core/scramble';
@@ -7,7 +8,7 @@ import { guideChunks } from '../src/course/guide';
 import { remainingPieces } from '../src/course/practice';
 import { FISH, nextButton, press } from '../src/course/puzzle';
 import { YELLOW_UP } from '../src/course/petal';
-import { UNFISH, isSidesDone, makeSides, sideMatches, sideSteps, sidesPlan } from '../src/course/sides';
+import { UNFISH, isSidesDone, matchShine, makeSides, sideEdgesOnly, sideMatches, sideSteps, sidesPlan } from '../src/course/sides';
 import { FORMULAS } from '../src/solver/beginner/lesson';
 import { solveBeginner } from '../src/solver/beginner';
 
@@ -77,5 +78,31 @@ describe('같이 해 보기 (꼬마 코스 풀이)', () => {
         expect(isSidesDone(s)).toBe(true);
       }
     }
+  });
+});
+
+describe('자리 바꾸기 소개 그림', () => {
+  it('두 조각이 자리만 바꾼 모습이 춤을 춘 결과와 같다', () => {
+    const base = sideEdgesOnly(applyMoves(YELLOW_UP, UNFISH));
+    expect(swapState(base, [7, 19], [3, 37])).toBe(sideEdgesOnly(applyMoves(base, FISH)));
+  });
+});
+
+describe('자리 바꾸기 춤 버튼 연습', () => {
+  it('반짝이는 칸은 어긋난 앞·왼쪽 조각 둘뿐', () => {
+    for (let k = 0; k < 20; k++) {
+      const p = makeSides('fish1');
+      expect(p.cells).toEqual([19, 37]);
+      expect(sideMatches(p.state)).toEqual([true, false, true, false]);
+    }
+  });
+});
+
+describe('맞춰 보고 춤추기 반짝임', () => {
+  it('두 개가 맞으면 맞는 옆 칸과 가운데만 반짝인다', () => {
+    expect(matchShine(sideEdgesOnly(applyMoves(YELLOW_UP, UNFISH)))).toEqual([46, 49, 10, 13]);
+  });
+  it('맞는 게 두 개보다 적으면 그대로 둔다', () => {
+    expect(matchShine(applyMoves(YELLOW_UP, ['U']))).toBeNull();
   });
 });

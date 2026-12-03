@@ -51,6 +51,8 @@ export interface Puzzle {
   state: string;
   /** 반짝일 조각이 지금 있는 칸들 */
   cells: number[];
+  /** 지금 모습에 따라 cells 대신 반짝일 칸 (null이면 cells 그대로) */
+  shine?: (state: string) => number[] | null;
   /** 누를 수 있는 버튼들 */
   buttons: PuzzleButton[];
   /** 조각이 들어갈 빈자리 칸 (비어 있는 동안 하늘색으로 칠한다) */

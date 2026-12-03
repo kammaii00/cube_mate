@@ -1,7 +1,7 @@
 // 옆 색 섬의 화면 연습 문제: 노란 십자 조각의 옆 색을 그 아래 가운데와 맞춘다.
 // 규칙: 윗면을 돌려 맞는 옆을 가장 많게 → 맞는 두 개(이웃)를 오른쪽과 뒤에 두고 자리 바꾸기 춤. 두 개가 마주 보면 아무 데서나 춤추고 다시 본다
 import { applyMoves, invertMove, type Move } from '../core/moves';
-import { SIDE_PAIRS, TOP_EDGE_CELLS, bestSideTurn, sideCount, sideHoldTurn } from '../solver/beginner/kidLast';
+import { SIDE_PAIRS, TOP_EDGE_CELLS, bestSideTurn, sideCount, sideHoldTurn, sideMatches } from '../solver/beginner/kidLast';
 import { YELLOW_UP } from './petal';
 import { FISH, randomTurns, type Puzzle, type PuzzleButton, type SideKind } from './puzzle';
 
@@ -11,8 +11,17 @@ export { sideCount, sideMatches } from '../solver/beginner/kidLast';
 export const UNFISH: Move[] = [...FISH].reverse().map(invertMove);
 /** 윗면 모서리의 옆 칸들 (뒤, 왼쪽, 오른쪽, 앞): 반짝이며 따라 움직일 칸 */
 export const SIDE_CELLS = SIDE_PAIRS.map(([edge]) => edge);
+/** 자리 바꾸기 춤이 서로 바꾸는 두 조각의 옆 칸 (앞, 왼쪽) */
+export const SWAP_CELLS = [19, 37];
 /** 옆 칸 아래 가운데 칸들 (뒤, 왼쪽, 오른쪽, 앞) */
 export const SIDE_CENTERS = SIDE_PAIRS.map(([, center]) => center);
+
+// 옆 색이 두 개 넘게 맞았으면 맞는 옆 칸과 그 아래 가운데를 함께 반짝인다 (아직이면 null)
+export function matchShine(state: string): number[] | null {
+  const matched = sideMatches(state);
+  if (matched.filter(Boolean).length < 2) return null;
+  return matched.flatMap((ok, i) => (ok ? [SIDE_CELLS[i], SIDE_CENTERS[i]] : []));
+}
 
 // 노란 십자 조각(윗칸·옆칸)과 가운데만 색을 남기고 나머지는 회색(X)으로 바꾼다
 export function sideEdgesOnly(state: string): string {
@@ -91,6 +100,7 @@ export function makeSides(kind: SideKind, rand = Math.random): Puzzle {
   const state = sideEdgesOnly(applyMoves(solved, setup));
   const base = { kind, state, cells: SIDE_CELLS, buttons: BUTTONS[kind], goal: isSidesDone };
   // 춤 한 번(동작 나눔): 8동작을 차례로 다 눌러야 성공
-  if (kind === 'fish1') return { ...base, guided: true, distance: (s) => (isSidesDone(s) ? 0 : 1) };
-  return { ...base, distance: sideSteps };
+  // 반짝이는 건 실제로 자리가 바뀌는 앞·왼쪽 두 조각만
+  if (kind === 'fish1') return { ...base, cells: SWAP_CELLS, guided: true, distance: (s) => (isSidesDone(s) ? 0 : 1) };
+  return { ...base, shine: matchShine, distance: sideSteps };
 }

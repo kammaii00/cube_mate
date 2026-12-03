@@ -51,3 +51,18 @@ export function glideState(state: string, from: number[], to: number[], axis?: 0
   }
   return out.join('');
 }
+
+// 두 조각이 서로 자리를 바꾼 뒤 모습: from[i] 칸과 to[i] 칸의 색을 맞바꾼다
+export function swapState(state: string, from: number[], to: number[]): string {
+  const out = [...state];
+  from.forEach((i, k) => {
+    out[i] = state[to[k]];
+    out[to[k]] = state[i];
+  });
+  return out.join('');
+}
+
+// 조각 옮기기가 끝난 뒤 모습 (swap이면 두 조각 자리 바꾸기, 아니면 한 조각 굴리기·뒤집기)
+export function glideEnd(state: string, glide: { from: number[]; to: number[]; axis?: 0 | 1 | 2; swap?: boolean }): string {
+  return glide.swap ? swapState(state, glide.from, glide.to) : glideState(state, glide.from, glide.to, glide.axis);
+}

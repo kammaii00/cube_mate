@@ -64,7 +64,7 @@ export function ResultCard({ island, level, helped, counted, result, sticker, re
 
   // 카드가 열리면 칭찬 → (별) → (구출) 순으로 말해 주고, 별을 받았으면 큰 별이 튀어나올 때 반짝 소리를 낸다
   useEffect(() => {
-    say([praise, ...(result.rescued ? [`courseRescued${island}`, friendKind] : [])]);
+    say([praise, ...(result.rescued ? [`courseRescued${island}`] : [])]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

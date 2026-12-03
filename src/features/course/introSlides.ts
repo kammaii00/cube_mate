@@ -14,6 +14,8 @@ export interface Glide {
   from: number[];
   to: number[];
   axis?: 0 | 1 | 2;
+  /** from 조각과 to 조각이 서로 자리를 바꾼다 */
+  swap?: boolean;
 }
 
 // 장면의 조각 옮기기들 (없으면 빈 목록)

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { SOLVED } from '../../core/faces';
 import { applyMove, invertMove, type Move } from '../../core/moves';
 import { stepCheers } from '../../course/cheer';
-import { glideState } from '../../course/glide';
+import { glideEnd } from '../../course/glide';
 import { followCells, homeFace } from '../../course/pieces';
 import type { Face } from '../../core/faces';
 import { useI18n, type MessageKey } from '../../i18n';
@@ -245,10 +245,9 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
   function turned() {
     const now = glidesOf(slide)[view.step];
     if (view.gliding && now) {
-      const { from, to, axis } = now;
-      // 제자리 뒤집기는 반짝이는 칸을 그대로 두고, 옮기기는 간 자리를 반짝인다
-      const cells = from === to ? view.cells : to;
-      return setView({ state: glideState(view.state, from, to, axis), cells, move: null, gliding: false, id: view.id, step: view.step + 1 });
+      // 제자리 뒤집기와 두 조각 자리 바꾸기는 반짝이는 칸을 그대로 두고, 옮기기는 간 자리를 반짝인다
+      const cells = now.from === now.to || now.swap ? view.cells : now.to;
+      return setView({ state: glideEnd(view.state, now), cells, move: null, gliding: false, id: view.id, step: view.step + 1 });
     }
     if (!view.move) return;
     const step = slide.finish ? view.step + 1 : (view.step + 1) % (2 * slide.moves.length);
@@ -258,7 +257,7 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
 
   const glideNow = glidesOf(slide)[view.step];
   const finished = !!slide.finish && view.step === (glidesOf(slide).length || slide.moves.length);
-  const glide = view.gliding && glideNow ? { ...glideNow, end: glideState(view.state, glideNow.from, glideNow.to, glideNow.axis) } : null;
+  const glide = view.gliding && glideNow ? { ...glideNow, end: glideEnd(view.state, glideNow) } : null;
   return (
     <>
       <div className="cube-stage">

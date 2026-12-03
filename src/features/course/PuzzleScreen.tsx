@@ -50,7 +50,7 @@ const TEXT: Record<PuzzleKind, { ask: MessageKey; right: MessageKey; away: Messa
   slideMatch: { ...LAYER2, tip: 'layer2TipMatch' },
   sandwich1: { ...YCROSS, tip: 'ycrossTipSandwich1' },
   sandwichDot: { ...YCROSS, tip: 'ycrossTipDot' },
-  fish1: { ...SIDE, tip: 'sideTipFish1' },
+  fish1: { ...SIDE, ask: 'sideAskSwap', tip: 'sideTipFish1' },
   fishHold: { ...SIDE, tip: 'sideTipHold' },
 };
 
@@ -261,7 +261,7 @@ export function PuzzleScreen({ kind, onAnswer, onIntro, wins, review = false }: 
       </div>
       <div className="cube-stage petal-stage">
         {/* 끌어서 뒤를 봐도 손을 떼면 처음 방향으로 돌아온다 (버튼 화살표가 보이는 방향과 맞아야 해서 고정하지 않는다) */}
-        <Cube3D state={paintSlot(cube.state, puzzle.slot)} move={move} playId={cube.id} duration={cube.dance ? DANCE_MS : TURN_MS} lead={cube.dance ? DANCE_LEAD_MS : undefined} highlight={cube.cells} glow={!move} dim={false} sticky={ycross} view={look} flash={holdFlash} onAnimationEnd={turned} />
+        <Cube3D state={paintSlot(cube.state, puzzle.slot)} move={move} playId={cube.id} duration={cube.dance ? DANCE_MS : TURN_MS} lead={cube.dance ? DANCE_LEAD_MS : undefined} highlight={puzzle.shine?.(cube.state) ?? cube.cells} glow={!move} dim={false} sticky={ycross} view={look} flash={holdFlash} onAnimationEnd={turned} />
       </div>
       <Bubble tone={done || note === 'pair' ? 'good' : note ? 'warn' : 'normal'}>
         <strong className="move-title">{t(title)}</strong>

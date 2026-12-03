@@ -9,8 +9,8 @@ interface Props {
   state: string;
   /** 애니메이션으로 보여줄 회전 (없으면 정지 화면) */
   move?: Move | null;
-  /** 회전 대신 조각 하나만 스르르 옮긴다 (from 칸 조각 → to 칸 자리, 끝 모습 end) */
-  glide?: { from: number[]; to: number[]; end: string; axis?: 0 | 1 | 2 } | null;
+  /** 회전 대신 조각 하나만 스르르 옮긴다 (from 칸 조각 → to 칸 자리, 끝 모습 end). swap이면 두 조각이 서로 자리를 바꾼다 */
+  glide?: { from: number[]; to: number[]; end: string; axis?: 0 | 1 | 2; swap?: boolean } | null;
   /** 값이 바뀌면 같은 회전을 다시 재생한다 */
   playId?: number;
   /** 90° 회전 한 번에 걸리는 시간(ms). 아이들이 눈으로 따라갈 수 있게 느리게 잡는다 */
@@ -79,7 +79,10 @@ export function Cube3D({ state, move, glide, playId = 0, duration = 1100, lead, 
     }
     let active = true;
     const keep = keepHighlight ? (dim ? highlight : ALL_CELLS) : null;
-    const play = glide ? scene.playGlide(state, glide.from, glide.to, glide.end, duration, keep, glide.axis) : scene.playMove(state, move!, duration, glow, watch, keep, lead);
+    // 조각 옮기기(한 조각 굴리기 또는 두 조각 자리 바꾸기)
+    const slideTo = (g: NonNullable<typeof glide>) =>
+      g.swap ? scene.playSwap(state, g.from, g.to, g.end, duration, keep) : scene.playGlide(state, g.from, g.to, g.end, duration, keep, g.axis);
+    const play = glide ? slideTo(glide) : scene.playMove(state, move!, duration, glow, watch, keep, lead);
     play.then(() => active && endRef.current?.());
     return () => {
       active = false;
