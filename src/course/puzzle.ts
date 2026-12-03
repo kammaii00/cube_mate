@@ -12,11 +12,11 @@ export type CornerKind = 'dance1' | 'danceMore' | 'bring';
 export type Layer2Kind = 'slide1' | 'slideFront' | 'slideChoose' | 'slideMatch';
 /** 노란 십자 섬: 샌드위치 춤 한 번(막대 → 십자) / 가운데만 노랄 때 십자까지 */
 export type YCrossKind = 'sandwich1' | 'sandwichDot';
-/** 옆 색 섬: 짝꿍 바꾸기 춤 한 번(앞·왼쪽 바꾸기) / 맞춰 보고 잡고 춤 */
+/** 옆 색 섬: 자리 바꾸기 춤 한 번(앞·왼쪽 바꾸기) / 맞춰 보고 잡고 춤 */
 export type SideKind = 'fish1' | 'fishHold';
 export type PuzzleKind = PetalKind | CrossKind | CornerKind | Layer2Kind | YCrossKind | SideKind;
 
-/** 버튼 하나: 한 면 돌리기, 또는 춤 하나를 한 번에 (오른손 춤, 오른쪽·왼쪽 미끄럼틀 춤, 샌드위치 춤, 짝꿍 바꾸기 춤) */
+/** 버튼 하나: 한 면 돌리기, 또는 춤 하나를 한 번에 (오른손 춤, 오른쪽·왼쪽 미끄럼틀 춤, 샌드위치 춤, 자리 바꾸기 춤) */
 export type DanceButton = 'dance' | 'slideR' | 'slideF' | 'sandwich' | 'fish';
 export type PuzzleButton = Move | DanceButton;
 export const DANCE: Move[] = ['R', 'U', "R'", "U'"];
@@ -29,7 +29,7 @@ export const SLIDE_MOVES: Record<'slideR' | 'slideF', Move[]> = {
 /** 샌드위치 춤 (노란 십자 섬): 앞면 기울이기 · 오른손 춤 · 앞면 세우기 = F R U R' U' F' */
 export const SANDWICH: Move[] = ['F', ...DANCE, "F'"];
 
-/** 짝꿍 바꾸기 춤 (옆 색 섬): 올려 · 왼쪽 비켜 · 내려 · 왼쪽 비켜 · 올려 · 왼쪽 두 번 · 내려 · 왼쪽 비켜 = R U R' U R U2 R' U.
+/** 자리 바꾸기 춤 (옆 색 섬): 올려 · 왼쪽 비켜 · 내려 · 왼쪽 비켜 · 올려 · 왼쪽 두 번 · 내려 · 왼쪽 비켜 = R U R' U R U2 R' U.
  * 오른쪽과 뒤의 옆 색은 그대로 두고 앞과 왼쪽 모서리를 바꾼다 */
 export const FISH: Move[] = ['R', 'U', "R'", 'U', 'R', 'U2', "R'", 'U'];
 

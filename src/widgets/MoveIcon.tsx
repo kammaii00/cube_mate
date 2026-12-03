@@ -105,7 +105,7 @@ export function MoveIcon({ move, colors, size = 56 }: Props) {
       <path d={head} fill="#fff" stroke="#fff" strokeWidth="4" strokeLinejoin="round" />
       <path d={line} fill="none" stroke={DARK} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
       <path d={head} fill={DARK} stroke={DARK} strokeWidth="1.5" strokeLinejoin="round" />
-      {/* 두 번 돌리기(예: 짝꿍 바꾸기 춤의 위 줄 두 번)는 오른쪽 아래에 ×2 */}
+      {/* 두 번 돌리기(예: 자리 바꾸기 춤의 위 줄 두 번)는 오른쪽 아래에 ×2 */}
       {turns === 2 && <text x="58" y="58" fontSize="17" fontWeight="900" textAnchor="end" fill={DARK} stroke="#fff" strokeWidth="3.5" paintOrder="stroke">×2</text>}
     </svg>
   );

@@ -1,4 +1,4 @@
-// 꼬마 코스의 마지막 층(노란 십자 뒤): 옆 색 맞추기(짝꿍 바꾸기 춤) → 꼭짓점 자리(왔다갔다 춤) → 꼭짓점 돌리기.
+// 꼬마 코스의 마지막 층(노란 십자 뒤): 옆 색 맞추기(자리 바꾸기 춤) → 꼭짓점 자리(왔다갔다 춤) → 꼭짓점 돌리기.
 // 어려운 공식 대신 아이가 따라 하기 쉬운 규칙만 쓴다: 윗면을 돌려 맞춰 보고, 맞는 조각을 정해진 자리에 두고 춤.
 import { applyMoves, type Move } from '../../core/moves';
 import type { LessonBuilder } from './lesson';
@@ -57,7 +57,7 @@ export function cornerHoldTurn(state: string): Move[] | null {
   return Y_OPTIONS.find((turn) => cornerHomes(applyMoves(state, turn))[0]) ?? null;
 }
 
-// 6단계 옆 색: 윗면을 돌려 맞는 옆을 가장 많게 → 이웃한 두 개면 오른쪽·뒤에 두고 짝꿍 바꾸기 춤, 아니면 아무 데서나 짝꿍 바꾸기 춤
+// 6단계 옆 색: 윗면을 돌려 맞는 옆을 가장 많게 → 이웃한 두 개면 오른쪽·뒤에 두고 자리 바꾸기 춤, 아니면 아무 데서나 자리 바꾸기 춤
 function solveSides(b: LessonBuilder): void {
   b.begin(5, TOP_EDGE_CELLS);
   for (let k = 0; k < 6; k++) {

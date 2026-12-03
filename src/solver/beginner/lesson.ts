@@ -13,7 +13,7 @@ export const FORMULAS = {
   fish: parseAlg("R U R' U R U2 R'"),
   corners: parseAlg("R' F R' B2 R F' R' B2 R2"),
   edges: parseAlg("R U' R U R U R U' R' U' R2"),
-  /** 꼬마 코스 마지막 층: 짝꿍 바꾸기 춤(옆 색 두 개 바꾸기), 왔다갔다 춤(꼭짓점 자리 바꾸기), 꼭짓점 돌리기 */
+  /** 꼬마 코스 마지막 층: 자리 바꾸기 춤(옆 색 두 개 바꾸기), 왔다갔다 춤(꼭짓점 자리 바꾸기), 꼭짓점 돌리기 */
   fishDance: parseAlg("R U R' U R U2 R' U"),
   swing: parseAlg("U R U' L' U R' U' L"),
   twist: parseAlg("R' D' R D"),

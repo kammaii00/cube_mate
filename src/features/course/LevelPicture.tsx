@@ -42,14 +42,14 @@ const PUZZLE_PICTURES: Record<PuzzleKind, Picture> = {
 /** 돌리기 그림의 면 색 (노란색 위로 잡은 큐브: 위 노랑, 앞 초록, 오른쪽 주황) */
 const YELLOW_UP = { U: 'D', F: 'F', R: 'L' } as const;
 
-// 레벨 그림을 고른다 (진짜 연습은 꼭짓점 조각(2층 섬은 모서리 조각, 노란 십자 섬은 노란 모서리 조각) + 🤝 같이 / ✋ 혼자)
+// 레벨 그림을 고른다 (진짜 연습은 꼭짓점 조각(2층 섬은 모서리 조각, 노란 십자 섬은 노란 모서리 조각) + 🔀 같이 / ✋ 혼자)
 function pictureOf(island: number, level: number): Picture {
   const info = ISLANDS[island];
   if (info.kind === 'quiz') return QUIZ_PICTURES[level];
   const puzzle = puzzleOf(info, level);
   if (puzzle) return PUZZLE_PICTURES[puzzle];
   const colors: Face[] = info.stage === 3 ? ['F', 'R'] : info.stage === 4 ? ['D', 'F'] : info.stage === 5 ? ['D', 'R'] : ['U', 'F', 'R'];
-  return { colors, mark: practiceLevel(info, level).together ? '🤝' : '✋' };
+  return { colors, mark: practiceLevel(info, level).together ? '🔀' : '✋' };
 }
 
 
@@ -75,7 +75,7 @@ export function LevelPicture({ island, level, scale = 1 }: Props) {
       {pic.dance && <em>💃</em>}
       {pic.slide && <em>🛝</em>}
       {pic.sandwich && <em>🥪</em>}
-      {pic.fish && <em>🤝</em>}
+      {pic.fish && <em>🔀</em>}
       {pic.mark && <em>{pic.mark}</em>}
     </span>
   );

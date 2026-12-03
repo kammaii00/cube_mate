@@ -17,7 +17,7 @@ export interface BeginnerSolution {
 
 /** 풀이 방법 고르기: oneDance면 1층 꼭짓점을 오른쪽 공식(오른손 춤) 하나만 반복해서 넣는다 (꼬마 코스),
  * fullDaisy면 이미 흰 십자 자리에 있는 조각도 꽃잎으로 올려 꽃을 꼭 완성한다 (꼬마 코스 흰 꽃 섬),
- * kidLast면 노란 십자 뒤를 꼬마 코스 순서(옆 색 짝꿍 바꾸기 춤 → 꼭짓점 자리 → 꼭짓점 돌리기)로 푼다 */
+ * kidLast면 노란 십자 뒤를 꼬마 코스 순서(옆 색 자리 바꾸기 춤 → 꼭짓점 자리 → 꼭짓점 돌리기)로 푼다 */
 export interface BeginnerOptions {
   oneDance?: boolean;
   fullDaisy?: boolean;

@@ -15,7 +15,7 @@ export type GuideWhy =
   | 'shapeTurn' | 'shapeDot' | 'shapeL' | 'shapeLine'
   | 'sideTurn' | 'sideHold' | 'sideSwap' | 'sideAny';
 
-/** 같은 이유로 하는 회전 묶음 (dance면 오른손 춤을 reps번 춘다, slide면 2층 미끄럼틀 춤이나 노란 십자 샌드위치 춤, 옆 색 짝꿍 바꾸기 춤) */
+/** 같은 이유로 하는 회전 묶음 (dance면 오른손 춤을 reps번 춘다, slide면 2층 미끄럼틀 춤이나 노란 십자 샌드위치 춤, 옆 색 자리 바꾸기 춤) */
 export interface GuideChunk {
   why: GuideWhy;
   moves: Move[];
@@ -78,7 +78,7 @@ function splitPetal(start: string, moves: Move[], piece: number[]): GuideChunk[]
 
 /** 노란 십자 단계의 이유: 윗면 돌려 모양 맞추기, 점·꺾인 모양·막대에서 샌드위치 춤 */
 const SHAPE_WHY: Partial<Record<Chunk['why'], GuideWhy>> = { setupShape: 'shapeTurn', shapeDot: 'shapeDot', shapeL: 'shapeL', shapeLine: 'shapeLine' };
-/** 옆 색 단계의 이유: 윗면 돌려 맞춰 보기, 맞는 두 개를 오른쪽·뒤에 잡기, 짝꿍 바꾸기 춤(잡고 / 아무 데서나) */
+/** 옆 색 단계의 이유: 윗면 돌려 맞춰 보기, 맞는 두 개를 오른쪽·뒤에 잡기, 자리 바꾸기 춤(잡고 / 아무 데서나) */
 const SIDE_WHY: Partial<Record<Chunk['why'], GuideWhy>> = { setupSide: 'sideTurn', holdSide: 'sideHold', sideSwap: 'sideSwap', sideAny: 'sideAny' };
 
 // 미션(조각 하나)의 묶음들을 꼬마 코스 묶음으로 바꾼다
@@ -86,7 +86,7 @@ export function guideChunks(start: string, mission: Mission): GuideChunk[] {
   return mission.chunks.flatMap((c): GuideChunk[] => {
     // 노란 십자: 윗면 돌리기와 샌드위치 춤 (조각 하나가 아니라 윗면 모양을 보고 한다)
     if (mission.stage === 4 && SHAPE_WHY[c.why]) return [{ why: SHAPE_WHY[c.why]!, moves: c.moves, dance: false, slide: c.formula === 'cross' ? 'sandwich' : undefined, reps: 1 }];
-    // 옆 색: 윗면 돌리기, 큐브 잡기, 짝꿍 바꾸기 춤 (윗면 모서리 넷을 함께 본다)
+    // 옆 색: 윗면 돌리기, 큐브 잡기, 자리 바꾸기 춤 (윗면 모서리 넷을 함께 본다)
     if (mission.stage === 5 && SIDE_WHY[c.why]) return [{ why: SIDE_WHY[c.why]!, moves: c.moves, dance: false, slide: c.formula === 'fishDance' ? 'fish' : undefined, reps: c.reps ?? 1 }];
     if (c.why === 'petal') return splitPetal(applyMoves(start, movesBefore(mission, c)), c.moves, followAll(mission.piece, movesBefore(mission, c)));
     const why = SAME[c.why] ?? 'petalMove';
