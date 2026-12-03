@@ -1,7 +1,7 @@
 // 꼬마 코스 기록: 레벨마다 성공한 횟수, 이어서 하는 큐브 판, 출석·성공 기록을 이 기기(localStorage)에만 저장한다
 import { applyMoves, parseAlg } from '../core/moves';
 import { freshHistory, logSuccess, readHistory, type History, type HistoryKind } from './history';
-import { ISLANDS, PASS_WINS, WINS_PER_LEVEL, isQuick } from './skills';
+import { COURSE_ISLAND_COUNT, ISLANDS, PASS_WINS, STARS_PER_ISLAND, STAR_FROM_RUN, WINS_PER_LEVEL, isQuick } from './skills';
 
 const STORAGE_KEY = 'cube-mate-course2';
 /** 저장 모양 번호: 3부터 섬마다 진짜 큐브 레벨이 하나다 (예전: 같이 해 보기·혼자 해 보기 두 레벨) */
@@ -25,13 +25,17 @@ export interface CourseData {
   /** 소개를 본 레벨들 (섬 × 10 + 레벨, 레벨에 처음 들어갈 때 한 번 보여 준다) */
   intro: number[];
   run: CourseRun | null;
+  /** 끝낸 판 수 (첫 판 = 모든 섬을 같이 완주, 둘째 판 = 혼자 완주) */
+  finished: number;
+  /** cubeStars[섬] = 큐브를 혼자 통과해 모은 섬 별 (셋째 판부터, 최대 STARS_PER_ISLAND) */
+  cubeStars: number[];
   /** 출석·성공 기록 (나중에 연속 출석·랭킹 포인트용) */
   history: History;
 }
 
 // 처음 기록 (성공 0번)
 function fresh(): CourseData {
-  return { wins: ISLANDS.map((i) => i.levels.map(() => 0)), intro: [], run: null, history: freshHistory() };
+  return { wins: ISLANDS.map((i) => i.levels.map(() => 0)), intro: [], run: null, finished: 0, cubeStars: ISLANDS.map(() => 0), history: freshHistory() };
 }
 
 // 옛 기록 한 줄(섬 하나)을 지금 레벨 모양에 맞춘다.
@@ -61,6 +65,8 @@ export function loadCourse(): CourseData {
     if (Array.isArray(raw.wins)) base.wins = base.wins.map((row, i) => migrateRow(row, Array.isArray(raw.wins[i]) ? raw.wins[i] : [], i, version));
     if (Array.isArray(raw.intro)) base.intro = raw.intro.filter((n: unknown) => typeof n === 'number');
     base.run = readRun(raw.run);
+    base.finished = Math.max(0, Math.floor(Number(raw.finished) || 0));
+    if (Array.isArray(raw.cubeStars)) base.cubeStars = base.cubeStars.map((_, i) => Math.min(STARS_PER_ISLAND, Math.max(0, Math.floor(Number(raw.cubeStars[i]) || 0))));
     base.history = readHistory(raw.history);
     return base;
   } catch {
@@ -137,7 +143,10 @@ export function recordWin(data: CourseData, island: number, level: number, count
   const rescued = !wasDone && islandDone({ ...data, wins }, island);
   const kinds: HistoryKind[] = [...(quick && passed ? ['pass' as const] : []), ...(quick ? [] : ['cube' as const]), ...(rescued ? ['clear' as const] : [])];
   const history = counted || !quick ? logSuccess(data.history, kinds, island, level, helped) : data.history;
-  const next = { ...data, wins, history };
+  // 별: 셋째 판부터, 큐브를 큐비 도움 없이 통과했고 이 판에서 아직 이 섬 별을 못 받았을 때 (판마다 섬 별 하나)
+  const earned = !quick && counted && !helped && data.finished >= STAR_FROM_RUN - 1 && data.cubeStars[island] < Math.min(STARS_PER_ISLAND, data.finished - 1);
+  const cubeStars = earned ? data.cubeStars.map((n, i) => (i === island ? n + 1 : n)) : data.cubeStars;
+  const next = { ...data, wins, history, cubeStars };
   saveCourse(next);
   return { data: next, passed, rescued };
 }
@@ -151,7 +160,9 @@ export function greenFront(state: string): string {
 
 // 섬을 끝낸 큐브 모양을 기억해 둔다 (다음 섬에서 다시 섞지 않고 이어 간다)
 export function saveRun(data: CourseData, island: number, state: string, time: number = Date.now()): CourseData {
-  const next = { ...data, run: { island, state: greenFront(state), at: time } };
+  // 마지막 섬까지 끝냈으면 한 판 완주: 판 수를 올리고 이어 갈 큐브는 비운다
+  const done = island >= COURSE_ISLAND_COUNT;
+  const next = done ? { ...data, run: null, finished: data.finished + 1 } : { ...data, run: { island, state: greenFront(state), at: time } };
   saveCourse(next);
   return next;
 }

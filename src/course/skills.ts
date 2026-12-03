@@ -102,5 +102,12 @@ export function isQuick(island: Island, level: number): boolean {
 /** 한 레벨에서 별을 받으려면 성공해야 하는 횟수 (퀴즈·화면 연습은 처음에 맞힌 문제. 진짜 큐브 레벨 별은 나중에 혼자 판에서) */
 export const WINS_PER_LEVEL = 3;
 
+/** 섬 하나에 모을 수 있는 별 (진짜 큐브를 큐비 도움 없이 혼자 통과한 판마다 하나) */
+export const STARS_PER_ISLAND = 3;
+/** 별은 셋째 판부터 모은다 (첫 판 = 같이 완주, 둘째 판 = 혼자 완주) */
+export const STAR_FROM_RUN = 3;
+/** 코스 전체 섬 수: 지도에 '준비 중'으로 보이는 섬까지 합친 수 (CourseMap의 SOON과 같이 고친다). 마지막 섬을 끝내면 한 판 완주 */
+export const COURSE_ISLAND_COUNT = 8;
+
 /** 다음 레벨·다음 섬으로 넘어가려면 성공해야 하는 횟수 (별은 그 뒤에 모은다) */
 export const PASS_WINS = 1;

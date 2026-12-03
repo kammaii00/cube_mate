@@ -15,7 +15,7 @@ export interface Spot {
   topic: Topic;
   state: SpotState;
   friend: { shape: FriendShape; colors: Face[] };
-  /** 받은 별 / 레벨 수 (준비 중 섬은 0) */
+  /** 받은 섬 별 / 모을 수 있는 별 (셋째 판 전과 준비 중 섬은 total 0 = 별 줄 없음) */
   stars: number;
   total: number;
   /** 이름 아래 작은 글 (잠김·준비 중 안내) */
@@ -24,6 +24,9 @@ export interface Spot {
   level?: string;
   onTap: () => void;
 }
+
+/** 갇힌 친구 앞 쇠창살 개수: 섬을 다 깨야 한꺼번에 사라진다 (레슨마다 하나씩 빠지지 않는다) */
+const CAGE_BARS = 3;
 
 /** 지도 그림의 폭 (viewBox 단위) */
 export const MAP_W = 390;
@@ -82,7 +85,7 @@ export function SeaIsland({ spot, x, y, boat, outfit }: Props) {
           {spot.state === 'soon' ? (
             <Friend shape="center" colors={['U']} look="hidden" bars={3} cagedHidden size={60} />
           ) : (
-            <Friend shape={shape} colors={colors} look={spot.state === 'free' ? 'free' : 'caged'} bars={spot.total - spot.stars} size={64} />
+            <Friend shape={shape} colors={colors} look={spot.state === 'free' ? 'free' : 'caged'} bars={CAGE_BARS} size={64} />
           )}
         </g>
         {spot.state === 'fog' && (

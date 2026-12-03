@@ -5,7 +5,7 @@ import { applyMoves, flipUpsideDown, parseAlg } from '../src/core/moves';
 import { randomState } from '../src/core/scramble';
 import { dayOf, freshHistory, logSuccess, streakOf } from '../src/course/history';
 import { greenFront, islandDone, islandOpen, levelPassed, loadCourse, recordWin, runFor, saveRun } from '../src/course/progress';
-import { ISLANDS } from '../src/course/skills';
+import { COURSE_ISLAND_COUNT, ISLANDS } from '../src/course/skills';
 
 const KEY = 'cube-mate-course2';
 const DAY = 24 * 60 * 60 * 1000;
@@ -116,5 +116,35 @@ describe('출석 기록', () => {
     h = logSuccess(h, ['cube'], 1, 3, false, now);
     expect(streakOf(h, now)).toBe(3);
     expect(streakOf(h, now + 2 * DAY)).toBe(0);
+  });
+});
+
+describe('섬 별과 판', () => {
+  const cube = ISLANDS[1].levels.length - 1;
+  // 판 수를 정해 둔 기록을 만든다
+  function withFinished(finished: number) {
+    localStorage.setItem(KEY, JSON.stringify({ v: 3, finished, wins: [[3, 3, 3], [3, 3, 3, 0]] }));
+    return loadCourse();
+  }
+
+  it('첫 판·둘째 판에는 별이 없고, 셋째 판부터 큐비 도움 없이 큐브를 통과하면 섬 별이 하나 붙는다', () => {
+    expect(recordWin(withFinished(0), 1, cube, true, false).data.cubeStars[1]).toBe(0);
+    expect(recordWin(withFinished(1), 1, cube, true, false).data.cubeStars[1]).toBe(0);
+    expect(recordWin(withFinished(2), 1, cube, true, true).data.cubeStars[1]).toBe(0);
+    const third = recordWin(withFinished(2), 1, cube, true, false).data;
+    expect(third.cubeStars[1]).toBe(1);
+    // 같은 판에서 또 해도 별은 더 늘지 않고, 저장된 기록에도 남는다
+    expect(recordWin(third, 1, cube, true, false).data.cubeStars[1]).toBe(1);
+    expect(loadCourse().cubeStars[1]).toBe(1);
+  });
+
+  it('별은 섬마다 최대 3개, 마지막 섬을 끝내면 한 판이 끝나고 이어 갈 큐브는 비워진다', () => {
+    let data = withFinished(7);
+    for (let n = 0; n < 5; n++) data = recordWin(data, 1, cube, true, false).data;
+    expect(data.cubeStars[1]).toBe(3);
+    const done = saveRun(withFinished(0), COURSE_ISLAND_COUNT, randomState());
+    expect(done.finished).toBe(1);
+    expect(done.run).toBeNull();
+    expect(saveRun(withFinished(0), 3, randomState()).finished).toBe(0);
   });
 });

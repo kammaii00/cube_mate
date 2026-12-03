@@ -1,8 +1,8 @@
 // 섬 지도(바다 지도): 위는 하늘, 아래는 바다인 한 장면(배경은 CourseScreen의 useSeaBackground). 모두 같은 모양의 섬들을 지그재그 뱃길로 잇는다. 섬 옆 팻말엔 배우는 모양, 지금 할 섬 옆엔 큐비 배.
 // 잠긴 섬은 안개에 가리고, 아직 만들지 않은 다음 섬은 흑백 '준비 중'으로 미리 보여 준다. 열린 섬을 누르면 문제를 시작한다
 import { useEffect, useRef } from 'react';
-import { islandDone, islandOpen, passedCount, currentLevel, type CourseData } from '../../course/progress';
-import { ISLANDS } from '../../course/skills';
+import { islandDone, islandOpen, currentLevel, type CourseData } from '../../course/progress';
+import { ISLANDS, STARS_PER_ISLAND, STAR_FROM_RUN } from '../../course/skills';
 import { useI18n, type MessageKey } from '../../i18n';
 import { boardsDone, loadRewards } from '../../rewards/store';
 import { outfitFor } from '../../widgets/outfits';
@@ -57,8 +57,9 @@ export function CourseMap({ data, onPick, onLocked, onSoon }: Props) {
         topic: ISLAND_TOPICS[island.id],
         state: done ? 'free' : open ? 'now' : 'fog',
         friend: island.friend,
-        stars: passedCount(data, island.id),
-        total: island.levels.length,
+        // 섬 별은 셋째 판부터 보인다 (그 전에는 별 줄 없음)
+        stars: data.cubeStars[island.id] ?? 0,
+        total: data.finished >= STAR_FROM_RUN - 1 ? STARS_PER_ISLAND : 0,
         note: open ? undefined : t('courseLocked'),
         level: open && !done ? levelName(island.id, currentLevel(data, island.id), t) : undefined,
         onTap: () => (open ? onPick(island.id) : onLocked()),
