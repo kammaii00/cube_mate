@@ -42,6 +42,8 @@ interface Props {
   goal?: GoalCard;
   /** 마지막 회전까지 따라 했을 때 */
   onDone: () => void;
+  /** 따라 하다 실수했을 때 (지금 큐브 모습을 다시 보여 주고 큐비가 이어서 한다). 없으면 버튼이 없다 */
+  onLost?: () => void;
 }
 
 // 회전 하나를 안내하는 음성 이름 (빨리 맞추기와 같은 녹음, 큐브 통째로 돌리기는 녹음이 없다)
@@ -74,7 +76,7 @@ function centersOf(state: string): { U: Face; F: Face; R: Face } {
 }
 
 // 목표를 보여 준 뒤 회전을 하나씩 보여 주고, 다음/이전/다시 보기로 넘긴다
-export function MovePlayer({ start, moves, intro, stepLabel, chunks, goal, onDone }: Props) {
+export function MovePlayer({ start, moves, intro, stepLabel, chunks, goal, onDone, onLost }: Props) {
   const { t } = useI18n();
   const say = useSay();
   const states = useMemo(() => statesAlong(start, moves), [start, moves]);
@@ -193,7 +195,7 @@ export function MovePlayer({ start, moves, intro, stepLabel, chunks, goal, onDon
       </Bubble>
       <button className="btn primary big" style={{ visibility: finished ? 'visible' : 'hidden' }} disabled={!finished} onClick={() => goTo(step + 1)}>{t('guideNext')} ▶</button>
       <div className="row">
-        <button className="btn small" disabled={step === 0} onClick={() => goTo(step - 1)}>◀ {t('guidePrev')}</button>
+        {onLost && <button className="btn small" onClick={onLost}>{t('guideLost')}</button>}
         <button className="btn small" onClick={() => goTo(step - pos)}>↻ {t('guideReplay')}</button>
       </div>
     </>

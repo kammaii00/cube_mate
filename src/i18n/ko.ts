@@ -89,6 +89,7 @@ export const ko = {
   guideStart: '시작!',
   guideStep: '{i} / {n}',
   guidePrev: '뒤로',
+  guideLost: '😵 실수했어',
   guideNext: '돌렸어!',
   guideReplay: '다시 보기',
   guideFinish: '다 했어!',

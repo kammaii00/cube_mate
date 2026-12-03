@@ -89,6 +89,7 @@ export const en: Messages = {
   guideStart: 'Start!',
   guideStep: '{i} / {n}',
   guidePrev: 'Back',
+  guideLost: '😵 I made a mistake',
   guideNext: 'Done it!',
   guideReplay: 'Replay',
   guideFinish: 'All done!',
