@@ -33,7 +33,7 @@ html.at-sea body { background: #8fd6f5 url("data:image/svg+xml,%3Csvg xmlns='htt
 .rescue-friend { display: flex; justify-content: center; animation: win-pop 0.7s ease-out; }
 
 /* 홈 화면의 구한 친구들 */
-.home-friends { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
+.home-friends { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; }
 
 /* 조각 알기 퀴즈 */
 .quiz-ask { display: flex; align-items: center; gap: 8px; }
@@ -111,6 +111,11 @@ html.at-sea body { background: #8fd6f5 url("data:image/svg+xml,%3Csvg xmlns='htt
 .dance-step.done { opacity: 0.8; gap: 0; justify-content: flex-start; }
 .dance-step.now { opacity: 1; border-color: var(--ink); background: #fff4b8; animation: btn-glow 1s ease-in-out infinite; }
 .dance-round { font: 400 13px var(--display); color: var(--ink); }
+/* 8동작 춤(미끄럼틀·자리 바꾸기·빙글빙글)은 4박자씩 두 줄 */
+.dance-strip.eight { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; align-items: start; }
+.dance-strip.eight .dance-step { padding: 2px 0; }
+.dance-strip.eight .dance-step small { white-space: nowrap; font-size: 11px; letter-spacing: -0.3px; }
+.dance-strip.eight .dance-round { grid-column: 1 / -1; text-align: center; }
 /* 단계 제목: 새 단계 전에 가운데에 크게 떴다가 사라진다 */
 @keyframes title-pop { 0% { transform: scale(0.5); opacity: 0; } 65% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
 .level-title { flex: 1; min-height: 62dvh; width: 100%; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; color: var(--ink); transition: opacity 0.35s ease, transform 0.35s ease; }
@@ -176,3 +181,9 @@ html.at-sea body { background: #8fd6f5 url("data:image/svg+xml,%3Csvg xmlns='htt
 
 /* 옆 색 섬 규칙 연습: 위 줄 ←·→, 큐브 돌리기 ←·→ 네 버튼 아래에 자리 바꾸기 춤 버튼 한 줄 */
 .move-grid.n5 .move-btn.dance { grid-column: 1 / -1; }
+
+/* 코스 완주 인증서 */
+.certificate { border: 4px double #e6a700; border-radius: 16px; background: #fff8df; color: #1b2440; padding: 12px; margin: 8px 0; text-align: center; }
+.certificate strong { font-size: 20px; }
+.certificate p { margin: 8px 0; }
+.cert-friends { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }

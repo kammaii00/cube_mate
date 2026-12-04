@@ -1,12 +1,11 @@
-// 진짜 섞은 큐브 연습(흰 꽃·흰 십자·1층·2층·노란 십자·옆 색): 마구 섞기 → 같이 해 보기면 (앞 섬 단계는 먼저 혼자 만들고) 큐비한테 보여 주고
+// 진짜 섞은 큐브 연습(흰 꽃·흰 십자·1층·2층·노란 십자·옆 색·세 색 조각·완성): 마구 섞기 → 같이 해 보기면 (앞 섬 단계는 먼저 혼자 만들고) 큐비한테 보여 주고
 // 조각마다 같이, 혼자 해 보기면 혼자 하기(막히면 보여 주고 한 조각 같이 하기) → 한 면 확인 → (옆 색 확인).
 // 앞 섬에서 끝낸 큐브 모양(from)이 있으면 다시 섞지 않고 "네 큐브도 이렇게 생겼어?"만 묻고 그 큐브로 이어 간다
 import { useEffect, useMemo, useState } from 'react';
-import { SOLVED, emptyState } from '../../core/faces';
-import { applyMoves, flipUpsideDown, parseAlg } from '../../core/moves';
+import { emptyState } from '../../core/faces';
+import { applyMoves, flipUpsideDown } from '../../core/moves';
 import { CheckPrompt } from '../guide/CheckPrompt';
-import { PIECES } from '../../course/pieces';
-import { SIDE_CELLS } from '../../course/sides';
+import { mixStep, mixedState } from '../../course/lastTwist';
 import { countProblems } from '../../core/validate';
 import { betweenView, checkCenter, checkFace, remainingPieces, sameStage, type GuideStep } from '../../course/practice';
 import { useI18n, type MessageKey } from '../../i18n';
@@ -14,26 +13,22 @@ import { Cube3D } from '../../render/Cube3D';
 import { solveLearn } from '../../solver/solverClient';
 import { useSay } from '../../voice/voice';
 import { Bubble } from '../../widgets/Bubble';
-import { stagePicture } from '../learn/frames';
 import { EditScreen } from '../edit/EditScreen';
 import { ScanScreen } from '../scan/ScanScreen';
 import { FaceCheck } from './FaceCheck';
 import { IslandTitle } from './IslandTitle';
+import { YELLOW_UP, goalPicture } from './goalPicture';
 import { goalCard } from './guideText';
+import { LuckyCard } from './LuckyCard';
 import { MovePlayer } from './MovePlayer';
 import { PieceIntro, type SlideId } from './PieceIntro';
 import { BeforeCard, NotYetCard, StageDoneCard } from './StageCards';
 import { SoundToggle } from '../../widgets/SoundToggle';
 
-/** 노란색이 위인 다 맞춘 큐브 (잡는 법 그림) */
-const YELLOW_UP = flipUpsideDown(SOLVED);
-/** 흰 꽃 그림: 노란 위 큐브에서 앞·뒤·오른쪽·왼쪽을 두 번씩 돌리면 흰 십자가 위로 올라와 꽃이 된다 */
-const DAISY = applyMoves(YELLOW_UP, parseAlg('F2 R2 B2 L2'));
-
 interface Props {
   /** 섬 번호 (제목·문구용) */
   island: number;
-  /** 초보자 풀이 단계 (0 흰 꽃, 1 흰 십자, 2 1층, 3 2층) */
+  /** 초보자 풀이 단계 (0 흰 꽃, 1 흰 십자, 2 1층, 3 2층, 4 노란 십자, 5 옆 색, 6 세 색 조각 자리, 7 완성) */
   stage: number;
   /** 혼자 해 보기 레벨이면 true. false(같이 해 보기)면 섞은 뒤 바로 보여 주고 조각마다 큐비가 이끈다 */
   alone: boolean;
@@ -46,22 +41,9 @@ interface Props {
   onBack: () => void;
 }
 
-type Phase = 'same' | 'mix' | 'before' | 'notYet' | 'stageGo' | 'work' | 'review' | 'scan' | 'paint' | 'thinking' | 'hold' | 'guide' | 'between' | 'face' | 'sides';
+type Phase = 'same' | 'mix' | 'before' | 'notYet' | 'stageGo' | 'work' | 'review' | 'scan' | 'paint' | 'thinking' | 'hold' | 'guide' | 'between' | 'lucky' | 'mixing' | 'face' | 'sides';
 /** 같이 해 보기에서 보여 주는 까닭: 앞 단계를 혼자 다 만들었는지 확인(check), 앞 단계부터 같이 만들기(help) */
 type Ask = 'check' | 'help' | null;
-
-/** 노란 위 큐브의 윗면 꼭짓점 칸들 (노란 십자 그림에서는 아직 신경 쓰지 않아 회색) */
-const TOP_CORNER_CELLS = new Set(PIECES.filter((p) => p.length === 3 && p.some((i) => i < 9)).flat());
-
-// 목표 그림: 흰 꽃은 꽃 모양, 십자·1층은 뒤집어 아래쪽(흰 면)을 본 모습, 노란 십자는 윗면 꼭짓점을 회색으로,
-// 옆 색은 노란 십자 그림에 십자 조각의 옆 칸까지 밝게
-function goalPicture(stage: number) {
-  if (stage === 0) return { state: DAISY, highlight: [1, 3, 4, 5, 7, 13, 22], flipped: false };
-  const picture = stagePicture(Math.min(stage, 4), YELLOW_UP);
-  if (stage < 4) return picture;
-  const state = [...picture.state].map((c, i) => (TOP_CORNER_CELLS.has(i) ? 'X' : c)).join('');
-  return { ...picture, state, highlight: stage === 5 ? [...picture.highlight, ...SIDE_CELLS] : picture.highlight };
-}
 
 // 연습 한 번을 처음부터 끝까지 진행한다
 export function PracticeScreen({ island, stage, alone, review, from, onWin, onBack }: Props) {
@@ -88,11 +70,14 @@ export function PracticeScreen({ island, stage, alone, review, from, onWin, onBa
   const [stageDone, setStageDone] = useState<{ done: number; next: 'hold' | 'guide' } | null>(null);
   /** 끝난 큐브 모양 (보여 준 큐브가 이미 이번 단계까지 돼 있었을 때) */
   const [end, setEnd] = useState<string | undefined>(undefined);
+  /** 완성 섬에서 큐브가 이미 다 맞아 있었을 때, 꼭짓점을 일부러 돌려 놓는 안내 */
+  const [mix, setMix] = useState<GuideStep | null>(null);
   const goal = useMemo(() => goalPicture(stage), [stage]);
   const prev = useMemo(() => goalPicture(Math.max(stage - 1, 0)), [stage]);
   /** 옆 색 확인 문구 (2층·노란 십자는 옆 두 줄: 노란 십자를 만들어도 1·2층이 그대로인지, 옆 색 섬은 윗줄 옆 색까지) */
-  const sides: MessageKey = stage === 5 ? 'practiceSides5' : stage >= 3 ? 'practiceSides3' : 'practiceSides';
-  const sidesFix: MessageKey = stage === 5 ? 'practiceSidesFix5' : stage >= 3 ? 'practiceSidesFix3' : 'practiceSidesFix';
+  const sidesOf = stage >= 5 ? String(stage) : stage >= 3 ? '3' : '';
+  const sides = `practiceSides${sidesOf}` as MessageKey;
+  const sidesFix = `practiceSidesFix${sidesOf}` as MessageKey;
   /** 같이 해 보기에서 혼자 만들 앞 단계가 있는지 (흰 십자·1층·2층 섬) */
   const first = !alone && stage > 0;
   /** 큐비한테 보여 주기에서 돌아갈 곳 */
@@ -134,6 +119,12 @@ export function PracticeScreen({ island, stage, alone, review, from, onWin, onBa
     const solution = await solveLearn(state, { oneDance: true, fullDaisy, kidLast: true }).catch(() => null);
     if (!solution) return scanFailed();
     const left = remainingPieces(solution, stage);
+    // 완성 섬을 같이 하는데 벌써 다 맞아 있으면: 축하하고 꼭짓점을 돌려 놓은 뒤 마지막 춤을 같이 한다
+    if (!left.length && stage === 7 && !alone) {
+      setHelped(true);
+      setMix(mixStep(solution.start));
+      return setPhase('lucky');
+    }
     if (!left.length) {
       setEnd(state);
       setNote({ key: 'practiceAlready' });
@@ -156,6 +147,18 @@ export function PracticeScreen({ island, stage, alone, review, from, onWin, onBa
     }
     say('practiceScanFail');
     setPhase('scan');
+  }
+
+  // 일부러 돌려 놓기를 다 따라 했으면: 그 모양의 풀이를 찾아, 다시 잡지 않고 바로 마지막 춤을 같이 한다
+  async function mixed() {
+    if (!mix) return;
+    setPhase('thinking');
+    const solution = await solveLearn(flipUpsideDown(mixedState(mix)), { oneDance: true, kidLast: true }).catch(() => null);
+    if (!solution) return scanFailed();
+    say('mixDone');
+    setPieces(remainingPieces(solution, stage));
+    setIndex(0);
+    setPhase('guide');
   }
 
   // 한 단계를 끝냈을 때: "흰 꽃 완성! 이제 …" 하고 축하한 뒤 다음 단계로 간다
@@ -282,6 +285,10 @@ export function PracticeScreen({ island, stage, alone, review, from, onWin, onBa
           onDone={guided}
           onLost={() => show('help', 'guide')}
         />
+      )}
+      {phase === 'lucky' && mix && <LuckyCard state={mix.start} onGo={() => setPhase('mixing')} />}
+      {phase === 'mixing' && mix && (
+        <MovePlayer key="mix" start={mix.start} moves={mix.moves} chunks={mix.chunks} intro="luckyGuide" stepLabel="courseGuideStep" onDone={mixed} onLost={() => show('help', 'mixing')} />
       )}
       {phase === 'between' && pieces[index + 1] && (
         <>

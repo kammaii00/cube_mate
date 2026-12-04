@@ -6,7 +6,7 @@ import { ISLANDS, practiceLevel, puzzleOf } from '../../course/skills';
 import { MoveIcon } from '../../widgets/MoveIcon';
 import { PieceIcon } from '../../widgets/PieceIcon';
 
-/** 레벨 그림 한 장: 조각 그림(점선 빈자리 가능) 또는 돌리기 그림들, 오른손 춤(💃)·미끄럼틀 춤(🛝)·샌드위치 춤(🥪), 옆에 붙는 표시 */
+/** 레벨 그림 한 장: 조각 그림(점선 빈자리 가능) 또는 돌리기 그림들, 오른손 춤(💃)·미끄럼틀 춤(🛝)·샌드위치 춤(🥪)·자리 바꾸기(🔀)·빙글빙글(🎠)·도리도리(🌀), 옆에 붙는 표시 */
 interface Picture {
   colors?: Face[];
   slot?: boolean;
@@ -15,6 +15,8 @@ interface Picture {
   slide?: boolean;
   sandwich?: boolean;
   fish?: boolean;
+  swing?: boolean;
+  twist?: boolean;
   mark?: string;
 }
 /** 퀴즈: 찾기는 조각만, 집 찾기는 점선 빈자리 */
@@ -38,6 +40,12 @@ const PUZZLE_PICTURES: Record<PuzzleKind, Picture> = {
   sandwichDot: { colors: ['D'], sandwich: true, mark: '🔁' },
   fish1: { colors: ['D', 'R'], fish: true },
   fishHold: { moves: ['U'], fish: true },
+  spotFind: { colors: ['D', 'F', 'R'], mark: '🔍' },
+  swing1: { colors: ['D', 'F', 'R'], swing: true },
+  swingHold: { moves: ['y'], swing: true },
+  twist1: { colors: ['D', 'B', 'R'], twist: true },
+  twistUp: { colors: ['D', 'B', 'R'], twist: true, mark: '🔁' },
+  twistNext: { moves: ['U'], twist: true },
 };
 /** 돌리기 그림의 면 색 (노란색 위로 잡은 큐브: 위 노랑, 앞 초록, 오른쪽 주황) */
 const YELLOW_UP = { U: 'D', F: 'F', R: 'L' } as const;
@@ -48,7 +56,7 @@ function pictureOf(island: number, level: number): Picture {
   if (info.kind === 'quiz') return QUIZ_PICTURES[level];
   const puzzle = puzzleOf(info, level);
   if (puzzle) return PUZZLE_PICTURES[puzzle];
-  const colors: Face[] = info.stage === 3 ? ['F', 'R'] : info.stage === 4 ? ['D', 'F'] : info.stage === 5 ? ['D', 'R'] : ['U', 'F', 'R'];
+  const colors: Face[] = info.stage === 3 ? ['F', 'R'] : info.stage === 4 ? ['D', 'F'] : info.stage === 5 ? ['D', 'R'] : info.stage === 6 ? ['D', 'F', 'R'] : info.stage === 7 ? ['D', 'B', 'R'] : ['U', 'F', 'R'];
   return { colors, mark: practiceLevel(info, level).together ? '🔀' : '✋' };
 }
 
@@ -70,12 +78,14 @@ export function LevelPicture({ island, level, scale = 1 }: Props) {
       {pic.moves ? (
         pic.moves.map((m) => <MoveIcon key={m} move={m} colors={YELLOW_UP} size={pic.moves!.length > 1 ? small : big} />)
       ) : (
-        <PieceIcon colors={pic.colors ?? []} size={pic.dance || pic.slide || pic.sandwich || pic.fish ? small : big} empty={pic.slot} />
+        <PieceIcon colors={pic.colors ?? []} size={pic.dance || pic.slide || pic.sandwich || pic.fish || pic.swing || pic.twist ? small : big} empty={pic.slot} />
       )}
       {pic.dance && <em>💃</em>}
       {pic.slide && <em>🛝</em>}
       {pic.sandwich && <em>🥪</em>}
       {pic.fish && <em>🔀</em>}
+      {pic.swing && <em>🎠</em>}
+      {pic.twist && <em>🌀</em>}
       {pic.mark && <em>{pic.mark}</em>}
     </span>
   );

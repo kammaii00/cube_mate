@@ -7,6 +7,8 @@ import { courseEn } from './courseEn';
 import { layer2En } from './layer2En';
 import { ycrossEn } from './ycrossEn';
 import { sideEn } from './sideEn';
+import { spotEn } from './spotEn';
+import { twistEn } from './twistEn';
 
 export const en: Messages = {
   ...lessonEn,
@@ -16,6 +18,8 @@ export const en: Messages = {
   ...layer2En,
   ...ycrossEn,
   ...sideEn,
+  ...spotEn,
+  ...twistEn,
   appName: 'Cube Mate',
   cubiTapHint: 'Tap Cubi!',
   voiceOff: "Turn off Cubi's voice",
@@ -86,7 +90,7 @@ export const en: Messages = {
   errSolver: 'Could not find a way. Please check the colors again.',
   alreadySolved: 'This cube is already solved!',
   guideHoldTitle: 'Hold your cube like this',
-  guideHold: 'White on top, green and red facing you. Keep it this way until the end!',
+  guideHold: 'Hold the cube with white to the sky, and green and red looking at you! Keep it this way to the end!',
   guideTotal: 'Just {n} turns to go!',
   guideStart: 'Start!',
   guideStep: '{i} / {n}',
@@ -97,7 +101,7 @@ export const en: Messages = {
   guideFinish: 'All done!',
   guideAuto: 'Go on automatically',
   guideWatch: 'Turn the bright row the way the arrow points',
-  guideKeep: 'Remember: white on top, green and red facing you!',
+  guideKeep: "Don't forget: white to the sky, green and red looking at me!",
   mvU: 'Top row to the left', mvU3: 'Top row to the right', mvU2: 'Top row twice (half turn)',
   mvD: 'Bottom row to the right', mvD3: 'Bottom row to the left', mvD2: 'Bottom row twice (half turn)',
   mvR: 'Right column up', mvR3: 'Right column down', mvR2: 'Right column twice (half turn)',

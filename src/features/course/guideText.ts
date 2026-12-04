@@ -20,6 +20,10 @@ export function goalCard(step: GuideStep): GoalCard {
   if (step.stage === 4) return { view, text: 'courseGoal4', label: 'pointEdge' };
   // 옆 색: 노란 십자 조각 넷의 옆 색을 아래 가운데와
   if (step.stage === 5) return { view, text: 'courseGoal5', label: 'pointEdge' };
+  // 세 색 조각: 윗면 꼭짓점 넷을 제자리로
+  if (step.stage === 6) return { view, text: 'courseGoal6', label: 'pointCorner' };
+  // 완성: 노란 꼭짓점들이 위를 보게
+  if (step.stage === 7) return { view, text: 'courseGoal7', label: 'pointCorner' };
   // 2층: 노란색이 없는 모서리 하나를 2층 자리에
   if (step.stage === 3) return { view, text: view.stuck ? 'courseGoalStuck3' : 'courseGoal3', label: 'pointEdge' };
   const label: MessageKey = view.side ? (`pointPetal${view.side}` as MessageKey) : step.stage === 2 ? 'pointCorner' : 'pointPetal';
@@ -61,6 +65,14 @@ const WHY: Record<GuideWhy, { key: MessageKey; slide?: SlideId }> = {
   sideHold: { key: 'courseWhySideHold', slide: 'sdHold' },
   sideSwap: { key: 'courseWhySideSwap', slide: 'sdFish' },
   sideAny: { key: 'courseWhySideAny', slide: 'sdAny' },
+  spotHold: { key: 'courseWhySpotHold', slide: 'csHold' },
+  spotSwing: { key: 'courseWhySpotSwing', slide: 'csSwing' },
+  spotAny: { key: 'courseWhySpotAny', slide: 'csAny' },
+  twistBring: { key: 'courseWhyTwistBring', slide: 'twNext' },
+  twistDance: { key: 'courseWhyTwistDance', slide: 'twDance' },
+  twistLast: { key: 'courseWhyTwistLast' },
+  mixDance: { key: 'courseWhyMixDance', slide: 'twDance' },
+  mixTurn: { key: 'courseWhyMixTurn' },
 };
 
 /** 소개 장면의 이름 (화면 연습 레벨 이름과 같다) */
@@ -72,6 +84,8 @@ const SLIDE_NAME: Partial<Record<SlideId, MessageKey>> = {
   pairCall: 'pairCallLabel', pairDown: 'pairDownLabel', pairCallFront: 'pairCallLabel', pairDownFront: 'pairDownLabel',
   ycSandwich: 'coursePuzzle_sandwich1', ycDot: 'coursePuzzle_sandwichDot',
   sdFish: 'coursePuzzle_fish1', sdHold: 'coursePuzzle_fishHold', sdAny: 'coursePuzzle_fishHold',
+  csSwing: 'coursePuzzle_swing1', csHold: 'coursePuzzle_swingHold', csAny: 'coursePuzzle_swingHold',
+  twDance: 'coursePuzzle_twist1', twNext: 'coursePuzzle_twistNext',
 };
 
 // 묶음 하나의 이유 문구 키

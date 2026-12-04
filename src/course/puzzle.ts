@@ -14,10 +14,16 @@ export type Layer2Kind = 'slide1' | 'slideFront' | 'slideChoose' | 'slideMatch';
 export type YCrossKind = 'sandwich1' | 'sandwichDot';
 /** 옆 색 섬: 자리 바꾸기 춤 한 번(앞·왼쪽 바꾸기) / 맞춰 보고 잡고 춤 */
 export type SideKind = 'fish1' | 'fishHold';
-export type PuzzleKind = PetalKind | CrossKind | CornerKind | Layer2Kind | YCrossKind | SideKind;
+/** 세 색 조각 섬: 제자리 조각 찾기(누르기) / 빙글빙글 춤 한 번 / 제자리 조각을 잡고 춤 */
+export type SpotKind = 'spotFind' | 'swing1' | 'swingHold';
+/** 완성 섬: 도리도리 춤 한 동작씩 / 노란색이 위를 볼 때까지 / 다음 꼭짓점 데려와 끝까지 */
+export type TwistKind = 'twist1' | 'twistUp' | 'twistNext';
+export type PuzzleKind = PetalKind | CrossKind | CornerKind | Layer2Kind | YCrossKind | SideKind | SpotKind | TwistKind;
+/** 돌리기 버튼으로 푸는 화면 연습 (제자리 조각 찾기는 큐브를 눌러 푸는 따로 된 화면) */
+export type ButtonKind = Exclude<PuzzleKind, 'spotFind'>;
 
-/** 버튼 하나: 한 면 돌리기, 또는 춤 하나를 한 번에 (오른손 춤, 오른쪽·왼쪽 미끄럼틀 춤, 샌드위치 춤, 자리 바꾸기 춤) */
-export type DanceButton = 'dance' | 'slideR' | 'slideF' | 'sandwich' | 'fish';
+/** 버튼 하나: 한 면 돌리기, 또는 춤 하나를 한 번에 (오른손 춤, 오른쪽·왼쪽 미끄럼틀 춤, 샌드위치 춤, 자리 바꾸기 춤, 빙글빙글 춤, 도리도리 춤) */
+export type DanceButton = 'dance' | 'slideR' | 'slideF' | 'sandwich' | 'fish' | 'swing' | 'twist';
 export type PuzzleButton = Move | DanceButton;
 export const DANCE: Move[] = ['R', 'U', "R'", "U'"];
 /** 미끄럼틀 춤 (2층 섬): 오른쪽 = U R U' R' · U' F' U F, 앞 = U' F' U F · U R U' R' */
@@ -33,15 +39,25 @@ export const SANDWICH: Move[] = ['F', ...DANCE, "F'"];
  * 오른쪽과 뒤의 옆 색은 그대로 두고 앞과 왼쪽 모서리를 바꾼다 */
 export const FISH: Move[] = ['R', 'U', "R'", 'U', 'R', 'U2', "R'", 'U'];
 
+/** 빙글빙글 춤 (세 색 조각 섬): 왼쪽 비켜 · 올려 · 돌아와 · 왼쪽 올려 · 왼쪽 비켜 · 내려 · 돌아와 · 왼쪽 내려 = U R U' L' U R' U' L.
+ * 오른쪽 앞 위 세 색 조각은 그대로 두고 나머지 세 개의 자리를 빙글 바꾼다 */
+export const SWING: Move[] = ['U', 'R', "U'", "L'", 'U', "R'", "U'", 'L'];
+
+/** 도리도리 춤 (완성 섬): 내려 · 아래 비켜 · 올려 · 아래 돌아와 = R' D' R D.
+ * 두 번 또는 네 번 추면 오른쪽 앞 위 꼭짓점이 제자리에서 돌아간다 (아래가 잠깐 망가졌다가 다 돌리면 돌아온다) */
+export const TWIST: Move[] = ["R'", "D'", 'R', 'D'];
+
 // 춤 버튼인지 (한 번 누르면 여러 회전을 빠르게 돈다)
 export function isDance(button: PuzzleButton): button is DanceButton {
-  return button === 'dance' || button === 'slideR' || button === 'slideF' || button === 'sandwich' || button === 'fish';
+  return button === 'dance' || button === 'slideR' || button === 'slideF' || button === 'sandwich' || button === 'fish' || button === 'swing' || button === 'twist';
 }
 
 // 춤 버튼이 도는 회전들
 export function danceMoves(button: DanceButton): Move[] {
   if (button === 'dance') return DANCE;
   if (button === 'fish') return FISH;
+  if (button === 'swing') return SWING;
+  if (button === 'twist') return TWIST;
   return button === 'sandwich' ? SANDWICH : SLIDE_MOVES[button];
 }
 

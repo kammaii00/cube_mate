@@ -10,6 +10,8 @@ interface Props {
 }
 
 type Side = 'U' | 'F' | 'R';
+/** 돌리는 줄: 보이는 세 면 + 왼쪽 줄(앞면·윗면의 왼쪽 세로줄이 보인다) */
+type Layer = Side | 'L' | 'D';
 type Point = [number, number];
 
 const DARK = '#1b2440';
@@ -23,14 +25,20 @@ const MAP: Record<Side, (u: number, v: number) => Point> = {
 };
 
 /** 돌리기마다 움직이는 칸 (면별로 [가로 칸, 세로 칸] 0~2) */
-function moving(face: Side, side: Side, col: number, row: number): boolean {
+function moving(face: Layer, side: Side, col: number, row: number): boolean {
+  if (face === 'D') return side !== 'U' && row === 2;
+  if (face === 'L') return (side === 'F' || side === 'U') && col === 0;
   if (face === 'U') return side === 'U' || row === 0;
   if (face === 'R') return side === 'R' || (side === 'F' && col === 2) || (side === 'U' && col === 2);
   return side === 'F' || (side === 'U' && row === 2) || (side === 'R' && col === 0);
 }
 
 /** 화살표 길: 위 줄은 앞·오른쪽 윗줄을 따라 가로로, 오른쪽 줄은 앞면 오른쪽 세로줄에서 윗면으로, 앞면은 앞면 위로 넘어가는 반원 */
-const PATHS: Record<Side, Point[]> = {
+const PATHS: Record<Layer, Point[]> = {
+  // 왼쪽 줄은 시계 방향(L)이면 윗면에서 앞면 아래로 내려온다
+  L: [MAP.U(0.17, 0.25), MAP.F(0.17, 0), MAP.F(0.17, 0.92)],
+  // 바닥 줄은 시계 방향(D)이면 앞면에서 오른쪽 면으로 간다
+  D: [MAP.F(0.08, 0.83), MAP.F(1, 0.83), MAP.R(0.92, 0.83)],
   U: [MAP.R(0.92, 0.17), MAP.F(1, 0.17), MAP.F(0.08, 0.17)],
   R: [MAP.F(0.83, 0.92), MAP.F(0.83, 0), MAP.U(0.83, 0.25)],
   F: [MAP.F(0.12, 0.85), MAP.F(0.12, 0.2), MAP.F(0.5, -0.05), MAP.F(0.88, 0.2), MAP.F(0.88, 0.85)],
@@ -85,7 +93,7 @@ function WholeTurnIcon({ move, colors, size }: { move: Move; colors: Props['colo
 export function MoveIcon({ move, colors, size = 56 }: Props) {
   if (wholeTurns(move)) return <WholeTurnIcon move={move} colors={colors} size={size} />;
   const { face, turns } = parseMove(move);
-  const turning = face as Side;
+  const turning = face as Layer;
   const points = turns === 3 ? [...PATHS[turning]].reverse() : PATHS[turning];
   const line = linePath(points).replace(/,/g, ' ');
   const head = headPath(points[points.length - 2], points[points.length - 1]);

@@ -10,8 +10,8 @@ const GRAY = '#6b7690';
 
 /** 섬마다 팻말에 그리는 주제 */
 export type Topic = 'pieces' | 'flower' | 'cross' | 'layer' | 'layer2' | 'ycross' | 'side' | 'corner' | 'done';
-/** 지금 있는 섬의 팻말 주제 (조각 알기·흰 꽃·흰 십자·1층·2층·노란 십자·옆 색) */
-export const ISLAND_TOPICS: Topic[] = ['pieces', 'flower', 'cross', 'layer', 'layer2', 'ycross', 'side'];
+/** 지금 있는 섬의 팻말 주제 (조각 알기·흰 꽃·흰 십자·1층·2층·노란 십자·옆 색·세 색 조각) */
+export const ISLAND_TOPICS: Topic[] = ['pieces', 'flower', 'cross', 'layer', 'layer2', 'ycross', 'side', 'corner', 'done'];
 
 /** 팻말의 3×3 면 그림 ('S' = 회색 칸)과 옆 색 띠 (mid: 가운데 칸만, full: 줄 전체) */
 const TOPIC_FACE: Record<Exclude<Topic, 'pieces'>, { cells: string; strips?: 'mid' | 'full' }> = {

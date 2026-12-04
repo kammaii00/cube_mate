@@ -1,4 +1,4 @@
-// 꼬마 코스의 섬 정의: 조각 알기 퀴즈(화면만) → 진짜 섞은 큐브로 흰 꽃 → 흰 십자 → 1층 → 2층 → 노란 십자 → 옆 색
+// 꼬마 코스의 섬 정의: 조각 알기 퀴즈(화면만) → 진짜 섞은 큐브로 흰 꽃 → 흰 십자 → 1층 → 2층 → 노란 십자 → 옆 색 → 세 색 조각 → 완성
 import type { Face } from '../core/faces';
 import type { PuzzleKind } from './puzzle';
 
@@ -27,7 +27,7 @@ export interface Island {
   friend: { shape: FriendShape; colors: Face[] };
   /** quiz: 레벨별 문제 종류 */
   quiz?: QuizKind[];
-  /** practice: 초보자 풀이의 몇 번째 단계까지 하는지 (0 흰 꽃, 1 흰 십자, 2 1층, 3 2층, 4 노란 십자, 5 옆 색) */
+  /** practice: 초보자 풀이의 몇 번째 단계까지 하는지 (0 흰 꽃, 1 흰 십자, 2 1층, 3 2층, 4 노란 십자, 5 옆 색, 6 세 색 조각 자리, 7 완성) */
   stage?: number;
   /** 레벨들 (practice 섬은 화면 연습 레벨 뒤에 진짜 큐브 연습 레벨) */
   levels: CourseLevel[];
@@ -89,6 +89,22 @@ export const ISLANDS: Island[] = [
     stage: 5,
     levels: [{ puzzle: 'fish1' }, { puzzle: 'fishHold' }, ...PRACTICE_LEVELS],
   },
+  {
+    id: 7,
+    kind: 'practice',
+    // 세 색 조각을 제자리로 보내는 노랑·초록·빨강 꼭짓점 친구 (빙빙이)
+    friend: { shape: 'corner', colors: ['D', 'F', 'R'] },
+    stage: 6,
+    levels: [{ puzzle: 'spotFind' }, { puzzle: 'swing1' }, { puzzle: 'swingHold' }, ...PRACTICE_LEVELS],
+  },
+  {
+    id: 8,
+    kind: 'practice',
+    // 노란 꼭짓점을 돌려 큐브를 완성하는 노랑·파랑·빨강 꼭짓점 친구 (도리)
+    friend: { shape: 'corner', colors: ['D', 'B', 'R'] },
+    stage: 7,
+    levels: [{ puzzle: 'twist1' }, { puzzle: 'twistUp' }, { puzzle: 'twistNext' }, ...PRACTICE_LEVELS],
+  },
 ];
 
 // 진짜 연습 레벨 정보를 꺼낸다
@@ -114,8 +130,8 @@ export const WINS_PER_LEVEL = 3;
 export const STARS_PER_ISLAND = 3;
 /** 별은 셋째 판부터 모은다 (첫 판 = 같이 완주, 둘째 판 = 혼자 완주) */
 export const STAR_FROM_RUN = 3;
-/** 코스 전체 섬 수: 지도에 '준비 중'으로 보이는 섬까지 합친 수 (CourseMap의 SOON과 같이 고친다). 마지막 섬을 끝내면 한 판 완주 */
-export const COURSE_ISLAND_COUNT = 8;
+/** 코스 전체 섬 수: 마지막 섬을 끝내면 한 판 완주 */
+export const COURSE_ISLAND_COUNT = ISLANDS.length;
 
 /** 다음 레벨·다음 섬으로 넘어가려면 성공해야 하는 횟수 (별은 그 뒤에 모은다) */
 export const PASS_WINS = 1;

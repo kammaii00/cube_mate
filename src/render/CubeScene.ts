@@ -4,9 +4,10 @@ import * as THREE from 'three';
 import { FACELETS, FACE_COLORS, FACE_NORMALS, type Face, type Vec3 } from '../core/faces';
 import { applyMove, parseMove, wholeTurns, type Move } from '../core/moves';
 import { glideTurn } from '../course/glide';
-import { placeSwapped, swapPaths, type CubiePath } from './swap';
+import { cyclePath, placeSwapped, swapPaths, type CubiePath } from './swap';
 import { MoveArrow } from './arrow';
 import { Pointer } from './pointer';
+import { ViewDrag, type ViewKind } from './viewDrag';
 import { StickerGlow } from './glow';
 import { LayerOutline } from './outline';
 
@@ -24,9 +25,6 @@ const SOFT_PULSE_COLOR = new THREE.Color('#3fa2e3');
 const DIM_COLOR = new THREE.Color('#8a94ad');
 const VIEW_DIRECTION = new THREE.Vector3(0.62, 0.55, 0.9).normalize();
 const VIEW_POSITION = VIEW_DIRECTION.clone().multiplyScalar(9.8);
-/** 윗면을 정면으로 보여 줄 때의 큐브 방향 (노란 십자 '위쪽을 잘 봐'): 윗면이 카메라를 똑바로 보고, 앞면이 화면 아래쪽에 오게.
- * 위(0,1,0)를 앞으로 pitch만큼 기울인 뒤 yaw만큼 돌리면 카메라 방향이 되도록 고른다 */
-const TOP_VIEW = { yaw: Math.atan2(VIEW_DIRECTION.x, VIEW_DIRECTION.z), pitch: Math.acos(VIEW_DIRECTION.y) };
 /** 화살표만 먼저 보여주고 회전을 시작하기까지 기다리는 시간(ms) */
 export const LEAD_TIME = 800;
 /** 반짝임 먼저 보여주기: 돌릴 줄 테두리만 반짝이는 시간(ms), 그 뒤 화살표가 나오고 조금 있다 돈다 */
@@ -100,16 +98,10 @@ export class CubeScene {
   private watchGlow = new StickerGlow(SLOT_COLOR, 1.1);
   /** 돌릴 줄 바깥 둘레의 노란 선 */
   private outline = new LayerOutline();
-  /** 손가락으로 큐브를 돌려 본 정도(좌우, 상하). 손을 떼면 0으로 돌아간다 */
-  private drag = { yaw: 0, pitch: 0, active: false, x: 0, y: 0 };
-  /** true면 끌어서 돌린 방향을 손을 떼도 그대로 둔다 (퀴즈에서 뒤쪽 조각을 누를 수 있게) */
-  private sticky = false;
-  /** 끌어 돌리다 손을 떼면 돌아갈 방향 (윗면 보기처럼 고정된 보기일 때만, 아니면 null) */
-  private viewHome: { yaw: number; pitch: number } | null = null;
+  /** 손가락·버튼으로 돌려 보는 방향 */
+  private view = new ViewDrag(VIEW_DIRECTION);
   /** 흐리게 하지 않고 늘 밝게 둘 칸 (예: 꽃잎 소개의 노란 가운데와 꽃잎 자리) */
   private bright = new Set<number>();
-  /** 버튼으로 돌려 보기할 때 부드럽게 따라갈 목표 방향 (sticky일 때만) */
-  private viewGoal = { yaw: 0, pitch: 0 };
   /** 잠깐 깜빡이는 칸 테두리를 끌 타이머 */
   private flashTimer = 0;
   /** 누른 곳과 움직인 거리 (조금만 움직이고 떼면 "칸 누르기"로 본다) */
@@ -184,27 +176,17 @@ export class CubeScene {
 
   private onDown = (e: PointerEvent): void => {
     this.press = { x: e.clientX, y: e.clientY, moved: 0 };
-    this.drag.active = true;
-    this.drag.x = e.clientX;
-    this.drag.y = e.clientY;
+    this.view.start(e.clientX, e.clientY);
     this.renderer.domElement.setPointerCapture(e.pointerId);
   };
 
   private onMove = (e: PointerEvent): void => {
-    if (!this.drag.active) return;
-    this.press.moved += Math.abs(e.clientX - this.drag.x) + Math.abs(e.clientY - this.drag.y);
-    this.drag.yaw += (e.clientX - this.drag.x) * 0.012;
-    const pitch = this.drag.pitch + (e.clientY - this.drag.y) * 0.012;
-    this.drag.pitch = this.sticky ? pitch : Math.max(-1.4, Math.min(1.4, pitch));
-    this.drag.x = e.clientX;
-    this.drag.y = e.clientY;
+    this.press.moved += this.view.move(e.clientX, e.clientY);
   };
 
   private onUp = (e: PointerEvent): void => {
-    const tapped = this.drag.active && this.press.moved < 8;
-    this.drag.active = false;
-    // 고정 보기(윗면 보기)면 손을 떼면 그 방향으로 돌아가고, 아니면 끈 방향을 그대로 둔다
-    this.viewGoal = this.viewHome ?? { yaw: this.drag.yaw, pitch: this.drag.pitch };
+    const tapped = this.view.active && this.press.moved < 8;
+    this.view.end();
     if (tapped && this.pickListener && e.type === 'pointerup') {
       const cell = this.pickAt(e.clientX, e.clientY);
       if (cell !== null) this.pickListener(cell);
@@ -213,21 +195,12 @@ export class CubeScene {
 
   // 끌어서 돌린 방향을 그대로 둘지 정한다 (끄면 처음 방향으로 돌아간다)
   setSticky(on: boolean): void {
-    this.sticky = on;
-    if (!on) {
-      this.viewGoal = { yaw: 0, pitch: 0 };
-      this.viewHome = null;
-    }
+    this.view.setSticky(on);
   }
 
   // 버튼으로 큐브 보는 방향을 바꾼다: 옆으로 90°, 위아래 뒤집기, 윗면이 잘 보이게 앞으로 기울이기, 처음 방향
-  turnView(kind: 'side' | 'flip' | 'top' | 'reset'): void {
-    const goal = this.viewGoal;
-    this.viewHome = kind === 'top' ? TOP_VIEW : kind === 'reset' ? { yaw: 0, pitch: 0 } : null;
-    if (kind === 'reset') this.viewGoal = { yaw: 0, pitch: 0 };
-    else if (kind === 'top') this.viewGoal = TOP_VIEW;
-    else if (kind === 'side') this.viewGoal = { ...goal, yaw: goal.yaw + Math.PI / 2 };
-    else this.viewGoal = { ...goal, pitch: Math.abs(goal.pitch) > 1 ? 0 : Math.PI };
+  turnView(kind: ViewKind): void {
+    this.view.look(kind);
   }
 
   // 칸들 둘레에 분홍 테두리를 ms 동안 깜빡인다 (다른 칸은 어둡게 하지 않는다)
@@ -252,21 +225,11 @@ export class CubeScene {
     return hit ? this.stickers.indexOf(hit.object as (typeof this.stickers)[number]) : null;
   }
 
-  // 매 프레임: 돌려 본 만큼 큐브를 기울이고, 손을 떼면 부드럽게 처음 위치로 되돌린다
+  // 매 프레임: 돌려 본 만큼 큐브를 돌려 그리고, 처음 방향이 아니면 가리키는 화살표를 숨긴다
   private applyDrag(): void {
-    const d = this.drag;
-    if (!d.active && this.sticky) {
-      d.yaw += (this.viewGoal.yaw - d.yaw) * 0.18;
-      d.pitch += (this.viewGoal.pitch - d.pitch) * 0.18;
-    } else if (!d.active) {
-      // 가장 가까운 정면(한 바퀴 돌았으면 그만큼 덜 돌려서)으로 돌아간다
-      d.yaw -= Math.round(d.yaw / (Math.PI * 2)) * Math.PI * 2;
-      d.yaw *= 0.86;
-      d.pitch *= 0.86;
-      if (Math.abs(d.yaw) < 0.002 && Math.abs(d.pitch) < 0.002) d.yaw = d.pitch = 0;
-    }
-    this.root.rotation.set(d.pitch, d.yaw, 0, 'YXZ');
-    this.pointerLayer.visible = Math.abs(d.yaw) + Math.abs(d.pitch) < 0.06;
+    this.view.update();
+    this.root.quaternion.copy(this.view.turn);
+    this.pointerLayer.visible = this.view.atHome();
   }
 
   // 영역 크기에 맞춰 화면 크기를 다시 맞춘다
@@ -393,7 +356,7 @@ export class CubeScene {
       // 큐브를 통째로 돌릴 때: 흐리게 하지 않고, 앞면 세 줄 모두에 화살표를 띄운다.
       // 윗면 보기(위에서 내려다보는 시점)일 때는 앞면이 안 보이니 윗면 앞쪽에 화살표 하나만 띄운다 (앞면이 왼쪽으로 가는 방향)
       this.paint(state);
-      if (this.viewHome === TOP_VIEW) this.arrows[0].showAt({ normal: [0, 1, 0], offset: [0, 0, 1], dir: [-1, 0, 0] }, turns);
+      if (this.view.onTop()) this.arrows[0].showAt({ normal: [0, 1, 0], offset: [0, 0, 1], dir: [-1, 0, 0] }, turns);
       else this.arrows.forEach((arrow, row) => arrow.showAt({ normal: [0, 0, 1], offset: [0, 1 - row, 0], dir: [-1, 0, 0] }, turns));
     } else {
       this.paint(state, keep ? null : face, keep);
@@ -453,6 +416,23 @@ export class CubeScene {
     const paths = new Map([[a, forA], [b, forB]]);
     return new Promise((resolve) => {
       this.animation = { cubies: [a, b], axis: new THREE.Vector3(0, 1, 0), angle, start: performance.now(), duration, endState: end, paths, resolve };
+    });
+  }
+
+  // 세 색 조각 여럿이 동시에 자리를 옮긴다: from[i] 칸이 to[i] 칸으로 가도록 조각마다 떠올라 날아간다
+  playCycle(state: string, from: number[], to: number[], end: string, duration: number, keep?: number[] | null): Promise<void> {
+    this.cancelAnimation();
+    this.paint(state, null, keep);
+    const paths = new Map<THREE.Group, CubiePath>();
+    for (const cell of from) {
+      const cubie = this.cubieAt(cell);
+      if (!cubie || paths.has(cubie)) continue;
+      const own = from.map((_, k) => k).filter((k) => this.cubieAt(from[k]) === cubie);
+      const normals = (cells: number[]) => own.map((k) => new THREE.Vector3(...FACELETS[cells[k]].normal));
+      paths.set(cubie, cyclePath(new THREE.Vector3(...FACELETS[to[own[0]]].pos), normals(from), normals(to)));
+    }
+    return new Promise((resolve) => {
+      this.animation = { cubies: [...paths.keys()], axis: new THREE.Vector3(0, 1, 0), angle: 0, start: performance.now(), duration, endState: end, paths, resolve };
     });
   }
 

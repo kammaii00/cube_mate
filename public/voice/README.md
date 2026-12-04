@@ -66,7 +66,7 @@
 - 결과: courseGood1~3, courseGoodHint, courseReviewDone("복습 끝! 잘 기억하고 있네!"), courseStar("별을 받았어!"), courseLeft1("한 번만 더 하면 별!"), courseLeft2("두 번 더 하면 별!"), courseLeft3("세 번 하면 별!"), courseRescued0~3
 같이 돌리기 안내는 빨리 맞추기 녹음(guideTurn 등)을 그대로 씁니다.
 
-## 2층 섬 음성 — 2026-11-30 오른쪽/왼쪽 미끄럼틀 춤 레슨 (한국어 녹음 적용 51개: audios/audio_248~298 → public/voice/<키>.mp3, 영어는 아직 녹음 전)
+## 2층 섬 음성 — 2026-11-30 오른쪽/왼쪽 미끄럼틀 춤 레슨 (한국어 녹음 적용 51개: audios/audio_248~298 → public/voice/<키>.mp3, 영어 적용 2026-12-04)
 한국어는 public/voice/<파일>, 영어는 public/voice/en/<파일>. 파일이 없으면 글자만 나옵니다.
 | 파일 이름 | 한국어 | English |
 |---|---|---|
@@ -122,7 +122,104 @@
 | cheerStand.mp3 | 세워! | Stand! |
 | cheerAwayRight.mp3 | 오른쪽 비켜! | Away right! |
 
-## 옆 색 섬 음성 — 2026-12-03 자리 바꾸기 춤 레슨 (33개, 한국어 적용 2026-12-03, 영어 녹음 전. 지금 녹음할 목록은 docs/audio_todo.md의 링크 문서)
+## 완성 섬 음성 — 2026-12-03 도리도리 춤 레슨 (46개, 한국어 적용 2026-12-03: audios/audio_409~454, 영어 적용 2026-12-04. 지금 녹음할 목록은 docs/audio_todo.md의 링크 문서)
+도리도리 춤 구호는 '내려!'(cheerDown)·'아래 비켜!'(cheerBottomAway)·'올려!'(cheerRaise)·'아래 돌아와!'(cheerBottomBack).
+| 파일 이름 | 한국어 | English |
+|---|---|---|
+| courseRescued8.mp3 | 도리를 구했어! | You saved Dori! |
+| coursePuzzle_twist1.mp3 | 도리도리 춤 | Wiggle dance |
+| coursePuzzle_twistUp.mp3 | 노란색이 위로 | Yellow on top |
+| coursePuzzle_twistNext.mp3 | 끝까지 완성 | Finish the cube |
+| cheerBottomAway.mp3 | 아래 비켜! | Bottom away! |
+| cheerBottomBack.mp3 | 아래 돌아와! | Bottom back! |
+| introTwist.mp3 | 마지막이야! 노란색이 옆을 보는 꼭짓점을 돌리면 큐브 완성! | Last step! Twist the corners with yellow on the side, and the cube is done! |
+| introTwistSpin.mp3 | 조각이 제자리에서 빙그르 돌면 돼! | The piece just needs to spin in its spot! |
+| introTwistSpinNote.mp3 | 노란색이 위로 올라오는 걸 잘 봐! | Watch the yellow come to the top! |
+| introTwistDance.mp3 | 꼭짓점을 돌려 주는 도리도리 춤이야! | This is the wiggle dance. It twists a corner! |
+| introTwistDanceNote.mp3 | 춤을 두 번 추고 노란색이 위를 보는지 확인해! | Dance twice, then check if yellow is on top! |
+| introTwistUp.mp3 | 두 번 췄는데 노란색이 위가 아니면? | Danced twice but yellow isn’t on top? |
+| introTwistUpNote.mp3 | 두 번 더 추면 돼! 노란색이 위를 볼 때까지! | Dance two more times, until yellow is on top! |
+| introTwistNext.mp3 | 큐브는 돌리지 말고, 윗줄만 돌려 다음 친구를 데려와! | Don’t turn the whole cube. Turn only the top to bring the next friend! |
+| introTwistNextNote.mp3 | 아래가 망가져 보여도 괜찮아! | It’s okay if the bottom looks broken! |
+| introTwistTrust.mp3 | 끝까지 춤추면 망가진 곳이 전부 돌아와! | Dance to the end and every broken part comes back! |
+| introTwistTrustNote.mp3 | 망가져 보여도 멈추지 마! | Don’t stop, even if it looks broken! |
+| twistAskOne.mp3 | 반짝이는 조각의 노란색을 위로 올려 봐! | Bring the yellow of the shining piece to the top! |
+| twistAsk.mp3 | 노란색이 위를 볼 때까지 춤을 춰! | Dance until yellow is on top! |
+| twistAskNext.mp3 | 노란 꼭짓점을 모두 위로 돌려 큐브를 완성해! | Twist all the yellow corners up and finish the cube! |
+| twistRight.mp3 | 노란색이 위로 올라왔어! | Yellow is on top! |
+| twistRightAll.mp3 | 우와, 큐브가 다 돌아왔어! 완성이야! | Wow, everything came back! The cube is done! |
+| twistAway.mp3 | 앗, 멀어졌어. 되돌려 볼까? | Oops, it moved away. Undo it? |
+| twistTipOne.mp3 | 반짝이는 버튼을 차례로 눌러! 아래가 망가져 보여도 괜찮아! | Press the shining buttons in order. It’s okay if the bottom looks broken! |
+| twistTipUp.mp3 | 춤을 두 번 추고 확인해! 안 되면 두 번 더! | Dance twice and check! If not, dance two more! |
+| twistTipNext.mp3 | 노란색이 위로 오면 윗줄만 돌려 다음 친구를 데려와! | When yellow is up, turn only the top to bring the next friend! |
+| practiceGuideIntro7.mp3 | 노란 꼭짓점을 돌려서 큐브를 같이 완성하자! | Let’s twist the yellow corners and finish the cube together! |
+| courseGoal7.mp3 | 노란 꼭짓점이 모두 위를 보면 큐브 완성! | When all the yellow corners face up, the cube is done! |
+| courseWhyTwistBring.mp3 | 큐브는 돌리지 말고, 윗줄만 돌려 다음 친구를 데려오자! | Don’t turn the whole cube. Turn only the top to bring the next friend! |
+| courseWhyTwistDance.mp3 | 노란색이 위를 볼 때까지 도리도리 춤! 망가져 보여도 멈추지 마! | Wiggle dance until yellow is on top! Don’t stop, even if it looks broken! |
+| courseWhyTwistLast.mp3 | 마지막! 윗줄을 돌려 맞추면 완성이야! | Last one! Turn the top to line it up, and it’s done! |
+| luckyTitle.mp3 | 우와, 벌써 다 맞았어! | Wow, it’s already solved! |
+| luckyNote.mp3 | 마지막 춤도 배울 수 있도록 꼭짓점 두 개를 일부러 돌려 놓자! | To learn the last dance too, let’s twist two corners on purpose! |
+| luckyGuide.mp3 | 큐비를 따라 꼭짓점 두 개를 돌려 놓자! | Follow Cubi and twist two corners! |
+| courseWhyMixDance.mp3 | 도리도리 춤으로 꼭짓점을 돌려 놓자! | Let’s twist a corner with the wiggle dance! |
+| courseWhyMixTurn.mp3 | 윗줄만 돌리자! | Turn only the top! |
+| mixDone.mp3 | 다 돌려 놨어! 이제 도리도리 춤으로 완성하자! | All twisted! Now let’s finish with the wiggle dance! |
+| practiceGoal8.mp3 | 세 색 조각 자리까지 맞춘 다음, 노란 꼭짓점을 돌려 큐브를 완성해! | Solve up to the three-color spots, then twist the yellow corners to finish! |
+| practiceTip8.mp3 | 노란색이 위를 볼 때까지 춤추고, 윗줄만 돌려 다음 친구를 데려와! | Dance until yellow is up, then turn only the top for the next friend! |
+| practiceCheck8.mp3 | 노란 면이 전부 노란색인지 확인하자! | Check that the whole yellow side is yellow! |
+| practiceSides7.mp3 | 옆면도 모두 한 가지 색이야? | Is every side just one color too? |
+| practiceSidesFix7.mp3 | 꼭짓점을 다시 돌려서 완성해 보자! | Let’s twist the corners again and finish! |
+| practiceBefore7.mp3 | 먼저 세 색 조각 자리까지 혼자 맞춰 봐! | First solve up to the three-color spots by yourself! |
+| practiceNotYet7.mp3 | 아직 세 색 조각이 다 제자리가 아니야! | The three-color pieces aren’t all home yet! |
+| practiceStageDone6.mp3 | 세 색 조각 자리 완성! 이제 노란 꼭짓점을 돌려 완성하자! | Three-color spots done! Now let’s twist the yellow corners and finish! |
+| courseGraduate.mp3 | 우와! 큐브를 끝까지 완성했어! 친구들을 모두 구했어! | Wow! You finished the whole cube and saved all your friends! |
+
+## 세 색 조각 섬 음성 — 2026-12-03 빙글빙글 춤 레슨 (41개, 한국어 적용 2026-12-03: audios/audio_368~408, 영어 적용 2026-12-04. 지금 녹음할 목록은 docs/audio_todo.md의 링크 문서)
+빙글빙글 춤 구호는 오른손 춤 구호(올려·왼쪽 비켜·돌아와·내려)에 '왼쪽 올려!'(cheerLeftRaise)·'왼쪽 내려!'(cheerLeftDown)를 더한다.
+| 파일 이름 | 한국어 | English |
+|---|---|---|
+| courseRescued7.mp3 | 빙빙이를 구했어! | You saved Twirly! |
+| coursePuzzle_spotFind.mp3 | 제자리 조각 찾기 | Find the home piece |
+| coursePuzzle_swing1.mp3 | 빙글빙글 춤 | Merry-go-round dance |
+| coursePuzzle_swingHold.mp3 | 잡고 춤추기 | Hold and dance |
+| cheerLeftRaise.mp3 | 왼쪽 올려! | Left up! |
+| cheerLeftDown.mp3 | 왼쪽 내려! | Left down! |
+| introSpot.mp3 | 이번엔 윗줄의 세 색 조각을 제자리로 보낼 거야! | Now let’s send the top three-color pieces home! |
+| introSpotHome.mp3 | 세 색이 둘레 가운데 세 개랑 같으면 제자리야! | A piece is home when its three colors match the three centers around it! |
+| introSpotHomeNote.mp3 | 조각이 돌아가 있어도 괜찮아! | It’s okay if the piece is twisted! |
+| introSpotHomeMatch.mp3 | 같은 색 가운데를 찾아봐! | Find the center with the same color! |
+| introSpotSwap.mp3 | 조각 세 개가 빙글 움직여서 자리를 바꾸면 돼! | Three pieces just need to trade places in a circle! |
+| introSpotSwapNote.mp3 | 세 조각이 휙! 옮겨 가는 걸 잘 봐! | Watch the three pieces zoom to new spots! |
+| introSwing.mp3 | 세 조각을 빙글 돌려 주는 빙글빙글 춤이야! | This is the merry-go-round dance. It moves three pieces around! |
+| introSwingNote.mp3 | 맞는 조각을 앞에 두고 빙글빙글 춤을 춰! | Put the matching piece in front and do the merry-go-round dance! |
+| introSpotHold.mp3 | 제자리에 있는 조각을 하나 찾아! | Find one piece that is already home! |
+| introSpotHoldNote.mp3 | 그 조각을 오른쪽 앞에 두고 빙글빙글 춤을 춰! | Put it at the front-right and do the merry-go-round dance! |
+| introSpotAny.mp3 | 제자리에 있는 조각이 하나도 없으면 어떻게 할까? | What if no piece is home? |
+| introSpotAnyNote.mp3 | 아무 데서나 빙글빙글 춤을 한 번 추고 다시 봐! | Do the merry-go-round dance once from anywhere, then look again! |
+| spotFindAsk.mp3 | 제자리에 있는 세 색 조각을 눌러 봐! | Tap the three-color piece that is home! |
+| spotFindTip.mp3 | 세 색이 둘레 가운데랑 같으면 돼. 돌아가 있어도 괜찮아! | Its colors match the centers around it. Twisted is okay! |
+| spotFindRight.mp3 | 찾았어! 여기가 제자리야! | You found it! This is its home! |
+| spotFindWrong.mp3 | 그 조각은 둘레 가운데랑 색이 달라! | That piece doesn’t match the centers around it! |
+| spotAsk.mp3 | 세 색 조각을 모두 제자리로 보내 봐! | Send all the three-color pieces home! |
+| spotAskSwing.mp3 | 반짝이는 세 조각의 자리를 빙글 바꿔 봐! | Move the three shining pieces around! |
+| spotRight.mp3 | 세 색 조각이 모두 제자리야! | All the three-color pieces are home! |
+| spotAway.mp3 | 앗, 멀어졌어. 되돌려 볼까? | Oops, it moved away. Undo it? |
+| spotTipSwing1.mp3 | 반짝이는 버튼을 차례로 눌러! 구호도 같이 해 봐! | Press the shining buttons in order, and say the chants too! |
+| spotTipHold.mp3 | 제자리 조각을 오른쪽 앞에 두고 빙글빙글 춤! | Put the home piece at the front-right and do the merry-go-round dance! |
+| practiceGuideIntro6.mp3 | 세 색 조각을 같이 제자리로 보내 보자! | Let’s send the three-color pieces home together! |
+| courseGoal6.mp3 | 윗줄 세 색 조각 네 개를 모두 제자리로 보내자! | Let’s send all four top three-color pieces home! |
+| courseWhySpotHold.mp3 | 제자리 조각이 오른쪽 앞에 오게 큐브를 돌려! | Turn the cube so the home piece is at the front-right! |
+| courseWhySpotSwing.mp3 | 이제 빙글빙글 춤! | Now the merry-go-round dance! |
+| courseWhySpotAny.mp3 | 제자리 조각이 하나도 없어! 아무 데서나 빙글빙글 춤을 춰 봐! | No piece is home! Do the merry-go-round dance from anywhere! |
+| practiceGoal7.mp3 | 옆 색까지 맞춘 다음, 윗줄 세 색 조각을 제자리로 보내! | Match the side colors, then send the top three-color pieces home! |
+| practiceTip7.mp3 | 제자리 조각을 오른쪽 앞에 두고 빙글빙글 춤을 춰! | Put the home piece at the front-right and do the merry-go-round dance! |
+| practiceCheck7.mp3 | 노란 십자가 그대로인지 먼저 확인하자! | First check that the yellow cross is still there! |
+| practiceSides6.mp3 | 옆 색은 그대로고, 세 색 조각이 모두 제자리야? | Are the side colors still matched and all three-color pieces home? |
+| practiceSidesFix6.mp3 | 세 색 조각을 다시 제자리로 보내 보자! | Let’s send the three-color pieces home again! |
+| practiceBefore6.mp3 | 먼저 옆 색까지 혼자 맞춰 봐! | First match the side colors by yourself! |
+| practiceNotYet6.mp3 | 아직 옆 색이 다 안 맞았어! | The side colors aren’t all matched yet! |
+| practiceStageDone5.mp3 | 옆 색 완성! 이제 세 색 조각을 제자리로 보내자! | Side colors done! Now let’s send the three-color pieces home! |
+
+## 옆 색 섬 음성 — 2026-12-03 자리 바꾸기 춤 레슨 (33개, 한국어 적용 2026-12-03: audios/audio_335~367, 영어 적용 2026-12-04. 지금 녹음할 목록은 docs/audio_todo.md의 링크 문서)
 자리 바꾸기 춤 구호는 오른손 춤 구호(올려·왼쪽 비켜·내려)에 '왼쪽 두 번!'(cheerAwayTwice) 하나만 더한다.
 | 파일 이름 | 한국어 | English |
 |---|---|---|
@@ -160,7 +257,7 @@
 | practiceNotYet5.mp3 | 아직 노란 십자가 안 됐어! | The yellow cross isn’t done yet! |
 | practiceStageDone4.mp3 | 노란 십자 완성! 이제 옆 색을 맞추자! | Yellow cross done! Now let’s match the side colors! |
 
-## 노란 십자 섬 음성 — 2026-12-01 샌드위치 춤 레슨 (27개, 한국어·영어 모두 녹음 전. 지금 녹음할 목록은 docs/audio_todo.md의 링크 문서)
+## 노란 십자 섬 음성 — 2026-12-01 샌드위치 춤 레슨 (27개, 한국어 적용 2026-12-02: audios/audio_305~334, 영어 적용 2026-12-04. 지금 녹음할 목록은 docs/audio_todo.md의 링크 문서)
 샌드위치 춤 구호는 2층 섬 구호(기울여·올려·왼쪽 비켜·내려·돌아와·세워)를 그대로 쓴다.
 | 파일 이름 | 한국어 | English |
 |---|---|---|
@@ -243,6 +340,7 @@
 | introCount1.mp3 | 하나! | One! | 조각 소개에서 칸을 하나씩 셀 때 |
 | introCount2.mp3 | 둘! | Two! | 〃 |
 | introCount3.mp3 | 셋! | Three! | 〃 |
+| quizHomeRight.mp3 | 맞아, 여기가 제자리야! | Yes, it belongs right here! | 제자리 찾기를 맞힌 직후 (2026-12-03 빠진 것 발견, 2026-12-04 적용) |
 | quizHomeMatch.mp3 | 조각 색이 가운데 색이랑 똑같지? | Do the piece's colors match the center colors? | 제자리 찾기를 맞힌 뒤 |
 | friendKind1.mp3 | 한 색 친구야! | A one-color friend! | 친구를 구한 뒤 글자만, 음성은 재생 안 함 (뱅글이) |
 | friendKind2.mp3 | 두 색 친구야! | A two-color friend! | 친구를 구한 뒤 글자만, 음성은 재생 안 함 (모모·토토·콩콩) |
@@ -262,3 +360,6 @@
 - 2026-11-30: 1층 introCornerDance1("세 색 조각을 쏙 넣는 마법 동작이 있어. 이름은 오른손 춤!") 한국어를 새로 녹음해 교체함(audios/audio_299). 영어 음성은 새 문장으로 아직 녹음 전.
 - 2026-12-01: 한국어 5개 적용(audios/audio_300~304): coursePuzzle_bring·coursePuzzle_dance1·coursePuzzle_danceMore(1층 레벨 이름 '오른손 춤' 붙임), courseSoonTap, introCornerHand(오른손으로 오른쪽 줄을 올렸다 내리는 춤이야!).
 - 2026-12-02: 노란 십자 섬 한국어 30개 적용(audios/audio_305~334 → public/voice/<키>.mp3). 영어는 아직 녹음 전.
+- 2026-12-03: 옆 색 섬 33개(audios/audio_335~367)·세 색 조각 섬 41개(audios/audio_368~408) 한국어 적용. 영어는 아직 녹음 전.
+- 2026-12-04: 영어 248개(새로 208·교체 40, 원본 audios/en/audio_197~444)와 한국어 quizHomeRight(audios/audio_455) 적용. 교체 전 영어 원본 40개는 audios/en/사용안함/. 위 이력의 '영어는 녹음 전'은 모두 해소. 영어가 없는 키는 소리로 틀지 않는 editSolving·homeGo·guideBNote·friendKind1~3뿐.
+- 2026-12-04: 영어 daisy·1층 대사 6개 다시 녹음해 교체(audios/en/audio_445~450, 옛 원본은 audios/en/사용안함/). 화면 영어 74개를 녹음 문장에 맞춤(잘린 introCenterNote·practiceTip2 끝부분은 2026-12-04 정우 님이 듣고 일치 확인). 화면과 녹음이 일부러 다른 대사는 버튼·숫자·긴 설명 13개뿐. 위 표의 English 열 일부는 옛 문장이며 지금 문장은 src/i18n이 기준.

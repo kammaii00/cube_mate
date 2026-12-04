@@ -62,7 +62,15 @@ export function swapState(state: string, from: number[], to: number[]): string {
   return out.join('');
 }
 
-// 조각 옮기기가 끝난 뒤 모습 (swap이면 두 조각 자리 바꾸기, 아니면 한 조각 굴리기·뒤집기)
-export function glideEnd(state: string, glide: { from: number[]; to: number[]; axis?: 0 | 1 | 2; swap?: boolean }): string {
+// 여러 조각이 동시에 자리를 옮긴 뒤 모습: from[i] 칸의 색이 to[i] 칸으로 간다 (칸들은 조각 전체를 담고, to는 from을 다시 늘어놓은 것)
+export function cycleState(state: string, from: number[], to: number[]): string {
+  const out = [...state];
+  from.forEach((i, k) => (out[to[k]] = state[i]));
+  return out.join('');
+}
+
+// 조각 옮기기가 끝난 뒤 모습 (cycle이면 여러 조각 돌려 옮기기, swap이면 두 조각 자리 바꾸기, 아니면 한 조각 굴리기·뒤집기)
+export function glideEnd(state: string, glide: { from: number[]; to: number[]; axis?: 0 | 1 | 2; swap?: boolean; cycle?: boolean }): string {
+  if (glide.cycle) return cycleState(state, glide.from, glide.to);
   return glide.swap ? swapState(state, glide.from, glide.to) : glideState(state, glide.from, glide.to, glide.axis);
 }

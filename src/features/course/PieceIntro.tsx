@@ -245,8 +245,8 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
   function turned() {
     const now = glidesOf(slide)[view.step];
     if (view.gliding && now) {
-      // 제자리 뒤집기와 두 조각 자리 바꾸기는 반짝이는 칸을 그대로 두고, 옮기기는 간 자리를 반짝인다
-      const cells = now.from === now.to || now.swap ? view.cells : now.to;
+      // 제자리 뒤집기와 조각 자리 바꾸기(두 조각·여러 조각)는 반짝이는 칸을 그대로 두고, 옮기기는 간 자리를 반짝인다
+      const cells = now.from === now.to || now.swap || now.cycle ? view.cells : now.to;
       return setView({ state: glideEnd(view.state, now), cells, move: null, gliding: false, id: view.id, step: view.step + 1 });
     }
     if (!view.move) return;

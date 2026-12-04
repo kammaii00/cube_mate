@@ -146,5 +146,8 @@ describe('섬 별과 판', () => {
     expect(done.finished).toBe(1);
     expect(done.run).toBeNull();
     expect(saveRun(withFinished(0), 3, randomState()).finished).toBe(0);
+    // 마지막 섬(완성 섬)을 끝내야 완주, 그 앞 섬까지는 큐브를 이어 간다
+    expect(saveRun(withFinished(0), ISLANDS.length - 1, randomState()).run?.island).toBe(ISLANDS.length - 1);
+    expect(saveRun(withFinished(0), ISLANDS.length, randomState()).finished).toBe(1);
   });
 });

@@ -1,4 +1,4 @@
-// 화면 연습 하나: 화면 속 큐브를 돌리기 버튼(또는 오른손 춤·미끄럼틀 춤·샌드위치 춤)으로 돌려 반짝이는 조각을 제자리로 보낸다 (흰 꽃·흰 십자·1층·2층·노란 십자)
+// 화면 연습 하나: 화면 속 큐브를 돌리기 버튼(또는 오른손 춤·미끄럼틀 춤·샌드위치 춤)으로 돌려 반짝이는 조각을 제자리로 보낸다 (흰 꽃·흰 십자·1층·2층·노란 십자·옆 색·세 색 조각·완성)
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { Face } from '../../core/faces';
 import { applyMove, type Move } from '../../core/moves';
@@ -6,7 +6,7 @@ import { makePuzzle } from '../../course/makePuzzle';
 import { followCells } from '../../course/pieces';
 import { stepCheers } from '../../course/cheer';
 import { DanceStrip } from './DanceStrip';
-import { buttonMoves, danceMoves, isDance, nextButton, paintSlot, type DanceButton, type PuzzleButton, type PuzzleKind } from '../../course/puzzle';
+import { buttonMoves, danceMoves, isDance, nextButton, paintSlot, type ButtonKind, type DanceButton, type PuzzleButton } from '../../course/puzzle';
 import { WINS_PER_LEVEL } from '../../course/skills';
 import { useI18n, type MessageKey } from '../../i18n';
 import { Cube3D } from '../../render/Cube3D';
@@ -35,7 +35,9 @@ const CORNER = { ask: 'cornerAsk', right: 'cornerRight', away: 'cornerAway' } as
 const LAYER2 = { ask: 'layer2Ask', right: 'layer2Right', away: 'layer2Away' } as const;
 const YCROSS = { ask: 'ycrossAsk', right: 'ycrossRight', away: 'ycrossAway' } as const;
 const SIDE = { ask: 'sideAsk', right: 'sideRight', away: 'sideAway' } as const;
-const TEXT: Record<PuzzleKind, { ask: MessageKey; right: MessageKey; away: MessageKey; tip: MessageKey }> = {
+const SPOT = { ask: 'spotAsk', right: 'spotRight', away: 'spotAway' } as const;
+const TWISTED = { ask: 'twistAsk', right: 'twistRight', away: 'twistAway' } as const;
+const TEXT: Record<ButtonKind, { ask: MessageKey; right: MessageKey; away: MessageKey; tip: MessageKey }> = {
   side: { ...PETAL, tip: 'petalTipSide' },
   bottom: { ...PETAL, tip: 'petalTipBottom' },
   busy: { ...PETAL, tip: 'petalTipBusy' },
@@ -52,10 +54,15 @@ const TEXT: Record<PuzzleKind, { ask: MessageKey; right: MessageKey; away: Messa
   sandwichDot: { ...YCROSS, tip: 'ycrossTipDot' },
   fish1: { ...SIDE, ask: 'sideAskSwap', tip: 'sideTipFish1' },
   fishHold: { ...SIDE, tip: 'sideTipHold' },
+  swing1: { ...SPOT, ask: 'spotAskSwing', tip: 'spotTipSwing1' },
+  swingHold: { ...SPOT, tip: 'spotTipHold' },
+  twist1: { ...TWISTED, ask: 'twistAskOne', tip: 'twistTipOne' },
+  twistUp: { ...TWISTED, tip: 'twistTipUp' },
+  twistNext: { ...TWISTED, ask: 'twistAskNext', right: 'twistRightAll', tip: 'twistTipNext' },
 };
 
 interface Props {
-  kind: PuzzleKind;
+  kind: ButtonKind;
   /** 다 했을 때 (firstTry: 힌트(버튼 반짝임) 없이 해냈는지. 몇 번 틀려도 스스로 고치면 도장) */
   onAnswer: (firstTry: boolean) => void;
   /** 소개 다시 보기 */

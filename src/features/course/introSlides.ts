@@ -1,4 +1,4 @@
-// 소개 장면들: 조각 친구(한 색·두 색·세 색 조각·제자리), 흰 꽃 꽃잎 올리기, 흰 십자 꽃잎 내리기, 1층 오른손 춤, 2층 미끄럼틀 춤, 노란 십자 샌드위치 춤, 옆 색 자리 바꾸기 춤(introSide.ts)
+// 소개 장면들: 조각 친구(한 색·두 색·세 색 조각·제자리), 흰 꽃 꽃잎 올리기, 흰 십자 꽃잎 내리기, 1층 오른손 춤, 2층 미끄럼틀 춤, 노란 십자 샌드위치 춤, 옆 색 자리 바꾸기 춤(introSide.ts), 세 색 조각 빙글빙글 춤(introSpot.ts)
 import { applyMoves, invertMove, type Move } from '../../core/moves';
 import { DFR, FIRST_LAYER, UNDANCE } from '../../course/corner';
 import { FR, SLIDE_FRONT, SLIDE_RIGHT, grayTop, layer2Setup } from '../../course/layer2';
@@ -8,6 +8,8 @@ import { DANCE, SANDWICH, keepWhite, paintSlot } from '../../course/puzzle';
 import { HOLD_CELLS, UNSANDWICH, ycrossPath, yellowCells, yellowEdgesOnly } from '../../course/ycross';
 import type { MessageKey } from '../../i18n';
 import { SIDE_SLIDES } from './introSide';
+import { SPOT_SLIDES } from './introSpot';
+import { TWIST_SLIDES } from './introTwist';
 
 /** 조각 하나 스르르 옮기기 (to = 갈 자리 칸들, axis = 굴리는 축) */
 export interface Glide {
@@ -16,6 +18,8 @@ export interface Glide {
   axis?: 0 | 1 | 2;
   /** from 조각과 to 조각이 서로 자리를 바꾼다 */
   swap?: boolean;
+  /** 여러 조각이 함께 옮겨 간다: from[i] 칸이 to[i] 칸으로 */
+  cycle?: boolean;
 }
 
 // 장면의 조각 옮기기들 (없으면 빈 목록)
@@ -222,5 +226,7 @@ export const SLIDES = {
   ycSandwich: { ...ycross(HELD_SETUP, [...SANDWICH, ...SANDWICH]), text: 'introSandwich' },
   ycDot: { ...ydot(), text: 'introDot' },
   ...SIDE_SLIDES,
+  ...SPOT_SLIDES,
+  ...TWIST_SLIDES,
 } satisfies Record<string, Slide>;
 export type SlideId = keyof typeof SLIDES;

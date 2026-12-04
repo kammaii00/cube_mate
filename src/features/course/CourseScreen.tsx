@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { UNLOCK_ALL, currentLevel, firstOpenLevel, islandDone, levelPassed, loadCourse, markIntro, passedCount, recordWin, runFor, saveRun, type WinResult } from '../../course/progress';
 import { ISLANDS, WINS_PER_LEVEL, isQuick, practiceLevel, puzzleOf } from '../../course/skills';
-import { useI18n, type MessageKey } from '../../i18n';
+import { useI18n } from '../../i18n';
 import { recordSolve, type SolveReward } from '../../rewards/store';
 import { useSay } from '../../voice/voice';
 import { Bubble } from '../../widgets/Bubble';
@@ -12,7 +12,7 @@ import { LevelPicker } from './LevelPicker';
 import { LevelTitle } from './LevelTitle';
 import { PieceIntro, type SlideId } from './PieceIntro';
 import { PracticeScreen } from './PracticeScreen';
-import { PuzzleScreen } from './PuzzleScreen';
+import { PuzzleLevelScreen } from './PuzzleLevelScreen';
 import { QuizScreen } from './QuizScreen';
 import { ResultCard } from './ResultCard';
 import { useSeaBackground } from './useSeaBackground';
@@ -30,7 +30,9 @@ interface Props {
  * 흰 십자: 흰 십자 모습과 꽃잎 내리기, 색 맞춰 내리기. 1층: 1층 모습과 스르르 제자리로·오른손 춤 한 번, 여러 번, 데려와서 춤.
  * 2층: 2층 모습·스르르 미끄럼틀·세 색 친구 불러오기·손잡고 내려가기, 오른쪽·왼쪽 미끄럼틀 규칙, 색 맞춰 보내기.
  * 노란 십자: 목표·바르게 잡기(왼쪽 노랑, 내 쪽 노랑 아님)·가운데만 노랄 때·샌드위치 춤, 가운데만 노랄 때도 해 보기.
- * 옆 색: 목표·두 조각 자리 바꾸는 모습·자리 바꾸기 춤, 맞는 두 개를 오른쪽·뒤에 두고 춤·마주 보면 아무 데서나 춤 */
+ * 옆 색: 목표·두 조각 자리 바꾸는 모습·자리 바꾸기 춤, 맞는 두 개를 오른쪽·뒤에 두고 춤·마주 보면 아무 데서나 춤.
+ * 세 색 조각: 목표·제자리(돌아가 있어도 됨), 세 조각이 빙글 옮기는 모습·빙글빙글 춤, 제자리 조각을 오른쪽 앞에 잡고 춤·하나도 없으면 아무 데서나.
+ * 완성: 목표·꼭짓점이 제자리에서 도는 모습·도리도리 춤, 두 번에 안 되면 두 번 더, 윗줄만 돌려 다음 친구·믿고 끝까지 */
 const INTRO: Record<number, SlideId[]> = {
   0: ['center', 'edge'],
   1: ['corner'],
@@ -51,6 +53,12 @@ const INTRO: Record<number, SlideId[]> = {
   51: ['ycDot'],
   60: ['sdGoal', 'sdSwap', 'sdFish'],
   61: ['sdHold', 'sdAny'],
+  70: ['csGoal', 'csHome'],
+  71: ['csSwap', 'csSwing'],
+  72: ['csHold', 'csAny'],
+  80: ['twGoal', 'twChange', 'twDance'],
+  81: ['twUp'],
+  82: ['twNext', 'twTrust'],
 };
 const introId = (island: number, level: number) => island * 10 + level;
 /** 진짜 큐브 연습에서 막혔을 때 다시 볼 소개 (섬마다 화면 연습에서 배운 방법들) */
@@ -61,6 +69,8 @@ const REVIEW: Record<number, SlideId[]> = {
   4: ['pairCall', 'pairDown', 'pairCallFront', 'pairDownFront', 'slideRight', 'slideFront', 'slideMatch'],
   5: ['ycHold', 'ycSandwich', 'ycDot'],
   6: ['sdSwap', 'sdFish', 'sdHold', 'sdAny'],
+  7: ['csHome', 'csSwap', 'csSwing', 'csHold', 'csAny'],
+  8: ['twChange', 'twDance', 'twUp', 'twNext', 'twTrust'],
 };
 
 /** 단계 제목 카드 옵션 */
@@ -94,24 +104,15 @@ export function CourseScreen({ onHome }: Props) {
   const [data, setData] = useState(loadCourse);
   const [phase, setPhase] = useState<Phase>({ name: 'map' });
   const [count, setCount] = useState(0);
-  /** 지도 말풍선 문구 (준비 중인 섬을 누르면 바뀐다) */
-  const [mapNote, setMapNote] = useState<MessageKey>('courseMapHello');
   const sea = phase.name === 'map' || ((phase.name === 'title' || phase.name === 'pick') && !!phase.sea);
   useSeaBackground(sea);
 
   // 지도에 오면 인사한다 (자주 반복하지 않게)
   useEffect(() => {
     if (phase.name !== 'map') return;
-    setMapNote('courseMapHello');
     say('courseMapHello', { cooldown: 60000 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase.name]);
-
-  // 준비 중인 섬을 눌렀을 때: 말풍선과 음성으로 곧 열린다고 알려 준다
-  function soon() {
-    setMapNote('courseSoonTap');
-    say('courseSoonTap');
-  }
 
   // 지도에서 섬을 눌렀을 때: 다 깼거나 통과한 레벨이 있으면(로컬 개발이면 늘) 레벨을 고르고, 아니면 바로 지금 레벨로 간다 (둘 다 바다 위에서 보여 준다)
   function enter(island: number) {
@@ -204,12 +205,12 @@ export function CourseScreen({ onHome }: Props) {
         // 바다 장면: 위는 하늘 띠(바다 지도를 내려도 뒤로 버튼과 큐비 말풍선은 위에 남는다)
         <div className="sea-top">
           {header}
-          {phase.name === 'map' && <Bubble><strong className="move-title">{t(mapNote)}</strong></Bubble>}
+          {phase.name === 'map' && <Bubble><strong className="move-title">{t('courseMapHello')}</strong></Bubble>}
         </div>
       ) : (
         header
       )}
-      {phase.name === 'map' && <CourseMap data={data} onPick={enter} onLocked={() => say('courseLocked')} onSoon={soon} />}
+      {phase.name === 'map' && <CourseMap data={data} onPick={enter} onLocked={() => say('courseLocked')} />}
       {phase.name === 'pick' && <LevelPicker data={data} island={phase.island} onPick={(level) => titled(phase.island, level, { sea: phase.sea })} />}
       {phase.name === 'title' && (
         <LevelTitle island={phase.island} level={phase.level} nextUp={!!phase.nextUp} newIsland={!!phase.newIsland} onDone={() => play(phase.island, phase.level)} />
@@ -219,7 +220,7 @@ export function CourseScreen({ onHome }: Props) {
         <PieceIntro slides={INTRO[introId(phase.island, phase.level)]} onDone={() => introDone(phase.island, phase.level)} doneLabel={ISLANDS[phase.island].kind === 'quiz' ? 'introStart' : 'introTry'} />
       )}
       {phase.name === 'play' && puzzleOf(ISLANDS[phase.island], phase.level) && (
-        <PuzzleScreen
+        <PuzzleLevelScreen
           key={phase.no}
           kind={puzzleOf(ISLANDS[phase.island], phase.level)!}
           onAnswer={(firstTry) => won(phase.island, phase.level, !firstTry, phase.review)}

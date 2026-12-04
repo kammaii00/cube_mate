@@ -32,7 +32,7 @@ export function DanceStrip({ steps = DANCE, words, at, round, rounds, colors }: 
   );
   const sandwich = isSandwich(steps);
   return (
-    <div className={`dance-strip${sandwich ? ' sandwich' : ''}`}>
+    <div className={`dance-strip${sandwich ? ' sandwich' : steps.length === 8 || steps.length === 4 ? ' eight' : ''}`}>
       {sandwich ? (
         <>
           {step(0)}

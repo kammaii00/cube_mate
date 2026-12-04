@@ -14,6 +14,7 @@ import { StampRow } from '../../widgets/PraiseStamp';
 import { outfitFor } from '../../widgets/outfits';
 import { StickerBoard } from '../done/StickerBoard';
 import { TransformPopup } from '../done/TransformPopup';
+import { Certificate } from './Certificate';
 import { levelName } from './LevelPicker';
 import { LevelPicture } from './LevelPicture';
 
@@ -64,7 +65,7 @@ export function ResultCard({ island, level, helped, counted, result, sticker, re
 
   // 카드가 열리면 칭찬 → (별) → (구출) 순으로 말해 주고, 별을 받았으면 큰 별이 튀어나올 때 반짝 소리를 낸다
   useEffect(() => {
-    say([praise, ...(result.rescued ? [`courseRescued${island}`] : [])]);
+    say([praise, ...(result.rescued ? [`courseRescued${island}`, ...(last ? ['courseGraduate'] : [])] : [])]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -104,7 +105,7 @@ export function ResultCard({ island, level, helped, counted, result, sticker, re
             <h2>{t(`courseRescued${island}` as MessageKey)}</h2>
             <div className="rescue-friend"><Friend shape={info.friend.shape} colors={info.friend.colors} look="free" size={120} /></div>
             <p className="friend-kind"><ColorDots count={info.friend.colors.length} colors={info.friend.colors} size={16} /> {t(friendKind)}</p>
-            <p className="hint">{t(last ? 'courseGraduate' : 'courseRescuedText')}</p>
+            {last ? <Certificate /> : <p className="hint">{t('courseRescuedText')}</p>}
             {sticker && <StickerBoard onBoard={sticker.onBoard} />}
             <button className="btn primary big" onClick={closePopup}>{t('courseOk')}</button>
           </div>
