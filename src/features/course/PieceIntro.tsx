@@ -1,5 +1,5 @@
 // 소개 화면: 장면(introSlides)마다 큐브를 돌려 보이며 설명한다 (조각 친구, 꽃잎 올리기·내리기, 오른손 춤)
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { SOLVED } from '../../core/faces';
 import { applyMove, invertMove, type Move } from '../../core/moves';
 import { stepCheers } from '../../course/cheer';
@@ -15,6 +15,7 @@ import { ColorDots } from '../../widgets/ColorDots';
 import { DanceStrip } from './DanceStrip';
 import { SLIDES, glidesOf, type Slide, type SlideId } from './introSlides';
 import { useCounting, usePairFlash } from './useCellFlash';
+import { useHeardGate } from './useHeardGate';
 
 export type { SlideId };
 
@@ -135,6 +136,8 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
   const [pauseEnding, setPauseEnding] = useState(false);
   const showTop = !!pausing && !pauseEnding;
   const pauseFlash = usePairFlash(showTop ? [HOLD_CELLS] : null, true);
+  /** 설명을 끝까지 들어야 다음 버튼이 켜진다 (버튼 안이 설명이 나온 만큼 차오른다) */
+  const gate = useHeardGate(slides[k]);
 
   // 지금 장의 애니메이션을 맨 처음 모습으로 되돌린다
   function rewind() {
@@ -170,6 +173,7 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
   useEffect(() => {
     if (counting) return;
     say([slide.text, ...(slide.noNote ? [] : [slide.note ?? (`${slide.text}Note` as MessageKey)]), ...(slide.pairs ? [`${slide.text}Match` as MessageKey] : [])]);
+    gate.begin();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [k, counting]);
 
@@ -308,7 +312,12 @@ export function PieceIntro({ slides, onDone, doneLabel = 'introStart' }: Props) 
       {/* 둘째 장부터는 앞 장으로 돌아가는 버튼도 함께 */}
       <div className={k > 0 ? 'intro-nav' : undefined}>
         {k > 0 && <button className="btn big" onClick={() => setK(k - 1)}>{t('introPrev')}</button>}
-        <button className="btn primary big" onClick={() => (last ? onDone() : setK(k + 1))}>
+        <button
+          className={`btn primary big intro-next${gate.fresh ? ' fresh' : ''}`}
+          disabled={!gate.ready}
+          style={{ '--fill': gate.progress } as CSSProperties}
+          onClick={() => (last ? onDone() : setK(k + 1))}
+        >
           {t(last ? doneLabel : 'introNext')}
         </button>
       </div>

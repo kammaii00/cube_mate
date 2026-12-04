@@ -53,5 +53,4 @@ export const twistEn: Record<keyof typeof twistKo, string> = {
   practiceBefore7: 'First solve up to the three-color spots by yourself!',
   practiceNotYet7: 'The three-color pieces aren’t all home yet!',
   practiceStageDone6: 'Three-color spots done! Now let’s twist the yellow corners and finish!',
-  certTitle: 'Cube Finisher Certificate',
 };

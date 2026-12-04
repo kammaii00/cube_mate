@@ -57,6 +57,4 @@ export const twistKo = {
   practiceBefore7: '먼저 세 색 조각 자리까지 혼자 맞춰 봐!',
   practiceNotYet7: '아직 세 색 조각이 다 제자리가 아니야!',
   practiceStageDone6: '세 색 조각 자리 완성! 이제 노란 꼭짓점을 돌려 완성하자!',
-  // 코스 완주 인증서
-  certTitle: '큐브 완성 인증서',
 };

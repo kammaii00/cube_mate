@@ -182,8 +182,17 @@ html.at-sea body { background: #8fd6f5 url("data:image/svg+xml,%3Csvg xmlns='htt
 /* 옆 색 섬 규칙 연습: 위 줄 ←·→, 큐브 돌리기 ←·→ 네 버튼 아래에 자리 바꾸기 춤 버튼 한 줄 */
 .move-grid.n5 .move-btn.dance { grid-column: 1 / -1; }
 
-/* 코스 완주 인증서 */
-.certificate { border: 4px double #e6a700; border-radius: 16px; background: #fff8df; color: #1b2440; padding: 12px; margin: 8px 0; text-align: center; }
-.certificate strong { font-size: 20px; }
-.certificate p { margin: 8px 0; }
-.cert-friends { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+/* 설명 '다음' 버튼: 큐비 설명이 끝나기 전엔 흐리게 잠기고 버튼 안이 왼쪽부터 노랗게 차오른다(남은 시간), 다 들으면 반짝이며 켜진다 */
+.btn.intro-next { position: relative; overflow: hidden; isolation: isolate; }
+.btn.intro-next:disabled { opacity: 1; background: var(--paper); color: var(--muted); border-color: var(--muted); box-shadow: 0 6px 0 var(--muted); }
+.btn.intro-next:disabled::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--sun); opacity: 0.6; transform-origin: left; transform: scaleX(var(--fill, 0)); transition: transform 0.12s linear; }
+.btn.intro-next.fresh { animation: next-ready 0.8s ease-out 2; }
+@keyframes next-ready {
+  0% { transform: scale(1); box-shadow: 0 6px 0 var(--ink), 0 0 0 0 rgba(255, 170, 0, 0.7); }
+  40% { transform: scale(1.06); box-shadow: 0 6px 0 var(--ink), 0 0 0 10px rgba(255, 170, 0, 0.35); }
+  100% { transform: scale(1); box-shadow: 0 6px 0 var(--ink), 0 0 0 18px rgba(255, 170, 0, 0); }
+}
+/* 친구 도감: 스티커판 모양을 그대로 쓰고, 칸 안에 구한 친구 얼굴 */
+.friend-book .sticker.got { background: #eaf7ff; }
+.friend-book .sticker svg { width: 80%; height: auto; }
+.map-cert { align-self: center; margin-top: 6px; }

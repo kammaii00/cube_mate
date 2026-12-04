@@ -5,6 +5,8 @@ export const courseKo = {
   homeCourseAge: '초등학생',
   courseTitle: '큐브 배우기 섬',
   courseMapHello: '친구들이 섬에 갇혀 있어! 하나씩 배워서 구해 줘!',
+  /** 친구를 모두 구한 뒤 지도 인사 */
+  courseMapAllSaved: '친구들을 모두 구했어! 섬에서 다시 연습해도 좋아!',
   courseLocked: '앞 섬 친구를 먼저 구해 줘!',
   island0Name: '조각 알기 섬', island1Name: '흰 꽃 섬', island2Name: '흰 십자 섬', island3Name: '1층 섬',
   /** 아직 만들지 않은 다음 섬들 (지도에 흑백으로 미리 보여 줌) */
@@ -202,7 +204,16 @@ export const courseKo = {
   courseRescued0: '뱅글이를 구했어!', courseRescued1: '모모를 구했어!', courseRescued2: '토토를 구했어!', courseRescued3: '꼬꼬를 구했어!',
   /** 구한 친구가 몇 색 조각인지 (친구 모양: 가운데 1, 두 색 2, 세 색 3) */
   friendKind1: '한 색 친구야!', friendKind2: '두 색 친구야!', friendKind3: '세 색 친구야!',
-  courseRescuedText: '친구가 큐비랑 같이 놀러 왔어. 스티커도 한 장!',
+  courseRescuedText: '친구가 큐비랑 같이 놀러 왔어. 친구 도감에도 쏙!',
+  // 친구 도감 (섬 친구를 구할 때마다 한 칸씩 채움, 다 채우면 완주 상장)
+  bookTitle: '친구 도감',
+  bookLeft: '친구 {n}명 더 구하면 완주 상장!',
+  bookFull: '친구를 모두 구했어! 완주 상장을 받아!',
+  // 완주 상장 (상장 그림에 들어가는 글)
+  courseCertBody1: '위 어린이는 큐브 배우기 섬에서',
+  courseCertBody2: '갇힌 친구 {n}명을 모두 구했기에',
+  courseCertCount: '큐브 배우기 섬 완주',
+  courseCertFile: '큐브-완주-상장',
   courseGraduate: '우와! 큐브를 끝까지 완성했어! 친구들을 모두 구했어!',
   courseNext: '🔄 한 번 더 하기',
   courseMap: '🏝 섬 지도로 가기',

@@ -71,9 +71,15 @@ let lastSaid: string[] = [];
 const lastAt = new Map<string, number>();
 /** 마지막으로 새 말을 시작한 시각 */
 let lastStart = 0;
+/** 말 묶음(say 한 번에 시킨 말들) 번호, 묶음 안 말 수, 그중 끝난 말 수 — 설명이 얼마나 나왔는지 셀 때 쓴다 */
+let batchId = 0;
+let batchTotal = 0;
+let batchDone = 0;
 
 // 대기열의 다음 파일을 튼다
 function playNext(): void {
+  // 앞 말이 끝나서 불린 거면 묶음 안 끝난 말 수를 센다
+  if (currentName) batchDone += 1;
   const name = queue.shift();
   currentName = name ?? null;
   pauseTimer = null;
@@ -134,6 +140,19 @@ export function afterVoice(next: () => void, minMs: number, maxMs = 12000): () =
   return () => clearInterval(timer);
 }
 
+// 지금 말 묶음 번호를 알려준다 (say 바로 뒤에 불러 그 말이 얼마나 나왔는지 voiceProgress로 지켜본다)
+export function voiceBatch(): number {
+  return batchId;
+}
+
+// batch번 말 묶음이 얼마나 나왔는지 0~1로 알려준다. 다 끝났거나 다른 말로 바뀌었으면 1
+export function voiceProgress(batch: number): number {
+  if (batch !== batchId || !isSpeaking() || !batchTotal) return 1;
+  const audio = current;
+  const part = audio && Number.isFinite(audio.duration) && audio.duration > 0 ? audio.currentTime / audio.duration : 0;
+  return Math.min(0.99, (batchDone + part) / batchTotal);
+}
+
 // 말하던 것을 멈추고 대기열을 비운다
 export function stopVoice(): void {
   if (current) {
@@ -166,11 +185,15 @@ export function say(names: string | string[], options: SayOptions = {}): void {
     if (list.every((n) => n === currentName || queue.includes(n))) return;
     queue.push(...list);
     lastSaid = [...lastSaid, ...list];
+    batchTotal += list.length;
     return;
   }
   if (!interrupt && isSpeaking()) return;
   stopVoice();
   lastStart = Date.now();
+  batchId += 1;
+  batchTotal = list.length;
+  batchDone = 0;
   queue = [...list];
   lastSaid = list;
   playNext();

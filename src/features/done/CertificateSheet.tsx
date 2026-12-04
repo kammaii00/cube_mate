@@ -1,21 +1,31 @@
 // 상장 창: 아이 이름을 받아 상장 그림을 만들고, 사진으로 저장할 수 있게 한다
 import { useEffect, useState } from 'react';
-import { useI18n } from '../../i18n';
+import { useI18n, type Translate } from '../../i18n';
 import { drawCertificate, saveCertificate } from '../../rewards/certificate';
 import { loadRewards, saveName } from '../../rewards/store';
 
 interface Props {
-  /** 몇 번째 완성인지 (상장에 적는다) */
-  solves: number;
+  /** 몇 번째 완성인지 (빨리 맞추기 상장에 적는다) */
+  solves?: number;
+  /** 큐브 배우기 섬 완주 상장이면 구한 친구 수 (있으면 완주 상장 문구로 그린다) */
+  friends?: number;
   onClose: () => void;
 }
 
+// 상장 종류에 맞는 문구(본문 세 줄·아래 줄·파일 이름)를 고른다
+function certLines(t: Translate, solves: number, friends?: number) {
+  if (friends !== undefined)
+    return { body: [t('courseCertBody1', { n: friends }), t('courseCertBody2', { n: friends }), t('certBody3')], count: t('courseCertCount'), file: t('courseCertFile') };
+  return { body: [t('certBody1'), t('certBody2'), t('certBody3')], count: t('certCount', { n: solves }), file: t('certFile') };
+}
+
 // 이름 입력 → 상장 미리보기 → 저장 순서로 보여준다
-export function CertificateSheet({ solves, onClose }: Props) {
+export function CertificateSheet({ solves = 0, friends, onClose }: Props) {
   const { t, lang } = useI18n();
   const [name, setName] = useState(() => loadRewards().name);
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const [saved, setSaved] = useState(false);
+  const lines = certLines(t, solves, friends);
 
   // 이름을 저장하고 상장 그림을 만든다
   async function make() {
@@ -25,8 +35,8 @@ export function CertificateSheet({ solves, onClose }: Props) {
     const drawn = await drawCertificate({
       title: t('certTitle'),
       name: t('certNameLine', { name: name.trim() }),
-      body: [t('certBody1'), t('certBody2'), t('certBody3')],
-      count: t('certCount', { n: solves }),
+      body: lines.body,
+      count: lines.count,
       date,
       from: t('certFrom'),
     });
@@ -43,7 +53,7 @@ export function CertificateSheet({ solves, onClose }: Props) {
   // 상장 그림을 기기에 저장한다
   async function save() {
     if (!canvas) return;
-    await saveCertificate(canvas, `${t('certFile')}-${name.trim()}`);
+    await saveCertificate(canvas, `${lines.file}-${name.trim()}`);
     setSaved(true);
   }
 

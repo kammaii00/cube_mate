@@ -1,12 +1,13 @@
 // 꼬마 코스(큐브 배우기 섬) 화면: 섬 지도 → 조각 알기 퀴즈 / 진짜 섞은 큐브 연습 → 결과(별·친구 구출)를 오간다
 import { useEffect, useState } from 'react';
 import { UNLOCK_ALL, currentLevel, firstOpenLevel, islandDone, levelPassed, loadCourse, markIntro, passedCount, recordWin, runFor, saveRun, type WinResult } from '../../course/progress';
-import { ISLANDS, WINS_PER_LEVEL, isQuick, practiceLevel, puzzleOf } from '../../course/skills';
+import { COURSE_ISLAND_COUNT, ISLANDS, WINS_PER_LEVEL, isQuick, practiceLevel, puzzleOf } from '../../course/skills';
 import { useI18n } from '../../i18n';
-import { recordSolve, type SolveReward } from '../../rewards/store';
 import { useSay } from '../../voice/voice';
 import { Bubble } from '../../widgets/Bubble';
+import { CertificateSheet } from '../done/CertificateSheet';
 import { CourseMap } from './CourseMap';
+import { savedCount } from './FriendBook';
 import { IslandTitle } from './IslandTitle';
 import { LevelPicker } from './LevelPicker';
 import { LevelTitle } from './LevelTitle';
@@ -95,7 +96,7 @@ type Phase =
   | { name: 'intro'; island: number; level: number }
   /** review: 이미 통과한 빠른 레벨(퀴즈·화면 연습)을 복습 중일 때 이번 판에서 맞힌 수 (3개면 한 판 끝) */
   | { name: 'play'; island: number; level: number; no: number; review?: number }
-  | { name: 'result'; island: number; level: number; helped: boolean; counted: boolean; result: WinResult; sticker: SolveReward | null; review?: boolean };
+  | { name: 'result'; island: number; level: number; helped: boolean; counted: boolean; result: WinResult; review?: boolean };
 
 // 섬과 문제 사이를 오가며 기록을 저장한다
 export function CourseScreen({ onHome }: Props) {
@@ -103,13 +104,18 @@ export function CourseScreen({ onHome }: Props) {
   const say = useSay();
   const [data, setData] = useState(loadCourse);
   const [phase, setPhase] = useState<Phase>({ name: 'map' });
+  /** 완주 상장 창 (친구를 모두 구한 뒤 지도에서 다시 받을 수 있다) */
+  const [cert, setCert] = useState(false);
   const [count, setCount] = useState(0);
+  /** 친구를 모두 구했으면 지도 인사가 바뀌고 상장 버튼이 보인다 */
+  const allSaved = savedCount(data) >= COURSE_ISLAND_COUNT;
+  const hello = allSaved ? 'courseMapAllSaved' : 'courseMapHello';
   const sea = phase.name === 'map' || ((phase.name === 'title' || phase.name === 'pick') && !!phase.sea);
   useSeaBackground(sea);
 
-  // 지도에 오면 인사한다 (자주 반복하지 않게)
+  // 지도에 오면 인사한다 (자주 반복하지 않게, 친구를 모두 구한 뒤의 인사는 글자로만)
   useEffect(() => {
-    if (phase.name !== 'map') return;
+    if (phase.name !== 'map' || allSaved) return;
     say('courseMapHello', { cooldown: 60000 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase.name]);
@@ -152,7 +158,7 @@ export function CourseScreen({ onHome }: Props) {
     // 복습: 3문제를 맞히면 한 판 끝 (별·기록은 그대로)
     if (review !== undefined) {
       if (review + 1 < WINS_PER_LEVEL) return play(island, level, review + 1);
-      return setPhase({ name: 'result', island, level, helped: false, counted: false, result: { data, passed: false, rescued: false }, sticker: null, review: true });
+      return setPhase({ name: 'result', island, level, helped: false, counted: false, result: { data, passed: false, rescued: false }, review: true });
     }
     const quick = isQuick(info, level);
     const counted = quick ? !helped : practiceLevel(info, level).together || !helped;
@@ -163,7 +169,7 @@ export function CourseScreen({ onHome }: Props) {
       const to = nextAfter(island, level, result);
       return to === level ? play(island, level) : titled(island, to, { nextUp: true });
     }
-    setPhase({ name: 'result', island, level, helped, counted, result, sticker: result.rescued ? recordSolve() : null });
+    setPhase({ name: 'result', island, level, helped, counted, result });
   }
 
   // 결과 카드의 다음 버튼: 섬을 다 깼으면 다음 섬의 할 레벨로(마지막 섬이면 지도), 아니면 다음 레벨이나 한 번 더
@@ -205,11 +211,15 @@ export function CourseScreen({ onHome }: Props) {
         // 바다 장면: 위는 하늘 띠(바다 지도를 내려도 뒤로 버튼과 큐비 말풍선은 위에 남는다)
         <div className="sea-top">
           {header}
-          {phase.name === 'map' && <Bubble><strong className="move-title">{t('courseMapHello')}</strong></Bubble>}
+          {phase.name === 'map' && <Bubble><strong className="move-title">{t(hello)}</strong></Bubble>}
+          {phase.name === 'map' && allSaved && (
+            <button className="btn sky map-cert" onClick={() => setCert(true)}>{t('certOpen')}</button>
+          )}
         </div>
       ) : (
         header
       )}
+      {cert && <CertificateSheet friends={COURSE_ISLAND_COUNT} onClose={() => setCert(false)} />}
       {phase.name === 'map' && <CourseMap data={data} onPick={enter} onLocked={() => say('courseLocked')} />}
       {phase.name === 'pick' && <LevelPicker data={data} island={phase.island} onPick={(level) => titled(phase.island, level, { sea: phase.sea })} />}
       {phase.name === 'title' && (
@@ -247,7 +257,6 @@ export function CourseScreen({ onHome }: Props) {
             helped={phase.helped}
             counted={phase.counted}
             result={phase.result}
-            sticker={phase.sticker}
             review={phase.review}
             onLevels={() => setPhase({ name: 'pick', island: phase.island })}
             onNext={() => next(phase.island, phase.level, phase.result)}

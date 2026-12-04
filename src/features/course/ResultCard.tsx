@@ -1,20 +1,16 @@
-// 문제를 풀었을 때의 결과: 칭찬, 이번 레벨의 별 진행, 별을 받았거나 친구를 구했으면 큰 축하 창(스티커판·큐비 변신)
+// 문제를 풀었을 때의 결과: 칭찬, 이번 레벨의 도장 진행, 친구를 구했으면 큰 축하 창(친구 도감, 마지막 섬이면 완주 상장)
 import { useEffect, useState } from 'react';
 import { ISLANDS } from '../../course/skills';
 import { currentLevel, firstOpenLevel, winsNeeded, type WinResult } from '../../course/progress';
 import { useI18n, type MessageKey } from '../../i18n';
-import type { SolveReward } from '../../rewards/store';
-import { boardsDone } from '../../rewards/store';
 import { useSay } from '../../voice/voice';
 import { Bubble } from '../../widgets/Bubble';
 import { Confetti } from '../../widgets/Confetti';
 import { ColorDots } from '../../widgets/ColorDots';
 import { Friend } from '../../widgets/Friend';
 import { StampRow } from '../../widgets/PraiseStamp';
-import { outfitFor } from '../../widgets/outfits';
-import { StickerBoard } from '../done/StickerBoard';
-import { TransformPopup } from '../done/TransformPopup';
-import { Certificate } from './Certificate';
+import { CertificateSheet } from '../done/CertificateSheet';
+import { FriendBook, savedCount } from './FriendBook';
 import { levelName } from './LevelPicker';
 import { LevelPicture } from './LevelPicture';
 
@@ -24,8 +20,6 @@ interface Props {
   /** 큐비의 도움(보여 주고 같이 하기)을 받았거나 퀴즈를 한 번에 못 맞혔는지 */
   helped: boolean;
   result: WinResult;
-  /** 친구를 구해서 받은 스티커 (구하지 않았으면 null) */
-  sticker: SolveReward | null;
   /** 이번 성공이 도장 하나로 셌는지 (도움 없이 했거나 같이 해 보기 레벨) */
   counted: boolean;
   /** 별을 받은 레벨 복습 한 판(3문제)을 끝냈으면 true */
@@ -44,12 +38,12 @@ function praiseKey(helped: boolean, review: boolean): MessageKey {
 }
 
 // 결과 카드와 (필요하면) 친구 구출 창을 그린다
-export function ResultCard({ island, level, helped, counted, result, sticker, review = false, onNext, onMap, onLevels }: Props) {
+export function ResultCard({ island, level, helped, counted, result, review = false, onNext, onMap, onLevels }: Props) {
   const { t } = useI18n();
   const say = useSay();
   const [praise] = useState(() => praiseKey(helped, review));
   const [popup, setPopup] = useState(result.rescued);
-  const [transform, setTransform] = useState(false);
+  const [cert, setCert] = useState(false);
   const info = ISLANDS[island];
   /** 이번 레벨 성공 횟수 (도장): 퀴즈·화면 연습은 3개, 진짜 큐브는 1개로 통과 */
   const goal = winsNeeded(island, level);
@@ -69,12 +63,7 @@ export function ResultCard({ island, level, helped, counted, result, sticker, re
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 구출 창을 닫을 때: 스티커판을 다 채웠으면 큐비 변신 창을 이어서 띄운다
-  function closePopup() {
-    setPopup(false);
-    if (sticker?.transformed) setTransform(true);
-  }
-  const outfit = sticker ? outfitFor(boardsDone(sticker.solves)) : null;
+  const closePopup = () => setPopup(false);
 
   return (
     <>
@@ -105,13 +94,14 @@ export function ResultCard({ island, level, helped, counted, result, sticker, re
             <h2>{t(`courseRescued${island}` as MessageKey)}</h2>
             <div className="rescue-friend"><Friend shape={info.friend.shape} colors={info.friend.colors} look="free" size={120} /></div>
             <p className="friend-kind"><ColorDots count={info.friend.colors.length} colors={info.friend.colors} size={16} /> {t(friendKind)}</p>
-            {last ? <Certificate /> : <p className="hint">{t('courseRescuedText')}</p>}
-            {sticker && <StickerBoard onBoard={sticker.onBoard} />}
+            <p className="hint">{t(last ? 'courseGraduate' : 'courseRescuedText')}</p>
+            <FriendBook data={result.data} fresh={island} />
+            {last && <button className="btn sky big" onClick={() => setCert(true)}>{t('certOpen')}</button>}
             <button className="btn primary big" onClick={closePopup}>{t('courseOk')}</button>
           </div>
         </div>
       )}
-      {transform && outfit && <TransformPopup outfit={outfit} onClose={() => setTransform(false)} />}
+      {cert && <CertificateSheet friends={savedCount(result.data)} onClose={() => setCert(false)} />}
     </>
   );
 }
