@@ -1,5 +1,17 @@
 {
   "projects": {
     "default": "cube-mate"
+  },
+  "targets": {
+    "cube-mate": {
+      "hosting": {
+        "friends": [
+          "cube-mate"
+        ],
+        "app": [
+          "cube-mate-app"
+        ]
+      }
+    }
   }
 }

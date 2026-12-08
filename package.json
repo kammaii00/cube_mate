@@ -5,9 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:app": "vite --mode app",
     "build": "tsc --noEmit && vite build",
+    "build:app": "tsc --noEmit && vite build --mode app --outDir dist-app",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "deploy:friends": "npm run build && firebase deploy --only hosting:friends",
+    "deploy:app": "npm run build:app && firebase deploy --only hosting:app"
   },
   "dependencies": {
     "cubejs": "^1.3.2",
