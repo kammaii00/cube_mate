@@ -45,7 +45,7 @@ npx cap sync
   <uses-feature android:name="android.hardware.camera" android:required="false" />
   ```
 - iOS 언어별 앱 이름: Xcode에서 `ios/App/App/ko.lproj`·`en.lproj` 폴더(InfoPlist.strings)를 App 타깃에 끌어다 넣고, 프로젝트 Info → Localizations에 Korean 추가 (홈 화면 이름이 한국어 기기에선 '꼬마 큐브')
-- 앱 ID는 `capacitor.config.ts`의 `appId` (지금 `com.cubemate.kids`, 확정 필요. 스토어에 올린 뒤에는 못 바꿈).
+- 앱 ID는 `capacitor.config.ts`의 `appId` = `com.podokorean.cube` (정우 확정 2026-12-08, 스토어에 올린 뒤에는 못 바꿈).
 
 ## 4. 매번 고친 뒤
 ```bash

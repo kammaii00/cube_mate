@@ -1,4 +1,4 @@
-package com.cubemate.kids;
+package com.podokorean.cube;
 
 import com.getcapacitor.BridgeActivity;
 
