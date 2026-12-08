@@ -13,7 +13,7 @@
     "deploy": "npm run build && firebase deploy --only hosting",
     "voice:compress": "bash scripts/compress-voice.sh",
     "app:sync": "npm run build:app && npx cap sync",
-    "app:assets": "npx capacitor-assets generate --iconBackgroundColor \"#d9f0ff\" --splashBackgroundColor \"#d9f0ff\""
+    "app:assets": "npx capacitor-assets generate --ios --android --iconBackgroundColor \"#d9f0ff\" --splashBackgroundColor \"#d9f0ff\""
   },
   "dependencies": {
     "@capacitor/core": "^8.6.3",
