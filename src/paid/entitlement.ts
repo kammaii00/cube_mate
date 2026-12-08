@@ -14,6 +14,8 @@ const KEY = 'cube-mate-paid';
 export interface PaidState {
   /** 평생 이용권을 샀거나 되살렸으면 true */
   unlocked: boolean;
+  /** 구글·애플 심사용 열기 코드로 열었으면 true (어른 확인 창에서만 입력) */
+  review?: boolean;
   /** 지금까지 무료로 끝낸 빨리 맞추기 수 */
   fastDone: number;
   /** 마지막으로 빨리 맞추기를 끝낸 날 (YYYY-MM-DD) */
@@ -56,7 +58,7 @@ export function reloadPaid(): void {
 
 // 다 열려 있는지: 무료판이거나 이용권이 있으면 true
 export function isUnlocked(s: PaidState = state, app = IS_APP_EDITION): boolean {
-  return !app || s.unlocked;
+  return !app || s.unlocked || !!s.review;
 }
 
 // 이 섬에 들어갈 수 있는지 (무료 섬이거나 다 열려 있으면 true)
@@ -73,6 +75,11 @@ export function canFastSolve(today = dayOf(), s: PaidState = state, app = IS_APP
 export function recordFastSolve(today = dayOf()): void {
   if (isUnlocked()) return;
   write({ ...state, fastDone: state.fastDone + 1, lastFastDay: today });
+}
+
+// 심사용 열기 코드를 맞혔을 때 연다 (on=false면 다시 잠근다)
+export function setReview(on: boolean): void {
+  write({ ...state, review: on });
 }
 
 // 이용권을 샀거나 되살렸을 때 연다 (false면 다시 잠근다: 환불 등)

@@ -1,6 +1,7 @@
 // 무료/유료 경계 테스트: 무료판은 늘 열림, 출시판은 섬 0~2와 빨리 맞추기 처음 3번 뒤 하루 1번
 import { describe, expect, it } from 'vitest';
 import { FAST_FREE_FIRST, FREE_ISLANDS, canFastSolve, canIsland, isUnlocked, type PaidState } from '../src/paid/entitlement';
+import { isReviewCode } from '../src/paid/review';
 
 const base: PaidState = { unlocked: false, fastDone: 0, lastFastDay: '' };
 const DAY = '2027-01-20';
@@ -33,5 +34,15 @@ describe('출시판 (안 샀을 때)', () => {
     const paid = { ...base, unlocked: true, fastDone: 10, lastFastDay: DAY };
     expect(canIsland(8, paid, true)).toBe(true);
     expect(canFastSolve(DAY, paid, true)).toBe(true);
+  });
+});
+
+describe('심사용 코드', () => {
+  it('심사용 열림이면 출시판에서도 모든 섬이 열린다', () => {
+    expect(canIsland(8, { ...base, review: true }, true)).toBe(true);
+  });
+  it('코드는 대소문자와 앞뒤 공백을 무시한다', () => {
+    expect(isReviewCode('  Review-Cube-2026 ')).toBe(true);
+    expect(isReviewCode('wrong')).toBe(false);
   });
 });

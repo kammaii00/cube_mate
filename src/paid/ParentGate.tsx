@@ -3,6 +3,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { IS_APP_EDITION } from '../edition';
 import { useI18n } from '../i18n';
+import { setReview } from './entitlement';
+import { isReviewCode } from './review';
 import { useSay } from '../voice/voice';
 import '../features/home/home.css';
 
@@ -33,6 +35,16 @@ export function ParentGate({ onPass, onCancel }: Props) {
   const [q, setQ] = useState(makeQuestion);
   const [answer, setAnswer] = useState('');
   const [wrong, setWrong] = useState(false);
+  /** 심사용 코드 입력란을 펼쳤는지 (아이 눈에 잘 띄지 않게 작은 글자 링크로 연다) */
+  const [codeOpen, setCodeOpen] = useState(false);
+  const [code, setCode] = useState('');
+
+  // 심사용 코드가 맞으면 이 기기에서 모든 섬과 기능을 연다
+  function checkCode() {
+    if (!isReviewCode(code)) return setWrong(true);
+    setReview(true);
+    onPass();
+  }
 
   // 창이 열리면 큐비가 어른을 부른다 (아이 안내와 같은 음성 하나로)
   useEffect(() => say('paidCallParent', { force: true }), [say]);
@@ -66,6 +78,14 @@ export function ParentGate({ onPass, onCancel }: Props) {
           autoFocus
         />
         {wrong && <p className="gate-wrong">{t('gateWrong')}</p>}
+        {codeOpen ? (
+          <>
+            <input className="gate-input" aria-label={t('reviewCodeLabel')} placeholder={t('reviewCodeLabel')} value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && code && checkCode()} />
+            <button className="btn small" disabled={!code} onClick={checkCode}>{t('reviewCodeOk')}</button>
+          </>
+        ) : (
+          <button className="link small-link" onClick={() => setCodeOpen(true)}>{t('reviewCodeOpen')}</button>
+        )}
         <button className="btn primary" disabled={!answer} onClick={check}>{t('gateOk')}</button>
         <button className="link" onClick={onCancel}>{t('gateCancel')}</button>
       </div>

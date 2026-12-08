@@ -8,3 +8,4 @@
 .paywall-note { font-size: 14px; }
 .unlock-card { display: grid; gap: 6px; justify-items: center; padding: 12px 16px; border: 2px dashed var(--ink); border-radius: 18px; background: var(--paper); }
 .unlock-card p { margin: 0; font-size: 14px; color: var(--muted); }
+.small-link { font-size: 13px; }
