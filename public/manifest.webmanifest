@@ -1,6 +1,6 @@
 {
-  "name": "Cube Mate",
-  "short_name": "Cube Mate",
+  "name": "꼬마 큐브 My First Cube",
+  "short_name": "꼬마 큐브",
   "description": "Step-by-step 3D guide to solve your 3x3 cube",
   "start_url": "/",
   "display": "standalone",

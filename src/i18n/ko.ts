@@ -21,7 +21,7 @@ export const ko = {
   ...spotKo,
   ...twistKo,
   ...paidKo,
-  appName: 'Cube Mate',
+  appName: '꼬마 큐브',
   cubiTapHint: '큐비를 눌러 봐!',
   voiceOff: '큐비 목소리 끄기',
   voiceOn: '큐비 목소리 켜기',

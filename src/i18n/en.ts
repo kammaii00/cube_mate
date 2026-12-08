@@ -22,7 +22,7 @@ export const en: Messages = {
   ...spotEn,
   ...twistEn,
   ...paidEn,
-  appName: 'Cube Mate',
+  appName: 'My First Cube',
   cubiTapHint: 'Tap Cubi!',
   voiceOff: "Turn off Cubi's voice",
   voiceOn: "Turn on Cubi's voice",

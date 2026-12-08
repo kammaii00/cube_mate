@@ -15,8 +15,8 @@ export const paidEn: Record<keyof typeof paidKo, string> = {
   unlockLater: 'Later',
   unlockCardTitle: '🔓 Unlock all islands and quick solves',
   unlockCardNote: 'For grown-ups · Pay once, keep forever',
-  paywallTitle: 'Cube Mate Lifetime Pass',
-  paywallInc1: 'All 9 learning islands (to the first full solve)',
+  paywallTitle: 'My First Cube Lifetime Pass',
+  paywallInc1: 'All 9 learning islands',
   paywallInc2: 'Unlimited quick solves',
   paywallInc3: 'Friend book and finish certificate',
   paywallInc4: 'Every new island and feature to come',
@@ -32,5 +32,5 @@ export const paidEn: Record<keyof typeof paidKo, string> = {
   paywallDone: 'All unlocked!',
   paywallDoneNote: 'Every island and unlimited quick solves are now open.',
   paywallStart: "Let's go",
-  certFooter: 'Cube Mate · The cube even 5-year-olds can solve',
+  certFooter: 'My First Cube · The cube even 5-year-olds can solve',
 };

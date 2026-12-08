@@ -13,8 +13,8 @@ export const paidKo = {
   unlockLater: '나중에',
   unlockCardTitle: '🔓 모든 섬과 빨리 맞추기 열기',
   unlockCardNote: '어른용 · 한 번 사면 계속 써요',
-  paywallTitle: 'Cube Mate 평생 이용권',
-  paywallInc1: '큐브 배우기 섬 9개 전부 (첫 완주까지)',
+  paywallTitle: '꼬마 큐브 평생 이용권',
+  paywallInc1: '큐브 배우기 섬 9개 전부',
   paywallInc2: '빨리 맞추기 횟수 제한 없음',
   paywallInc3: '친구 도감과 완주 상장',
   paywallInc4: '앞으로 나올 새 섬과 기능도 모두',
@@ -30,5 +30,5 @@ export const paidKo = {
   paywallDone: '모두 열렸어요!',
   paywallDoneNote: '이제 모든 섬과 빨리 맞추기를 마음껏 할 수 있어요.',
   paywallStart: '시작하기',
-  certFooter: 'Cube Mate · 다섯 살도 맞추는 큐브',
+  certFooter: '꼬마 큐브 · 다섯 살도 맞추는 큐브',
 };
