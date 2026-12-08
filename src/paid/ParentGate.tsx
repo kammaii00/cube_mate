@@ -34,8 +34,8 @@ export function ParentGate({ onPass, onCancel }: Props) {
   const [answer, setAnswer] = useState('');
   const [wrong, setWrong] = useState(false);
 
-  // 창이 열리면 큐비가 어른을 부른다
-  useEffect(() => say('paidGateAsk', { force: true }), [say]);
+  // 창이 열리면 큐비가 어른을 부른다 (아이 안내와 같은 음성 하나로)
+  useEffect(() => say('paidCallParent', { force: true }), [say]);
 
   // 답을 확인한다
   function check() {

@@ -10,11 +10,13 @@ import './paid.css';
 /** 왜 열었는지: 오늘 빨리 맞추기를 다 함 / 잠긴 섬 / 완성 화면에서 어른이 직접 */
 export type UnlockReason = 'fast' | 'island' | 'more';
 
+/** 이유마다 글자는 다르지만 음성은 '엄마 아빠를 불러 줘!' 하나만 쓴다 (녹음 줄이기) */
 const CALL = {
-  fast: { text: 'unlockFast', voice: 'paidCallFast' },
-  island: { text: 'unlockIsland', voice: 'paidCallIsland' },
-  more: { text: 'unlockMore', voice: 'paidCallParent' },
+  fast: { text: 'unlockFast' },
+  island: { text: 'unlockIsland' },
+  more: { text: 'unlockMore' },
 } as const;
+const CALL_VOICE = 'paidCallParent';
 
 interface Props {
   reason: UnlockReason;
@@ -29,8 +31,8 @@ export function UnlockFlow({ reason, onClose }: Props) {
 
   // 아이 안내 단계면 큐비가 어른을 불러 달라고 말한다
   useEffect(() => {
-    if (step === 'call') say(CALL[reason].voice, { force: true });
-  }, [step, reason, say]);
+    if (step === 'call') say(CALL_VOICE, { force: true });
+  }, [step, say]);
 
   if (step === 'gate') return <ParentGate onPass={() => setStep('pay')} onCancel={onClose} />;
   return (
