@@ -1,3 +1,3 @@
-# 출시판(앱·출시용 웹) 빌드 설정: vite --mode app 일 때 읽힘
+# 출시판(스토어 앱 전용, 웹에는 올리지 않음) 빌드 설정: vite --mode app 일 때 읽힘
 VITE_EDITION=app
-VITE_ROBOTS=index,follow
+VITE_ROBOTS=noindex

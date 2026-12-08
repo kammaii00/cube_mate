@@ -78,11 +78,11 @@ AI는 작업 시 아래 구조를 참고하여 파일을 탐색하고 수정해�
 ## ▶️ 실행 방법
 * 설치: `npm install` / 개발 서버: `npm run dev`(무료판)·`npm run dev:app`(출시판) / 테스트: `npm test` / 빌드: `npm run build`(무료판, `dist/`)·`npm run build:app`(출시판, `dist-app/`)
 * 두 판(`src/edition.ts`의 `IS_APP_EDITION`): 브랜치는 main 하나, 빌드 설정 `.env`(무료판: VITE_EDITION=free, 검색 제외 noindex)·`.env.app`(출시판)으로 나눈다. 결제·부모 게이트 등 출시판 전용 기능은 `IS_APP_EDITION`으로만 켠다
-* 배포: 친구용 무료판 `npm run deploy:friends` → cube-mate.web.app, 출시판 `npm run deploy:app` → cube-mate-app 사이트(`.firebaserc` targets, 사이트는 `firebase hosting:sites:create cube-mate-app`로 먼저 생성)
+* 배포: 웹에는 무료판만 `npm run deploy` → cube-mate.web.app(딸 친구 테스트용, 검색 제외). 출시판(`dist-app/`)은 웹에 올리지 않고 Capacitor로 앱 안에 넣는다(웹에 올리면 결제 없이 쓰는 구멍). 출시판 확인은 `npm run dev:app`, 실기기·TestFlight·Play 내부 테스트
 * 카메라는 `localhost` 또는 HTTPS 주소에서만 동작한다.
 
 ## 📝 7. 최근 주요 업데이트 내역
-* [2026-12-08]: 무료판/출시판 빌드 스위치(`src/edition.ts`, `.env`·`.env.app`)와 Firebase 호스팅 두 사이트(friends=cube-mate, app=cube-mate-app) 설정. 무료판은 검색 제외(noindex), 출시판은 검색 허용.
+* [2026-12-08]: 무료판/출시판 빌드 스위치(`src/edition.ts`, `.env`·`.env.app`). 웹 배포는 무료판만(검색 제외 noindex), 출시판은 앱 전용(웹 미배포).
 * [2026-12-04]: 스티커판을 모드별로 나눔: 배우기 섬은 친구를 구할 때 공용 스티커 대신 친구 도감(`FriendBook`, 섬 수만큼 칸)이 채워지고, 다 채우면 완주 상장(`CertificateSheet` friends 문구, 지도에서도 다시 받기). 빨리 맞추기 스티커판·큐비 변신은 그대로. 완주 인증서 박스(`Certificate.tsx`) 삭제, 빨리 맞추기 상장 제목이 '큐브 완성 인증서'로 덮이던 문구 키 충돌(`certTitle`) 해결.
 * [2026-12-04]: 영어 화면 글 74개를 영어 녹음 문장에 맞추고 대사 6개 재녹음 적용(화면과 녹음이 다른 것은 버튼·숫자·긴 설명 13개만 유지).
 * [2026-12-04]: 소개 장면 '다음' 버튼을 설명 음성이 끝나야 켜지게(버튼 안 차오르는 바로 남은 시간 표시, 다 들으면 반짝임). 들은 장면·목소리 끔·음성 없음은 예외.
