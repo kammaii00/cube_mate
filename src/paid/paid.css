@@ -1,0 +1,10 @@
+/* 출시판 결제·어른 확인 화면 */
+.gate-question { font: 400 34px var(--display); color: var(--ink) !important; }
+.gate-input { font: 400 28px var(--display); text-align: center; padding: 8px; border: 3px solid var(--ink); border-radius: 14px; width: 100%; box-sizing: border-box; }
+.unlock-call { justify-items: center; }
+.paywall { width: min(400px, 100%); }
+.paywall-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; text-align: left; }
+.paywall-list li::before { content: '✅ '; }
+.paywall-note { font-size: 14px; }
+.unlock-card { display: grid; gap: 6px; justify-items: center; padding: 12px 16px; border: 2px dashed var(--ink); border-radius: 18px; background: var(--paper); }
+.unlock-card p { margin: 0; font-size: 14px; color: var(--muted); }

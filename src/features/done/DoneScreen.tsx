@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react';
 import { useI18n, type MessageKey } from '../../i18n';
 import { Cube3D } from '../../render/Cube3D';
+import { useUnlocked } from '../../paid/entitlement';
+import { UnlockFlow } from '../../paid/UnlockFlow';
 import { PRAISE_KEYS, pickPraise, playPraise } from '../../rewards/praise';
 import { boardsDone, type SolveReward } from '../../rewards/store';
 import { Confetti } from '../../widgets/Confetti';
@@ -23,12 +25,14 @@ interface Props {
   onRestart: () => void;
 }
 
-// 축하 → 스티커판 → 상장·다시 하기 순서로 보여준다
+// 축하 → 스티커판 → 상장·다시 하기 순서로 보여준다 (출시판에서 아직 안 샀으면 맨 아래 어른용 열기 카드)
 export function DoneScreen({ state, moveCount, formulas, reward, onRestart }: Props) {
   const { t, lang } = useI18n();
   const [praise] = useState(pickPraise);
   const [showTransform, setShowTransform] = useState(false);
   const [showCert, setShowCert] = useState(false);
+  const unlocked = useUnlocked();
+  const [showUnlock, setShowUnlock] = useState(false);
   const outfit = outfitFor(boardsDone(reward.solves));
 
   // 화면이 열리면 칭찬 음성을 들려주고, 판을 다 채웠으면 잠시 뒤 변신 창을 띄운다
@@ -65,6 +69,13 @@ export function DoneScreen({ state, moveCount, formulas, reward, onRestart }: Pr
         <button className="btn sky big" onClick={() => setShowCert(true)}>{t('certOpen')}</button>
         <button className="btn primary big" onClick={onRestart}>{t('doneAgain')}</button>
       </div>
+      {!unlocked && (
+        <button className="unlock-card" onClick={() => setShowUnlock(true)}>
+          <b>{t('unlockCardTitle')}</b>
+          <p>{t('unlockCardNote')}</p>
+        </button>
+      )}
+      {showUnlock && <UnlockFlow reason="more" onClose={() => setShowUnlock(false)} />}
       {showTransform && outfit && <TransformPopup outfit={outfit} onClose={() => setShowTransform(false)} />}
       {showCert && <CertificateSheet solves={reward.solves} onClose={() => setShowCert(false)} />}
     </main>

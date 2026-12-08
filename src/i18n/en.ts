@@ -9,6 +9,7 @@ import { ycrossEn } from './ycrossEn';
 import { sideEn } from './sideEn';
 import { spotEn } from './spotEn';
 import { twistEn } from './twistEn';
+import { paidEn } from './paidEn';
 
 export const en: Messages = {
   ...lessonEn,
@@ -20,6 +21,7 @@ export const en: Messages = {
   ...sideEn,
   ...spotEn,
   ...twistEn,
+  ...paidEn,
   appName: 'Cube Mate',
   cubiTapHint: 'Tap Cubi!',
   voiceOff: "Turn off Cubi's voice",

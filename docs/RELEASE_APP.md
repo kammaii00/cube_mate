@@ -1,0 +1,68 @@
+# 출시판(스토어 앱) 만들기 안내
+
+무료판(cube-mate.web.app, 친구 테스트용)과 출시판(앱스토어·구글 플레이)은 같은 main 코드에서 빌드 스위치로 나뉜다.
+출시판만 결제·어른 확인·무료 한도가 켜진다 (`src/edition.ts`의 `IS_APP_EDITION`).
+
+## 1. 무료/유료 경계 (src/paid/)
+| 항목 | 무료 | 평생 이용권 |
+|---|---|---|
+| 큐브 배우기 섬 | 섬 0~2 (조각 알기·흰 꽃·흰 십자) | 섬 3~8 전부, 지도에 🔒 표시 |
+| 빨리 맞추기 | 처음 3번, 그 뒤 하루 1번 | 제한 없음 |
+| 친구 도감·완주 상장 | (섬 8까지 가야 받으므로 사실상 유료) | 포함 |
+
+- 잠긴 곳을 누르면: 큐비가 "엄마 아빠를 불러 줘!" → 어른 확인(두 자리×한 자리 곱셈) → 어른용 구매 창(가격·구매·구매 복원·가족 공유 안내).
+- 완성 화면 맨 아래에 어른용 '모든 섬과 빨리 맞추기 열기' 카드 (안 샀을 때만).
+- 어른 확인은 결제, 상장 사진 저장(공유 창), 의견 보내기 앞에도 있다. 한 번 통과하면 5분 동안 다시 묻지 않는다.
+- 기록: 이 기기 localStorage `cube-mate-paid` ({unlocked, fastDone, lastFastDay}).
+- 테스트: `npm run dev:app` → 가짜 스토어가 '₩19,900 (TEST)'로 바로 열어 준다. 처음 상태로 되돌리려면 브라우저 개발자 도구에서 `localStorage.removeItem('cube-mate-paid')`.
+
+## 2. 상품 등록 (두 스토어 같은 ID)
+- 상품 ID: `cubemate_lifetime` (src/paid/purchase.ts `PRODUCT_ID`)
+- App Store Connect: 앱 내 구입 → **비소모품(Non-Consumable)**, 가족 공유 켜기, 가격 ₩19,900 / $12.99 (출시 2주 할인은 가격 일정으로).
+- Play Console: 수익 창출 → 인앱 상품 → **일회성 제품**, 같은 ID.
+- 결제는 `@capgo/native-purchases`로 애플·구글 결제를 직접 부른다 (RevenueCat 같은 바깥 서버 없음 → 키즈 카테고리의 '제3자 전송 없음'에 맞음).
+
+## 3. 정우 맥에서 처음 한 번 (터미널)
+```bash
+cd ~/dev/cube_mate
+git pull && npm install          # 새 패키지: Capacitor, 결제, 글꼴
+npm run build:app                # dist-app 만들기
+npx cap add ios                  # ios/ 폴더 생성 (Xcode·CocoaPods 필요)
+npx cap add android              # android/ 폴더 생성
+npm run app:assets               # assets/icon-only.png, splash.png → 아이콘·스플래시 전부 생성
+npx cap sync
+```
+그다음 두 가지 설정을 직접 넣는다.
+- **iOS 카메라 문구** `ios/App/App/Info.plist`
+  ```xml
+  <key>NSCameraUsageDescription</key>
+  <string>큐브 색을 읽으려고 카메라를 써요. 사진은 저장하거나 보내지 않아요.</string>
+  ```
+  (영어: "The camera reads your cube's colors. Photos are never saved or sent." → InfoPlist.strings로 현지화)
+- **안드로이드 카메라 권한** `android/app/src/main/AndroidManifest.xml`
+  ```xml
+  <uses-permission android:name="android.permission.CAMERA" />
+  <uses-feature android:name="android.hardware.camera" android:required="false" />
+  ```
+- 앱 ID는 `capacitor.config.ts`의 `appId` (지금 `com.cubemate.kids`, 확정 필요. 스토어에 올린 뒤에는 못 바꿈).
+
+## 4. 매번 고친 뒤
+```bash
+npm run app:sync        # 출시판 빌드 + iOS·안드로이드에 복사
+npx cap open ios        # Xcode → 실기기 실행 / Archive → TestFlight
+npx cap open android    # Android Studio → 실기기 / 내부 테스트 트랙
+```
+- 새 음성을 public/voice에 넣었으면 먼저 `npm run voice:compress` (64kbps 모노로 줄임, ffmpeg 필요).
+- 결제 시험: iOS는 Xcode StoreKit 설정 파일 또는 샌드박스 계정, 안드로이드는 내부 테스트 + 라이선스 테스터.
+
+## 5. 키즈 카테고리·심사 점검표
+- [x] 광고·분석 SDK 없음 (애드몹·애널리틱스 미사용)
+- [x] 글꼴을 앱 안에 넣음 (구글 폰트 서버 요청 없음)
+- [x] 결제·바깥으로 나가는 공유·의견 보내기 앞에 어른 확인
+- [x] 카메라 영상은 기기 안에서만 색 읽기, 저장·전송 없음
+- [x] 구매 복원 버튼, 구독 아님을 구매 창에 표시
+- [ ] 개인정보처리방침 주소 (public/privacy.html → https://cube-mate.web.app/privacy.html), 연락 이메일 채우기
+- [ ] App Store: 연령 등급 '어린이용' 6~8세, 앱 개인정보 '데이터 수집 안 함' (의견 보내기는 어른만, 선택 입력. 수집 항목으로 '기타 사용자 콘텐츠' 신고 여부 결정)
+- [ ] Google Play: 가족 정책 프로그램, 대상 연령 6~8세(필요하면 5세 이하 포함), 데이터 보안 양식
+- [ ] 4.2(최소 기능) 대비: 심사 메모에 '오프라인 동작, 3D 안내, 음성 400여 개, 섬 9개 코스' 설명 + 데모 영상
+- [ ] 스토어 스크린샷·설명 (한국어·영어)

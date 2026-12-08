@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { UNLOCK_ALL, currentLevel, firstOpenLevel, islandDone, levelPassed, loadCourse, markIntro, passedCount, recordWin, runFor, saveRun, type WinResult } from '../../course/progress';
 import { COURSE_ISLAND_COUNT, ISLANDS, WINS_PER_LEVEL, isQuick, practiceLevel, puzzleOf } from '../../course/skills';
 import { useI18n } from '../../i18n';
+import { canIsland } from '../../paid/entitlement';
+import { UnlockFlow } from '../../paid/UnlockFlow';
 import { useSay } from '../../voice/voice';
 import { Bubble } from '../../widgets/Bubble';
 import { CertificateSheet } from '../done/CertificateSheet';
@@ -107,6 +109,8 @@ export function CourseScreen({ onHome }: Props) {
   /** 완주 상장 창 (친구를 모두 구한 뒤 지도에서 다시 받을 수 있다) */
   const [cert, setCert] = useState(false);
   const [count, setCount] = useState(0);
+  /** 출시판에서 아직 안 열린 섬을 누르면 여는 '어른이랑 같이 열자' 창 */
+  const [locked, setLocked] = useState(false);
   /** 친구를 모두 구했으면 지도 인사가 바뀌고 상장 버튼이 보인다 */
   const allSaved = savedCount(data) >= COURSE_ISLAND_COUNT;
   const hello = allSaved ? 'courseMapAllSaved' : 'courseMapHello';
@@ -122,12 +126,17 @@ export function CourseScreen({ onHome }: Props) {
 
   // 지도에서 섬을 눌렀을 때: 다 깼거나 통과한 레벨이 있으면(로컬 개발이면 늘) 레벨을 고르고, 아니면 바로 지금 레벨로 간다 (둘 다 바다 위에서 보여 준다)
   function enter(island: number) {
+    if (!canIsland(island)) return setLocked(true);
     if (UNLOCK_ALL || islandDone(data, island) || passedCount(data, island) > 0) return setPhase({ name: 'pick', island, sea: true });
     titled(island, currentLevel(data, island), { newIsland: data.wins[island].every((w) => w === 0), sea: true });
   }
 
-  // 다른 단계로 갈 때: 제목을 먼저 크게 보여 준 뒤 그 단계를 시작한다 (지도·새 섬에서 오면 바다 위에서, 섬에 들어가는 느낌)
+  // 다른 단계로 갈 때 (출시판에서 안 열린 섬이면 지도로 돌아가 어른을 부른다): 제목을 먼저 크게 보여 준 뒤 그 단계를 시작한다 (지도·새 섬에서 오면 바다 위에서, 섬에 들어가는 느낌)
   function titled(island: number, level: number, options: TitleOptions = {}) {
+    if (!canIsland(island)) {
+      setPhase({ name: 'map' });
+      return setLocked(true);
+    }
     setPhase({ name: 'title', island, level, ...options });
   }
 
@@ -219,6 +228,7 @@ export function CourseScreen({ onHome }: Props) {
       ) : (
         header
       )}
+      {locked && <UnlockFlow reason="island" onClose={() => setLocked(false)} />}
       {cert && <CertificateSheet friends={COURSE_ISLAND_COUNT} onClose={() => setCert(false)} />}
       {phase.name === 'map' && <CourseMap data={data} onPick={enter} onLocked={() => say('courseLocked')} />}
       {phase.name === 'pick' && <LevelPicker data={data} island={phase.island} onPick={(level) => titled(phase.island, level, { sea: phase.sea })} />}

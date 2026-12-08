@@ -1,6 +1,7 @@
 // 상장 창: 아이 이름을 받아 상장 그림을 만들고, 사진으로 저장할 수 있게 한다
 import { useEffect, useState } from 'react';
 import { useI18n, type Translate } from '../../i18n';
+import { useParentGate } from '../../paid/ParentGate';
 import { drawCertificate, saveCertificate } from '../../rewards/certificate';
 import { loadRewards, saveName } from '../../rewards/store';
 
@@ -25,6 +26,7 @@ export function CertificateSheet({ solves = 0, friends, onClose }: Props) {
   const [name, setName] = useState(() => loadRewards().name);
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const [saved, setSaved] = useState(false);
+  const { gate, guard } = useParentGate();
   const lines = certLines(t, solves, friends);
 
   // 이름을 저장하고 상장 그림을 만든다
@@ -39,6 +41,7 @@ export function CertificateSheet({ solves = 0, friends, onClose }: Props) {
       count: lines.count,
       date,
       from: t('certFrom'),
+      footer: t('certFooter'),
     });
     setCanvas(drawn);
   }
@@ -50,7 +53,7 @@ export function CertificateSheet({ solves = 0, friends, onClose }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 상장 그림을 기기에 저장한다
+  // 상장 그림을 기기에 저장한다 (공유 창이 열리므로 출시판은 어른 확인 뒤에)
   async function save() {
     if (!canvas) return;
     await saveCertificate(canvas, `${lines.file}-${name.trim()}`);
@@ -63,7 +66,7 @@ export function CertificateSheet({ solves = 0, friends, onClose }: Props) {
         {canvas ? (
           <>
             <img className="cert-preview" src={canvas.toDataURL('image/png')} alt={t('certTitle')} />
-            <button className="btn primary big" onClick={save}>{t('certSave')}</button>
+            <button className="btn primary big" onClick={() => guard(save)}>{t('certSave')}</button>
             {saved && <p className="hint">{t('certSaved')}</p>}
             <button className="link" onClick={() => setCanvas(null)}>✏️ {t('certNameAsk')}</button>
           </>
@@ -84,6 +87,7 @@ export function CertificateSheet({ solves = 0, friends, onClose }: Props) {
         )}
         <button className="btn small" onClick={onClose}>{t('certClose')}</button>
       </div>
+      {gate}
     </div>
   );
 }

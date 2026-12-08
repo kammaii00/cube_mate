@@ -1,0 +1,19 @@
+// 출시판을 아이폰·안드로이드 앱으로 감싸는 설정 (Capacitor).
+// npm run build:app 으로 만든 dist-app 폴더를 앱 안에 통째로 넣는다 (인터넷 주소를 부르지 않음).
+import type { CapacitorConfig } from '@capacitor/cli';
+
+const config: CapacitorConfig = {
+  // 스토어에 한 번 올리면 바꿀 수 없는 앱 ID: 정우 확인 후 확정
+  appId: 'com.cubemate.kids',
+  appName: 'Cube Mate',
+  webDir: 'dist-app',
+  plugins: {
+    SplashScreen: {
+      launchShowDuration: 800,
+      backgroundColor: '#d9f0ff',
+      showSpinner: false,
+    },
+  },
+};
+
+export default config;

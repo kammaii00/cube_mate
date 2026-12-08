@@ -15,6 +15,8 @@ export interface CertificateText {
   count: string;
   date: string;
   from: string;
+  /** 맨 아래 작은 줄: 앱 이름·한 줄 소개 (공유했을 때 어디서 받은 상장인지 보이게) */
+  footer?: string;
 }
 
 // 둥근 사각형 경로를 만든다
@@ -90,7 +92,7 @@ function centerText(ctx: CanvasRenderingContext2D, text: string, y: number, px: 
 export async function drawCertificate(text: CertificateText): Promise<HTMLCanvasElement> {
   try {
     // 한글 글꼴은 글자 묶음별로 나눠 내려받으므로, 상장에 쓸 글자를 모두 넘겨 미리 불러온다
-    const allText = [text.title, text.name, ...text.body, text.count, text.date, text.from].join('');
+    const allText = [text.title, text.name, ...text.body, text.count, text.date, text.from, text.footer ?? ''].join('');
     await document.fonts.load(`80px ${DISPLAY}`, allText);
   } catch {
     // 글꼴을 못 불러오면 기본 글꼴로 그린다
@@ -115,6 +117,8 @@ export async function drawCertificate(text: CertificateText): Promise<HTMLCanvas
   ctx.fillStyle = INK;
   ctx.font = `48px ${DISPLAY}`;
   ctx.fillText(text.from, W / 2 - 60, 1177);
+  ctx.textAlign = 'center';
+  if (text.footer) centerText(ctx, text.footer, 1248, 28, '#8a93ab');
   return canvas;
 }
 

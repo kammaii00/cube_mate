@@ -10,6 +10,7 @@ import { LearnScreen } from './features/learn/LearnScreen';
 import { formulaUse } from './features/learn/frames';
 import { HomeScreen } from './features/home/HomeScreen';
 import { ScanScreen } from './features/scan/ScanScreen';
+import { recordFastSolve } from './paid/entitlement';
 import { recordSolve, rewardFor, type SolveReward } from './rewards/store';
 import { warmUpSolver, type Solution } from './solver/solverClient';
 
@@ -35,8 +36,9 @@ export function App() {
     setScreen('edit');
   }
 
-  // 큐브를 다 맞추면 스티커 한 장을 기록하고 완성 화면으로 간다
+  // 큐브를 다 맞추면 스티커 한 장과 빨리 맞추기 횟수(출시판 무료 한도)를 기록하고 완성 화면으로 간다
   function finish() {
+    recordFastSolve();
     setReward(recordSolve());
     setScreen('done');
   }

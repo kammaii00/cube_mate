@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { islandDone, islandOpen, currentLevel, type CourseData } from '../../course/progress';
 import { ISLANDS, STARS_PER_ISLAND, STAR_FROM_RUN } from '../../course/skills';
+import { FREE_ISLANDS, useUnlocked } from '../../paid/entitlement';
 import { useI18n, type MessageKey } from '../../i18n';
 import { boardsDone, loadRewards } from '../../rewards/store';
 import { outfitFor } from '../../widgets/outfits';
@@ -38,6 +39,7 @@ export function CourseMap({ data, onPick, onLocked }: Props) {
   const { t } = useI18n();
   const nowRef = useRef<SVGGElement>(null);
   const outfit = outfitFor(boardsDone(loadRewards().solves));
+  const unlocked = useUnlocked();
 
   const spots: Spot[] = [
     ...ISLANDS.map((island): Spot => {
@@ -45,7 +47,8 @@ export function CourseMap({ data, onPick, onLocked }: Props) {
       const done = islandDone(data, island.id);
       return {
         key: `island${island.id}`,
-        name: t(`island${island.id}Name` as MessageKey),
+        // 출시판에서 아직 안 연 섬은 이름 옆에 자물쇠
+        name: t(`island${island.id}Name` as MessageKey) + (unlocked || island.id < FREE_ISLANDS ? '' : ' 🔒'),
         topic: ISLAND_TOPICS[island.id],
         state: done ? 'free' : open ? 'now' : 'fog',
         friend: island.friend,
