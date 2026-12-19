@@ -45,6 +45,7 @@ export function UnlockFlow({ reason, onClose }: Props) {
           <strong>{t(CALL[reason].text)}</strong>
           <p>{t('unlockCallParent')}</p>
           <button className="btn primary" onClick={() => setStep('gate')}>{t('unlockParentHere')}</button>
+          <small className="unlock-note">{t('unlockParentNote')}</small>
           <button className="link" onClick={onClose}>{t('unlockLater')}</button>
         </div>
       )}

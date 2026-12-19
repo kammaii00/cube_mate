@@ -2,6 +2,7 @@
 .gate-question { font: 400 34px var(--display); color: var(--ink) !important; }
 .gate-input { font: 400 28px var(--display); text-align: center; padding: 8px; border: 3px solid var(--ink); border-radius: 14px; width: 100%; box-sizing: border-box; }
 .unlock-call { justify-items: center; }
+.unlock-note { margin-top: -6px; font-size: 13px; color: #6b7690; }
 .paywall { width: min(400px, 100%); }
 .paywall-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; text-align: left; }
 .paywall-list li::before { content: '✅ '; }
