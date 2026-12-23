@@ -1,7 +1,7 @@
 // 단계 제목 화면: 새 단계를 시작하기 전에 화면 가운데에 제목을 크게 띄웠다가 사라진다 (톡 누르면 바로 넘어감)
 import { useEffect, useRef, useState } from 'react';
 import { useI18n, type MessageKey } from '../../i18n';
-import { isSpeaking, stopVoice, useSay } from '../../voice/voice';
+import { afterVoice, stopVoice, useSay } from '../../voice/voice';
 import { ColorDots } from '../../widgets/ColorDots';
 import { levelDots, levelKey } from './LevelPicker';
 import { LevelPicture } from './LevelPicture';
@@ -35,17 +35,13 @@ export function LevelTitle({ island, level, nextUp, newIsland, onDone }: Props) 
   // 제목을 읽고, 2초가 지나고 음성도 끝나면(최대 8초) 흐려지며 다음으로 넘어간다
   useEffect(() => {
     say(nextUp ? ['courseNextUp', key] : [key]);
-    const started = Date.now();
     let fade: ReturnType<typeof setTimeout> | undefined;
-    const tick = setInterval(() => {
-      const passed = Date.now() - started;
-      if (passed < SHOW_MS || (isSpeaking() && passed < MAX_MS)) return;
-      clearInterval(tick);
+    const cancel = afterVoice(() => {
       setLeaving(true);
       fade = setTimeout(() => done.current(), FADE_MS);
-    }, 100);
+    }, SHOW_MS, MAX_MS);
     return () => {
-      clearInterval(tick);
+      cancel();
       if (fade) clearTimeout(fade);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

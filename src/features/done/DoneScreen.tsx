@@ -37,10 +37,13 @@ export function DoneScreen({ state, moveCount, formulas, reward, onHome }: Props
 
   // 화면이 열리면 칭찬 음성을 들려주고, 판을 다 채웠으면 잠시 뒤 변신 창을 띄운다
   useEffect(() => {
-    playPraise(praise, lang);
-    if (!reward.transformed) return;
-    const timer = setTimeout(() => setShowTransform(true), 1800);
-    return () => clearTimeout(timer);
+    const cancelPraise = playPraise(praise, lang);
+    const timer = reward.transformed ? setTimeout(() => setShowTransform(true), 1800) : undefined;
+    // 칭찬이 시작되기 전에 홈으로 나가면 홈에서 뒤늦게 들리지 않게 취소한다
+    return () => {
+      cancelPraise();
+      clearTimeout(timer);
+    };
     // 화면이 처음 열릴 때 한 번만 실행한다
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

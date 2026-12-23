@@ -5,6 +5,7 @@ import { App } from './App';
 import { IS_APP_EDITION } from './edition';
 import { I18nProvider } from './i18n';
 import { setupTabletViewport } from './tablet';
+import { setupVoiceBackground } from './voice/voice';
 // 글꼴은 앱 안에 넣어 둔다 (인터넷 없이도 되고, 구글 등 바깥 서버에 요청하지 않게)
 import '@fontsource/jua/400.css';
 import '@fontsource/nunito/600.css';
@@ -15,6 +16,7 @@ import './styles.css';
 if (IS_APP_EDITION) import('./paid/nativeStore').then((m) => m.setupNativeStore());
 
 setupTabletViewport();
+setupVoiceBackground();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

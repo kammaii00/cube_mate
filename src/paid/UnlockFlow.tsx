@@ -1,7 +1,7 @@
 // 열기 흐름: 아이에게 "어른을 불러 줘!" → 어른 확인 → 어른용 구매 창. 잠긴 곳을 누르거나 완성 화면에서 연다.
 import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n';
-import { useSay } from '../voice/voice';
+import { stopVoice, useSay } from '../voice/voice';
 import { Mascot } from '../widgets/Mascot';
 import { ParentGate } from './ParentGate';
 import { PaywallSheet } from './PaywallSheet';
@@ -29,9 +29,11 @@ export function UnlockFlow({ reason, onClose }: Props) {
   const say = useSay();
   const [step, setStep] = useState<'call' | 'gate' | 'pay'>(reason === 'more' ? 'gate' : 'call');
 
-  // 아이 안내 단계면 큐비가 어른을 불러 달라고 말한다
+  // 아이 안내 단계면 큐비가 어른을 불러 달라고 말하고, 단계를 넘기거나 창을 닫으면 멈춘다
   useEffect(() => {
-    if (step === 'call') say(CALL_VOICE, { force: true });
+    if (step !== 'call') return;
+    say(CALL_VOICE, { force: true });
+    return stopVoice;
   }, [step, say]);
 
   if (step === 'gate') return <ParentGate onPass={() => setStep('pay')} onCancel={onClose} />;

@@ -4,7 +4,7 @@ import { parseMove, statesAlong, type Move } from '../../core/moves';
 import { useI18n, type MessageKey } from '../../i18n';
 import { Cube3D } from '../../render/Cube3D';
 import type { Solution } from '../../solver/solverClient';
-import { PAUSE, useSay } from '../../voice/voice';
+import { PAUSE, stopVoice, useSay } from '../../voice/voice';
 import { Bubble } from '../../widgets/Bubble';
 import { cheerFor } from './cheerVoice';
 import { CheckPrompt } from './CheckPrompt';
@@ -131,12 +131,18 @@ export function GuideScreen({ solution, resumed = false, afterScan = false, onDo
     goTo(step + 1, true);
   }
 
+  // '달라' 화면에서 하던 말을 멈추고 회전 안내로 돌아간다
+  function leaveRecover() {
+    stopVoice();
+    setMode('turn');
+  }
+
   // '달라'를 골랐을 때: 면 몇 개로 지금 큐브 모습을 찾는다
   if (mode === 'recover') {
     return (
       <main className="screen guide repair">
         <header className="topbar">
-          <button className="link" onClick={() => setMode('turn')}>‹ {t('back')}</button>
+          <button className="link" onClick={leaveRecover}>‹ {t('back')}</button>
           <h2>{t('recoverTitle')}</h2>
           <SoundToggle />
         </header>
@@ -147,7 +153,7 @@ export function GuideScreen({ solution, resumed = false, afterScan = false, onDo
           onResolved={onRecovered}
           onSame={confirm}
           onFull={onReenter}
-          onCancel={() => setMode('turn')}
+          onCancel={leaveRecover}
         />
       </main>
     );

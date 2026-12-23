@@ -1,7 +1,7 @@
 // 진짜 섞은 큐브 연습(흰 꽃·흰 십자·1층·2층·노란 십자·옆 색·세 색 조각·완성): 마구 섞기 → 같이 해 보기면 (앞 섬 단계는 먼저 혼자 만들고) 큐비한테 보여 주고
 // 조각마다 같이, 혼자 해 보기면 혼자 하기(막히면 보여 주고 한 조각 같이 하기) → 한 면 확인 → (옆 색 확인).
 // 앞 섬에서 끝낸 큐브 모양(from)이 있으면 다시 섞지 않고 "네 큐브도 이렇게 생겼어?"만 묻고 그 큐브로 이어 간다
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { emptyState } from '../../core/faces';
 import { applyMoves, flipUpsideDown } from '../../core/moves';
 import { CheckPrompt } from '../guide/CheckPrompt';
@@ -89,6 +89,15 @@ export function PracticeScreen({ island, stage, alone, review, from, onWin, onBa
     onBack();
   }
 
+  /** 화면을 떠났으면 늦게 끝난 풀이 때문에 섬 지도에서 말하지 않는다 */
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+
   // 단계가 바뀔 때 할 말
   useEffect(() => {
     if (phase === 'mix') say(['practiceMix', 'practiceHold', ...(alone || first ? [] : ['courseTogetherNote' as const])]);
@@ -117,6 +126,7 @@ export function PracticeScreen({ island, stage, alone, review, from, onWin, onBa
     // 흰 꽃은 꽃을 꼭 완성한다 (흰 꽃 섬, 흰 십자 섬에서 흰 꽃부터 같이 만들 때)
     const fullDaisy = stage === 0 || (stage === 1 && why === 'help');
     const solution = await solveLearn(state, { oneDance: true, fullDaisy, kidLast: true }).catch(() => null);
+    if (!alive.current) return;
     if (!solution) return scanFailed();
     const left = remainingPieces(solution, stage);
     // 완성 섬을 같이 하는데 벌써 다 맞아 있으면: 축하하고 꼭짓점을 돌려 놓은 뒤 마지막 춤을 같이 한다
@@ -154,6 +164,7 @@ export function PracticeScreen({ island, stage, alone, review, from, onWin, onBa
     if (!mix) return;
     setPhase('thinking');
     const solution = await solveLearn(flipUpsideDown(mixedState(mix)), { oneDance: true, kidLast: true }).catch(() => null);
+    if (!alive.current) return;
     if (!solution) return scanFailed();
     say('mixDone');
     setPieces(remainingPieces(solution, stage));

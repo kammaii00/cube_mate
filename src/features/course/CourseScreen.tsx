@@ -5,7 +5,7 @@ import { COURSE_ISLAND_COUNT, ISLANDS, WINS_PER_LEVEL, isQuick, practiceLevel, p
 import { useI18n } from '../../i18n';
 import { canIsland } from '../../paid/entitlement';
 import { UnlockFlow } from '../../paid/UnlockFlow';
-import { useSay } from '../../voice/voice';
+import { stopVoice, useSay } from '../../voice/voice';
 import { Bubble } from '../../widgets/Bubble';
 import { CertificateSheet } from '../done/CertificateSheet';
 import { CourseMap } from './CourseMap';
@@ -124,6 +124,12 @@ export function CourseScreen({ onHome }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase.name]);
 
+  // 하던 설명을 멈추고 섬 지도로 나간다
+  function toMap() {
+    stopVoice();
+    setPhase({ name: 'map' });
+  }
+
   // 지도에서 섬을 눌렀을 때: 다 깼거나 통과한 레벨이 있으면(로컬 개발이면 늘) 레벨을 고르고, 아니면 바로 지금 레벨로 간다 (둘 다 바다 위에서 보여 준다)
   function enter(island: number) {
     if (!canIsland(island)) return setLocked(true);
@@ -134,7 +140,7 @@ export function CourseScreen({ onHome }: Props) {
   // 다른 단계로 갈 때 (출시판에서 안 열린 섬이면 지도로 돌아가 어른을 부른다): 제목을 먼저 크게 보여 준 뒤 그 단계를 시작한다 (지도·새 섬에서 오면 바다 위에서, 섬에 들어가는 느낌)
   function titled(island: number, level: number, options: TitleOptions = {}) {
     if (!canIsland(island)) {
-      setPhase({ name: 'map' });
+      toMap();
       return setLocked(true);
     }
     setPhase({ name: 'title', island, level, ...options });
@@ -190,7 +196,7 @@ export function CourseScreen({ onHome }: Props) {
       return to === level ? play(island, level) : titled(island, to, { nextUp: true });
     }
     if (island + 1 < ISLANDS.length) return titled(island + 1, currentLevel(result.data, island + 1), { nextUp: true, newIsland: true, sea: true });
-    setPhase({ name: 'map' });
+    toMap();
   }
 
   if (phase.name === 'play' && !isQuick(ISLANDS[phase.island], phase.level))
@@ -203,14 +209,14 @@ export function CourseScreen({ onHome }: Props) {
         review={REVIEW[phase.island]}
         from={runFor(data, phase.island)}
         onWin={(helped, end) => won(phase.island, phase.level, helped, undefined, end)}
-        onBack={() => setPhase({ name: 'map' })}
+        onBack={toMap}
       />
     );
 
   const island = phase.name === 'map' ? null : phase.island;
   const header = (
     <header className="topbar">
-      <button className="link" onClick={phase.name === 'map' ? onHome : () => setPhase({ name: 'map' })}>‹ {t('back')}</button>
+      <button className="link" onClick={phase.name === 'map' ? onHome : toMap}>‹ {t('back')}</button>
       {island === null ? <h2>{t('courseTitle')}</h2> : <IslandTitle island={island} />}
       <SoundToggle />
     </header>
@@ -271,7 +277,7 @@ export function CourseScreen({ onHome }: Props) {
             review={phase.review}
             onLevels={() => setPhase({ name: 'pick', island: phase.island })}
             onNext={() => next(phase.island, phase.level, phase.result)}
-            onMap={() => setPhase({ name: 'map' })}
+            onMap={toMap}
           />
         </>
       )}

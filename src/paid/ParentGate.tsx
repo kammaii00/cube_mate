@@ -5,7 +5,7 @@ import { IS_APP_EDITION } from '../edition';
 import { useI18n } from '../i18n';
 import { setReview } from './entitlement';
 import { REVIEW_CODE_ON, isReviewCode } from './review';
-import { useSay } from '../voice/voice';
+import { stopVoice, useSay } from '../voice/voice';
 import '../features/home/home.css';
 
 const PASS_MS = 5 * 60 * 1000;
@@ -46,8 +46,11 @@ export function ParentGate({ onPass, onCancel }: Props) {
     onPass();
   }
 
-  // 창이 열리면 큐비가 어른을 부른다 (아이 안내와 같은 음성 하나로)
-  useEffect(() => say('paidCallParent', { force: true }), [say]);
+  // 창이 열리면 큐비가 어른을 부른다 (아이 안내와 같은 음성 하나로). 창을 닫으면 멈춘다
+  useEffect(() => {
+    say('paidCallParent', { force: true });
+    return stopVoice;
+  }, [say]);
 
   // 답을 확인한다
   function check() {

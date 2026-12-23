@@ -13,6 +13,7 @@ import { ScanScreen } from './features/scan/ScanScreen';
 import { recordFastSolve } from './paid/entitlement';
 import { recordSolve, rewardFor, type SolveReward } from './rewards/store';
 import { warmUpSolver, type Solution } from './solver/solverClient';
+import { stopVoice } from './voice/voice';
 
 type Screen = 'home' | 'scan' | 'edit' | 'guide' | 'done' | 'course';
 
@@ -30,6 +31,12 @@ export function App() {
 
   // 앱이 열리면 풀이 엔진 준비를 미리 시작한다
   useEffect(() => warmUpSolver(), []);
+
+  // 하던 말을 멈추고 화면을 나간다 (뒤로·홈으로 갈 때. 스캔 → 풀이처럼 말을 이어 가는 곳에서는 쓰지 않는다)
+  function leaveTo(next: Screen) {
+    stopVoice();
+    setScreen(next);
+  }
 
   // 확인·수정 화면을 주어진 큐브 상태로 연다
   function openEditor(state: string, from: 'manual' | 'scan' | 'scanUnsure') {
@@ -65,7 +72,7 @@ export function App() {
         <ScanScreen
           onComplete={(state, exact) => openEditor(state, exact ? 'scan' : 'scanUnsure')}
           onManual={() => openEditor(emptyState(), 'manual')}
-          onBack={() => setScreen('home')}
+          onBack={() => leaveTo('home')}
         />
       );
     case 'edit':
@@ -81,12 +88,12 @@ export function App() {
             setSolution(solved);
             setScreen('guide');
           }}
-          onBack={() => setScreen('home')}
+          onBack={() => leaveTo('home')}
         />
       );
     case 'guide':
       if (solution.missions) {
-        return <LearnScreen solution={solution} onDone={finish} onBack={() => setScreen('edit')} onReenter={(state) => openEditor(state, 'manual')} />;
+        return <LearnScreen solution={solution} onDone={finish} onBack={() => leaveTo('edit')} onReenter={(state) => openEditor(state, 'manual')} />;
       }
       return (
         <GuideScreen
@@ -98,7 +105,7 @@ export function App() {
           onBack={() => {
             // 뒤로 오면 다시 저절로 넘어가지 않고 색을 고칠 수 있게 멈춰 둔다
             setAutoStart(false);
-            setScreen('edit');
+            leaveTo('edit');
           }}
           onRecovered={resumeFrom}
           onReenter={reenter}
@@ -111,19 +118,22 @@ export function App() {
           formulas={solution.missions ? formulaUse(solution.missions) : null}
           moveCount={solution.moves.length}
           reward={reward}
-          onHome={() => setScreen('home')}
+          onHome={() => leaveTo('home')}
         />
       );
     case 'course':
       return (
-        <CourseScreen onHome={() => setScreen('home')} />
+        <CourseScreen onHome={() => leaveTo('home')} />
       );
     default:
       return (
         <HomeScreen
-          onScan={() => setScreen('scan')}
-          onManual={() => openEditor(emptyState(), 'manual')}
-          onCourse={() => setScreen('course')}
+          onScan={() => leaveTo('scan')}
+          onManual={() => {
+            stopVoice();
+            openEditor(emptyState(), 'manual');
+          }}
+          onCourse={() => leaveTo('course')}
         />
       );
   }

@@ -66,6 +66,8 @@ let current: HTMLAudioElement | null = null;
 let currentName: string | null = null;
 let pauseTimer: ReturnType<typeof setTimeout> | null = null;
 let queue: string[] = [];
+/** 앱을 내려서 말을 잠시 멈춰 둔 상태인지 (돌아오면 이어서 말한다) */
+let paused = false;
 /** 큐비를 누르면 다시 들려줄 마지막 말 */
 let lastSaid: string[] = [];
 const lastAt = new Map<string, number>();
@@ -75,6 +77,11 @@ let lastStart = 0;
 let batchId = 0;
 let batchTotal = 0;
 let batchDone = 0;
+
+// 앱이 뒤로 가 있거나 화면이 꺼져 있는지 알려준다
+function appHidden(): boolean {
+  return typeof document !== 'undefined' && document.hidden;
+}
 
 // 대기열의 다음 파일을 튼다
 function playNext(): void {
@@ -98,6 +105,11 @@ function playNext(): void {
     startListeners.forEach((listener) => listener(name, audio));
     audio.onended = playNext;
     audio.onerror = playNext;
+    // 앱이 내려가 있는 동안 시작되는 말은 틀지 않고, 돌아왔을 때 튼다
+    if (appHidden()) {
+      paused = true;
+      return;
+    }
     audio.play().catch((e: unknown) => {
       // 브라우저가 자동 재생을 막음: 이번 말은 글자로만 보여준다 (파일이 없을 때는 onerror가 다음으로 넘긴다)
       if (e instanceof DOMException && e.name === 'NotAllowedError' && current === audio) {
@@ -124,15 +136,19 @@ export function setVoiceLang(lang: 'ko' | 'en'): void {
 
 // 지금 말하는 중인지 알려준다
 export function isSpeaking(): boolean {
-  return current !== null || pauseTimer !== null;
+  return paused || current !== null || pauseTimer !== null;
 }
 
 // 최소 minMs가 지나고 큐비 말도 끝나면 next를 부른다 (말이 길어도 maxMs가 지나면 부른다). 정리 함수를 돌려준다
 // 다음 화면으로 넘어가며 새 말을 시작해 하던 말이 중간에 끊기지 않게 할 때 쓴다
 export function afterVoice(next: () => void, minMs: number, maxMs = 12000): () => void {
-  const started = Date.now();
+  let passed = 0;
+  let last = Date.now();
   const timer = setInterval(() => {
-    const passed = Date.now() - started;
+    const now = Date.now();
+    // 앱을 내려 말을 멈춰 둔 동안은 시간을 세지 않는다 (돌아왔을 때 하던 말이 잘리지 않게)
+    if (!paused) passed += now - last;
+    last = now;
     if (passed < minMs || (isSpeaking() && passed < maxMs)) return;
     clearInterval(timer);
     next();
@@ -165,6 +181,35 @@ export function stopVoice(): void {
   current = null;
   currentName = null;
   queue = [];
+  paused = false;
+  // 멈춘 뒤 곧바로 같은 말을 다시 시켜도 '연달아 시킨 말'로 보고 건너뛰지 않게 한다
+  lastStart = 0;
+}
+
+// 앱을 내리거나 화면을 끄면 하던 말을 그 자리에서 잠시 멈춘다
+function pauseVoice(): void {
+  if (paused || !isSpeaking()) return;
+  paused = true;
+  if (pauseTimer) clearTimeout(pauseTimer);
+  pauseTimer = null;
+  current?.pause();
+}
+
+// 앱으로 돌아오면 멈춰 둔 말을 이어서 한다
+function resumeVoice(): void {
+  if (!paused) return;
+  paused = false;
+  // 말과 말 사이에 쉬던 중이었으면 바로 다음 말로 넘어간다
+  if (currentName === PAUSE || !current) return playNext();
+  const audio = current;
+  audio.play().catch(() => {
+    if (current === audio) stopVoice();
+  });
+}
+
+// 앱이 뒤로 가면 멈추고 돌아오면 이어 말하도록 지켜본다 (앱이 시작될 때 한 번만 부른다)
+export function setupVoiceBackground(): void {
+  document.addEventListener('visibilitychange', () => (appHidden() ? pauseVoice() : resumeVoice()));
 }
 
 // 음성 파일 이름(확장자 없이) 하나 또는 여러 개를 차례로 말한다
