@@ -26,6 +26,8 @@ export const paidKo = {
   paywallBuy: '{price}에 열기',
   paywallBusy: '잠깐만요…',
   paywallNoStore: '지금은 살 수 없어요',
+  paywallRetry: '다시 시도',
+  paywallCode: '이유 코드: {code}',
   paywallFail: '결제가 되지 않았어요. 잠시 뒤 다시 해 주세요.',
   paywallRestore: '이미 샀어요 (구매 복원)',
   paywallNone: '이 계정으로 산 기록을 찾지 못했어요.',

@@ -8,6 +8,15 @@ export const PRODUCT_ID = 'cubemate_lifetime';
 
 export type BuyResult = 'ok' | 'cancel' | 'fail';
 
+/** 가격을 물어본 결과: 받았으면 price, 못 받았으면 price는 null이고 code에 이유 코드 */
+export interface PriceResult {
+  price: string | null;
+  code: string;
+}
+
+/** 스토어가 이 시간(밀리초) 안에 답하지 않으면 TIMEOUT으로 본다 */
+const PRICE_TIMEOUT_MS = 15000;
+
 export interface Store {
   /** 기기 나라에 맞춘 가격 글자 (예: ₩19,900). 못 받으면 null */
   price(): Promise<string | null>;
@@ -38,9 +47,26 @@ export function registerStore(next: Store): void {
   store = next;
 }
 
-// 가격 글자를 받아 온다
-export function fetchPrice(): Promise<string | null> {
-  return store.price().catch(() => null);
+// 스토어 오류에서 이유 코드를 꺼낸다 (예: PRODUCT_NOT_FOUND). 코드가 없으면 UNKNOWN
+export function errorCode(e: unknown): string {
+  const code = (e as { code?: unknown } | null)?.code;
+  return typeof code === 'string' && code ? code : 'UNKNOWN';
+}
+
+// 가격 글자를 받아 온다. 못 받으면 구매 창에 보여 줄 이유 코드를 돌려준다
+export async function fetchPrice(): Promise<PriceResult> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject({ code: 'TIMEOUT' }), PRICE_TIMEOUT_MS);
+  });
+  try {
+    const price = await Promise.race([store.price(), timeout]);
+    return price ? { price, code: '' } : { price: null, code: 'NO_PRICE' };
+  } catch (e) {
+    return { price: null, code: errorCode(e) };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // 이용권을 산다: 성공하면 이 기기에 열림을 기록한다

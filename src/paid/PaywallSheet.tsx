@@ -1,8 +1,8 @@
 // 어른용 구매 창: 무엇이 열리는지, 가격, 사기·되살리기·나중에. 어른 확인을 통과한 뒤에만 보인다.
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { useI18n } from '../i18n';
-import { buyLifetime, fetchPrice, restoreLifetime } from './purchase';
+import { buyLifetime, fetchPrice, restoreLifetime, type PriceResult } from './purchase';
 
 type Status = 'idle' | 'busy' | 'fail' | 'none' | 'done';
 
@@ -18,13 +18,20 @@ const SHOW_FAMILY = Capacitor.getPlatform() !== 'android';
 // 구매 창을 그린다 (사면 '열렸어요' 화면으로 바뀐다)
 export function PaywallSheet({ onClose }: Props) {
   const { t } = useI18n();
-  const [price, setPrice] = useState<string | null>(null);
+  // null이면 아직 스토어에 물어보는 중
+  const [offer, setOffer] = useState<PriceResult | null>(null);
   const [status, setStatus] = useState<Status>('idle');
 
-  // 창이 열리면 스토어 가격을 받아 온다
-  useEffect(() => {
-    fetchPrice().then(setPrice);
+  const price = offer?.price ?? null;
+
+  // 스토어 가격을 받아 온다 ('다시 시도'에서도 쓴다)
+  const loadPrice = useCallback(() => {
+    setOffer(null);
+    fetchPrice().then(setOffer);
   }, []);
+
+  // 창이 열리면 바로 가격을 물어본다
+  useEffect(loadPrice, [loadPrice]);
 
   // 이용권을 산다
   async function buy() {
@@ -56,8 +63,14 @@ export function PaywallSheet({ onClose }: Props) {
       </ul>
       <p className="paywall-note">{t('paywallOnce')}</p>
       <button className="btn primary big" disabled={status === 'busy' || !price} onClick={buy}>
-        {status === 'busy' ? t('paywallBusy') : price ? t('paywallBuy', { price }) : t('paywallNoStore')}
+        {status === 'busy' || !offer ? t('paywallBusy') : price ? t('paywallBuy', { price }) : t('paywallNoStore')}
       </button>
+      {offer && !price && (
+        <>
+          <button className="btn small" disabled={status === 'busy'} onClick={loadPrice}>{t('paywallRetry')}</button>
+          <small className="paywall-code">{t('paywallCode', { code: offer.code })}</small>
+        </>
+      )}
       {status === 'fail' && <p className="gate-wrong">{t('paywallFail')}</p>}
       {status === 'none' && <p className="gate-wrong">{t('paywallNone')}</p>}
       <button className="btn small" disabled={status === 'busy'} onClick={restore}>{t('paywallRestore')}</button>

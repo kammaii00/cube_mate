@@ -28,6 +28,8 @@ export const paidEn: Record<keyof typeof paidKo, string> = {
   paywallBuy: 'Unlock for {price}',
   paywallBusy: 'One moment…',
   paywallNoStore: 'Not available right now',
+  paywallRetry: 'Try again',
+  paywallCode: 'Reason code: {code}',
   paywallFail: "The payment didn't go through. Please try again later.",
   paywallRestore: 'Already bought it (Restore)',
   paywallNone: "We couldn't find a purchase for this account.",
