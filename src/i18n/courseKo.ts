@@ -2,7 +2,7 @@
 export const courseKo = {
   homeCourse: '🏝 배우며 맞추기',
   homeCourseFor: '혼자 맞추는 법을 하나씩 배워요',
-  homeCourseAge: '초등학생',
+  homeCourseTag: '큐브 박사 도전',
   courseTitle: '큐브 배우기 섬',
   courseMapHello: '친구들이 섬에 갇혀 있어! 하나씩 배워서 구해 줘!',
   /** 친구를 모두 구한 뒤 지도 인사 */

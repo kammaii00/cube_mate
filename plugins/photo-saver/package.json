@@ -1,0 +1,11 @@
+{
+  "name": "photo-saver",
+  "version": "1.0.0",
+  "description": "상장 그림을 공유 창 없이 사진첩에 바로 저장하는 앱 전용 부품 (바깥 서버·다른 부품 없음)",
+  "private": true,
+  "license": "UNLICENSED",
+  "capacitor": {
+    "ios": { "src": "ios" },
+    "android": { "src": "android" }
+  }
+}

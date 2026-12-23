@@ -8,13 +8,13 @@ Your 5-year-old can solve the cube! Voice and arrows guide every step, no ads
 
 ## 3. Full description (3378 chars / 4000 chars)
 Your 5-year-old can solve the cube on their own.
-My First Cube is a cube-learning app for kids holding a cube for the very first time. A friendly character named Cubie guides every step out loud, so even children who can't read yet can follow along without your help.
+My First Cube is a cube-learning app for kids holding a cube for the very first time. A friendly character named Cubi guides every step out loud, so even children who can't read yet can follow along without your help.
 Made by a dad of two young daughters.
 
 ⚡ Quick Solve: your child's first solve, today
 • Point the camera at the cube and the app reads the colors automatically. You can also paint them in by hand.
 • The row to turn lights up and an arrow shows the direction. Your child just turns where the arrow points.
-• Along the way, Cubie checks "Does your cube look the same?" If your child makes a mistake, the app finds a new path on the spot.
+• Along the way, Cubi checks "Does your cube look the same?" If your child makes a mistake, the app finds a new path on the spot.
 • When the cube is solved, a celebration, stickers and an award with your child's name build a real sense of achievement.
 
 🏝 Learn & Solve: your child learns to solve it independently

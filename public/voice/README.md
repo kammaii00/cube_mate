@@ -47,7 +47,7 @@
 - 색 확인: editGo, editSolving, alreadySolved, errIncomplete, errAny
 - 안내: guideTotal, guideHold, guideKeep(전체의 1/3·2/3 지점, 한 템포 쉬고), guideTurn(2), guideThen(2), guidePraise1~5, guideHalf, guideLast, cubiHelp
 - 변신: transform.mp3 (audios/audio_39)
-- 완성: doneTitle 다음에 doneAgain("또 하고 싶으면 노란색 버튼을 눌러 줘!", audios/audio_62) (praise-1~5.mp3는 현재 재생하지 않음)
+- 완성: doneTitle. doneAgain("또 하고 싶으면 노란색 버튼을 눌러 줘!", audios/audio_62)은 2026-12-23부터 사용 안 함(버튼이 '홈으로 가기'로 바뀜) (praise-1~5.mp3는 현재 재생하지 않음)
 - guideBNote.mp3는 더 이상 쓰지 않음
 말풍선의 큐비를 누르면 마지막 말을 다시 들려줍니다.
 

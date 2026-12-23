@@ -4,7 +4,7 @@ import type { courseKo } from './courseKo';
 export const courseEn: Record<keyof typeof courseKo, string> = {
   homeCourse: '🏝 Learn & solve',
   homeCourseFor: 'Learn to solve it yourself, step by step',
-  homeCourseAge: 'Grades 1–6',
+  homeCourseTag: 'Become a cube expert',
   courseTitle: 'Cube Islands',
   courseMapHello: 'Friends are trapped on the islands! Learn one thing at a time and save them!',
   courseMapAllSaved: 'You saved all your friends! You can practice on any island again!',

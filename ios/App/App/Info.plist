@@ -4,6 +4,8 @@
 <dict>
 	<key>NSCameraUsageDescription</key>
 	<string>큐브 색을 읽으려고 카메라를 써요. 사진은 저장하거나 보내지 않아요.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>상장을 사진첩에 저장해요. 다른 사진은 보지 않아요.</string>
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>

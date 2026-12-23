@@ -80,14 +80,14 @@ export function HomeScreen({ onScan, onManual, onCourse }: Props) {
           <button className="btn primary big" onClick={openFast}>
             <span className="course-title">
               {t('homeFast')}
-              <span className="age-badge">{t('homeFastAge')}</span>
+              <span className="way-tag">{t('homeFastTag')}</span>
             </span>
             <small className="btn-sub">{t('homeFastFor')}</small>
           </button>
           <button className="btn sky big" onClick={onCourse}>
             <span className="course-title">
               {t('homeCourse')}
-              <span className="age-badge">{t('homeCourseAge')}</span>
+              <span className="way-tag">{t('homeCourseTag')}</span>
             </span>
             <small className="btn-sub">{t('homeCourseFor')}</small>
           </button>

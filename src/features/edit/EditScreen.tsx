@@ -1,5 +1,5 @@
 // 색 확인·수정 화면: 한 면씩 크게 보며 색을 칠하거나 고치고, 검증 후 풀이를 시작한다
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FACES, FACE_COLORS, SOLVED, emptyState, type Face } from '../../core/faces';
 import { randomState } from '../../core/scramble';
 import { validate, type ValidationError } from '../../core/validate';
@@ -21,6 +21,8 @@ interface Props {
   initialState: string;
   /** 어떻게 들어왔는지: 직접 칠하기 / 스캔 성공 / 스캔했지만 일부가 불확실 */
   source: 'manual' | 'scan' | 'scanUnsure';
+  /** true면 색 확인을 기다리지 않고 들어오자마자 풀이를 시작한다 (사진이 이상 없이 다 찍혔을 때) */
+  autoStart?: boolean;
   /** 풀이 결과와, 풀이에 사용한 (수정이 반영된) 큐브 상태를 넘긴다 */
   onSolved: (solution: Solution, state: string) => void;
   onBack: () => void;
@@ -55,18 +57,29 @@ function errorText(error: ValidationError, t: Translate): string {
 }
 
 // 큰 면 편집기, 색 팔레트, 작은 전개도, 검증 메시지, 풀이 시작 버튼을 그린다
-export function EditScreen({ initialState, source, onSolved, onBack, onReady }: Props) {
+export function EditScreen({ initialState, source, autoStart = false, onSolved, onBack, onReady }: Props) {
   const { t } = useI18n();
   const [state, setState] = useState(initialState);
   const [face, setFace] = useState<Face>('F');
   const [selected, setSelected] = useState<Face>('U');
   const [errors, setErrors] = useState<ValidationError[]>([]);
   const [message, setMessage] = useState('');
-  const [solving, setSolving] = useState(false);
+  const [solving, setSolving] = useState(autoStart);
   const say = useSay();
+  /** 화면을 떠났으면 늦게 끝난 풀이로 화면을 바꾸지 않는다 */
+  const alive = useRef(true);
 
-  // 들어오면 "색이 다 맞으면 시작해 줘!" (스캔 끝 음성이 나오는 중이면 그 뒤에 이어서)
-  useEffect(() => say('editGo', { enqueue: true }), [say]);
+  // 들어오면 바로 풀이를 시작하거나, "색이 다 맞으면 시작해 줘!"라고 말한다 (스캔 끝 음성이 나오는 중이면 그 뒤에 이어서)
+  useEffect(() => {
+    alive.current = true;
+    if (autoStart) startSolve(false);
+    else say('editGo', { enqueue: true });
+    return () => {
+      alive.current = false;
+    };
+    // 처음 열릴 때 한 번만 실행한다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const counts = useMemo(
     () => Object.fromEntries(FACES.map((f) => [f, state.split(f).length - 1])) as Record<Face, number>,
@@ -99,12 +112,14 @@ export function EditScreen({ initialState, source, onSolved, onBack, onReady }: 
     const found = validate(state);
     setErrors(found);
     if (found.length) {
+      setSolving(false);
       say(found.every((e) => e.code === 'incomplete') ? 'errIncomplete' : 'errAny');
       const first = found.flatMap((e) => e.facelets)[0];
       if (first !== undefined) setFace(FACES[Math.floor(first / 9)]);
       return;
     }
     if (state === SOLVED) {
+      setSolving(false);
       setMessage(t('alreadySolved'));
       say('alreadySolved');
       return;
@@ -112,12 +127,23 @@ export function EditScreen({ initialState, source, onSolved, onBack, onReady }: 
     if (onReady) return onReady(state);
     setSolving(true);
     try {
-      onSolved(await (learn ? solveLearn(state) : solveFast(state)), state);
+      const solved = await (learn ? solveLearn(state) : solveFast(state));
+      if (alive.current) onSolved(solved, state);
     } catch {
+      if (!alive.current) return;
       setMessage(t('errSolver'));
       say('errAny');
       setSolving(false);
     }
+  }
+
+  // 저절로 넘어가는 동안에는 색 고치는 화면 대신 생각하는 큐비만 잠깐 보여준다
+  if (autoStart && solving) {
+    return (
+      <main className="screen edit">
+        <Bubble tone="good">{t('editSolving')}</Bubble>
+      </main>
+    );
   }
 
   return (

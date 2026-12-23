@@ -1,4 +1,4 @@
-// 부모 확인(어른 게이트): 결제·바깥 링크·공유·의견 보내기 앞에서 어른만 풀 수 있는 곱셈 문제를 낸다.
+// 부모 확인(어른 게이트): 결제·의견 보내기 앞에서 어른만 풀 수 있는 곱셈 문제를 낸다.
 // 글을 못 읽는 아이도 알 수 있게 큐비가 "어른에게 보여 줘!"라고 말한다. 한 번 통과하면 5분 동안은 다시 묻지 않는다.
 import { useEffect, useState, type ReactNode } from 'react';
 import { IS_APP_EDITION } from '../edition';

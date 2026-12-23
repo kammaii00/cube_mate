@@ -21,6 +21,8 @@ export function App() {
   const [screen, setScreen] = useState<Screen>('home');
   const [cubeState, setCubeState] = useState(emptyState);
   const [source, setSource] = useState<'manual' | 'scan' | 'scanUnsure'>('manual');
+  /** 사진을 이상 없이 다 찍어서 색 확인 없이 바로 풀이로 넘어가는 중인지 */
+  const [autoStart, setAutoStart] = useState(false);
   const [solution, setSolution] = useState<Solution>({ start: emptyState(), moves: [], missions: null });
   /** 빨리 맞추기 도중 '달라'에서 다시 길을 찾은 횟수 (안내 화면을 새로 시작하는 데 쓴다) */
   const [recovered, setRecovered] = useState(0);
@@ -33,6 +35,7 @@ export function App() {
   function openEditor(state: string, from: 'manual' | 'scan' | 'scanUnsure') {
     setCubeState(state);
     setSource(from);
+    setAutoStart(from === 'scan');
     setScreen('edit');
   }
 
@@ -71,6 +74,7 @@ export function App() {
           key={cubeState}
           initialState={cubeState}
           source={source}
+          autoStart={autoStart}
           onSolved={(solved, state) => {
             setRecovered(0);
             setCubeState(state);
@@ -89,8 +93,13 @@ export function App() {
           key={recovered}
           solution={solution}
           resumed={recovered > 0}
+          afterScan={autoStart}
           onDone={finish}
-          onBack={() => setScreen('edit')}
+          onBack={() => {
+            // 뒤로 오면 다시 저절로 넘어가지 않고 색을 고칠 수 있게 멈춰 둔다
+            setAutoStart(false);
+            setScreen('edit');
+          }}
           onRecovered={resumeFrom}
           onReenter={reenter}
         />
@@ -102,7 +111,7 @@ export function App() {
           formulas={solution.missions ? formulaUse(solution.missions) : null}
           moveCount={solution.moves.length}
           reward={reward}
-          onRestart={() => setScreen('home')}
+          onHome={() => setScreen('home')}
         />
       );
     case 'course':

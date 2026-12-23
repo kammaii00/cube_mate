@@ -20,12 +20,12 @@
 * **3D 단계별 안내:** 시점 고정(위·앞·오른쪽). 돌릴 줄만 선명하게 강조하고 화살표를 띄운 뒤 천천히 회전. 쉬운 문장("오른쪽 줄을 위로"), 이전/다시 보기/자동 넘기기
 * **돌리는 중 실수 알아채기(빨리 맞추기):** 매번 돌릴 때 돌린 뒤 보이는 곳에 도착하는 칸 하나를 분홍 테두리로 짚고 "빨간색이 어디로 가는지 봐!"(`guide/watchSticker.ts`). 전체의 1/3·2/3 지점(잡는 법 상기와 같은 때, 점검이 먼저)에 "너의 큐브도 이렇게 생겼어?" + "똑같으면 동그라미, 다르면 가위표를 눌러 줘!"(5초 머뭇거리면 안내 음성을 다시, 최대 2번) 큰 ⭕/❌ 그림 버튼(`CheckPrompt`, 음성 시작 알림 `voice.onVoiceStart`), 매 회전에 "내 큐브가 달라" 버튼. '달라'면 초록 앞면 → 흰 윗면(못 좁히면 빨간 면까지) 최대 3면만 카메라(`scan/FaceCamera`, 4방향 비교) 또는 직접 칠하기(`edit/FacePaint`)로 받아, 마지막 "맞아" 이후의 실수 후보와 맞춰 지금 상태를 찾는다(`solver/recover.ts`). 되돌리는 길과 새로 푼 길 중 짧은 쪽으로 안내를 다시 시작하고, 못 찾으면 받은 면을 채운 채 전체 스캔/입력으로 넘긴다(`guide/RecoverFlow.tsx`)
 * **어린이용 디자인:** 마스코트 큐비의 말풍선 안내, 스티커 모양의 큰 버튼, 완성 시 색종이
-* **완료 보상:** 완성하면 "짜잔~" 효과음(Web Audio 합성)과 색종이, 칭찬 5종 중 하나를 글자로 보여주고 "우와! 큐브를 다 맞췄어!" 음성(doneTitle→doneAgain)을 들려준다. 빨리 맞추기 완성마다 스티커판(10칸)에 스티커 한 장, 10장을 채우면 큐비 변신(왕관→마법사→선글라스→파티 모자 순, 홈 화면 큐비도 같은 옷). 아이 이름을 넣은 상장을 만들어 사진(PNG)으로 저장(휴대폰은 공유 창). 기록은 이 기기 localStorage(`cube-mate-rewards`)에만 저장, 순위·시간 경쟁 없음
-* **큐비 음성(한국어·영어):** 타입캐스트 녹음 mp3(한국어 `public/voice/<문구키>.mp3`, 영어 `public/voice/en/<문구키>.mp3`)를 `src/voice/voice.ts`의 `say()`/`useSay()`로 순서대로 재생. 화면 언어를 따라 `setVoiceLang()`으로 폴더를 고른다. 모든 화면 제목줄 오른쪽 위(홈은 오른쪽 위 구석, 카메라 화면 제외)의 🔊/🔇 버튼으로 큐비 목소리를 끌 수 있다(`widgets/SoundToggle`, 이 기기에 기억 `cube-mate-voice-off`). 끄면 저절로 하는 말만 멈추고 큐비를 직접 누르면 그 말을 들려주며, 효과음은 그대로. 말풍선 큐비를 누르면 마지막 말 다시 듣기, 홈은 첫 터치("큐비를 눌러 봐!")로 자동재생 허용. 안내 화면은 회전 문구 음성 + 무작위 칭찬 10종(직전과 안 겹침), 전체의 1/3·2/3 지점에 1초 쉬고 잡는 법 상기(guideKeep). 녹음 원본은 `audios/`(git 제외). 소개 장면(PieceIntro)의 '다음' 버튼은 큐비 설명이 끝날 때까지 흐리게 잠기고 버튼 안이 왼쪽부터 노랗게 차올라 남은 시간을 보여 준 뒤, 다 들으면 반짝이며 켜진다(`course/useHeardGate.ts`, 진행도는 `voice.voiceBatch`/`voiceProgress`). 끝까지 들은 장면은 이 기기에 기억(`cube-mate-intro-heard`)해 다시 볼 땐 바로 켜짐, 목소리를 끄면 3초만 기다림, 음성 파일이 없거나 자동 재생이 막히면 바로 켜짐, 최대 25초
-* **홈 두 길:** '⚡ 빨리 맞추기 [5살부터]'(누르면 카메라로 보여 주기·색 직접 칠하기 버튼, 칠하기 화면 아래 버튼은 '▶ 맞추기 시작!')와 '🏝 배우며 맞추기 [초등학생]'(큐브 배우기 섬)
+* **완료 보상:** 완성하면 "짜잔~" 효과음(Web Audio 합성)과 색종이, 칭찬 5종 중 하나를 글자로 보여주고 "우와! 큐브를 다 맞췄어!" 음성(doneTitle)을 들려준다. 빨리 맞추기 완성마다 스티커판(10칸)에 스티커 한 장, 10장을 채우면 큐비 변신(왕관→마법사→선글라스→파티 모자 순, 홈 화면 큐비도 같은 옷). 아이 이름을 넣은 상장을 만들어 사진(PNG)으로 저장(앱은 사진첩에 바로, 휴대폰 웹은 공유 창). 기록은 이 기기 localStorage(`cube-mate-rewards`)에만 저장, 순위·시간 경쟁 없음
+* **큐비 음성(한국어·영어):** 타입캐스트 녹음 mp3(한국어 `public/voice/<문구키>.mp3`, 영어 `public/voice/en/<문구키>.mp3`)를 `src/voice/voice.ts`의 `say()`/`useSay()`로 순서대로 재생. 화면 언어를 따라 `setVoiceLang()`으로 폴더를 고른다. 모든 화면 제목줄 오른쪽 위(홈은 오른쪽 위 구석, 카메라 화면 제외)의 🔊/🔇 버튼으로 큐비 목소리를 끌 수 있다(`widgets/SoundToggle`, 이 기기에 기억 `cube-mate-voice-off`). 끄면 저절로 하는 말만 멈추고 큐비를 직접 누르면 그 말을 들려주며, 효과음은 그대로. 말풍선 큐비를 누르면 마지막 말 다시 듣기, 홈은 첫 터치("큐비를 눌러 봐!")로 자동재생 허용. 안내 화면은 회전 문구 음성 + 무작위 칭찬 10종(직전과 안 겹침, 5번 돌릴 때마다 한 번: `guide/cheerVoice.ts`) + 절반·마지막 말, 전체의 1/3·2/3 지점에 1초 쉬고 잡는 법 상기(guideKeep). 녹음 원본은 `audios/`(git 제외). 소개 장면(PieceIntro)의 '다음' 버튼은 큐비 설명이 끝날 때까지 흐리게 잠기고 버튼 안이 왼쪽부터 노랗게 차올라 남은 시간을 보여 준 뒤, 다 들으면 반짝이며 켜진다(`course/useHeardGate.ts`, 진행도는 `voice.voiceBatch`/`voiceProgress`). 끝까지 들은 장면은 이 기기에 기억(`cube-mate-intro-heard`)해 다시 볼 땐 바로 켜짐, 목소리를 끄면 3초만 기다림, 음성 파일이 없거나 자동 재생이 막히면 바로 켜짐, 최대 25초
+* **홈 두 길:** '⚡ 빨리 맞추기 [첫 도전]'(누르면 카메라로 보여 주기·색 직접 칠하기 버튼, 칠하기 화면 아래 버튼은 '▶ 맞추기 시작!')와 '🏝 배우며 맞추기 [큐브 박사 도전]'(큐브 배우기 섬)
 * **의견 보내기:** 홈 왼쪽 위 버튼 → 앱 안 입력 창(글 + 나이 칩, 어른 확인 없음. 보내는 것은 글·나이대·언어뿐, 진행 기록은 보내지 않음) → 구글 스프레드시트 Apps Script 웹앱으로 저장(출시판은 어른 확인 뒤, `features/home/feedback.ts`의 `FEEDBACK_URL`, 비면 버튼 숨김, 60초에 한 번)
 * **한국어·영어:** 브라우저 언어로 자동 선택(기본 영어), 홈에서 전환
-* **출시판 결제·어른 확인 (`src/paid/`, 출시판만):** 무료 = 섬 0~2 + 빨리 맞추기 처음 3번 뒤 하루 1번(`entitlement.ts`, localStorage `cube-mate-paid`), 평생 이용권(비소모품 `cubemate_lifetime`) = 전부. 잠긴 섬(지도 🔒)·한도를 누르면 `UnlockFlow`: 큐비 '엄마 아빠를 불러 줘!' → 어른 확인(`ParentGate`, 두 자리×한 자리 곱셈, 5분 기억) → 어른용 구매 창(`PaywallSheet`: 가격·구매·구매 복원·가족 공유, 가격을 못 받으면 이유 코드와 '다시 시도'). 완성 화면 아래 어른용 열기 카드. 어른 확인은 상장 저장(공유 창)·의견 보내기 앞에도(`useParentGate`). 결제 창구 `purchase.ts`(개발 서버는 가짜 스토어, 앱은 `nativeStore.ts` = @capgo/native-purchases, 바깥 서버 없음). 무료판은 늘 전부 열림 심사용 코드(`review.ts`)는 안드로이드 앱에서만 보이고 통한다(아이폰은 지침 3.1.1 때문에 없음).
+* **출시판 결제·어른 확인 (`src/paid/`, 출시판만):** 무료 = 섬 0~2 + 빨리 맞추기 처음 3번 뒤 하루 1번(`entitlement.ts`, localStorage `cube-mate-paid`), 평생 이용권(비소모품 `cubemate_lifetime`) = 전부. 잠긴 섬(지도 🔒)·한도를 누르면 `UnlockFlow`: 큐비 '엄마 아빠를 불러 줘!' → 어른 확인(`ParentGate`, 두 자리×한 자리 곱셈, 5분 기억) → 어른용 구매 창(`PaywallSheet`: 가격·구매·구매 복원·가족 공유, 가격을 못 받으면 이유 코드와 '다시 시도'). 완성 화면 아래 어른용 열기 카드. 어른 확인은 의견 보내기 앞에도(`useParentGate`). 상장 저장은 공유 창 없이 사진첩에 바로 넣어 어른 확인 없음. 결제 창구 `purchase.ts`(개발 서버는 가짜 스토어, 앱은 `nativeStore.ts` = @capgo/native-purchases, 바깥 서버 없음). 무료판은 늘 전부 열림 심사용 코드(`review.ts`)는 안드로이드 앱에서만 보이고 통한다(아이폰은 지침 3.1.1 때문에 없음).
 * **앱 포장 (Capacitor):** `capacitor.config.ts`(webDir dist-app), 아이콘·스플래시 원본 `assets/`, 글꼴은 @fontsource로 앱 안에(구글 폰트 요청 없음), 음성 64kbps 모노(`npm run voice:compress`), 태블릿은 viewport 폭을 줄여 최대 1.6배로 크게(`src/tablet.ts`). 상장 아래에 앱 이름 줄(`certFooter`). 맥에서 할 일·심사 점검표는 `docs/RELEASE_APP.md`, 개인정보처리방침 `public/privacy.html`(출시판 홈 맨 아래 `PrivacyLink`가 앱 안 창으로 보여 줌). 상태 표시줄·노치 여백은 `styles.css`의 `--safe-top/bottom/left/right`를 쓴다(화면 맨 위에 붙는 요소를 새로 만들면 `--safe-top`을 더할 것). 안드로이드 8 이상 아이콘은 `assets/icon-foreground.png`에서 만든 `mipmap-*/ic_launcher_foreground.png` + 바탕색 `ic_launcher_background`
 
 ## 📂 4. 디렉토리 구조 및 역할
@@ -47,12 +47,12 @@ AI는 작업 시 아래 구조를 참고하여 파일을 탐색하고 수정해�
  ┃ ┃                #   화면 분석(frame.ts: 9칸 색·칸 사이 틈), 자동 촬영 판단·중복 면 찾기(autoCapture.ts), 면 이름·방향 추론(orient.ts),
  ┃ ┃                #   헷갈린 두 칸 맞바꿔 고치기(repair.ts)
  ┃ ┣ 📂 render/     # 3D 큐브 (CubeScene.ts: Three.js 클래스, arrow.ts: 회전 방향 화살표, outline.ts: 돌릴 줄 노란 테두리, glow.ts: 가운데 칸 반짝임, pointer.ts: 안 보이는 곳·조각·자리를 가리키는 이름표 화살표(안 보이는 조각·자리는 이름표 없이 큐브 밖에서 화살표만), 자리 칸은 분홍색 깜빡임, viewDrag.ts: 손가락·버튼으로 보는 방향 돌리기(화면 기준 회전축), swap.ts: 두 조각 자리 바꾸기·세 조각이 빙글 옮겨 가는 움직임, Cube3D.tsx: React 연결, onPick 칸 누르기·sticky 방향 유지·view 방향 버튼·flash 깜빡임·keepHighlight). 큐브는 손가락으로 끌어 돌려 볼 수 있고 손을 떼면 제자리로 돌아온다
- ┃ ┣ 📂 features/   # 화면별 폴더 (home, scan[ScanScreen, CaptureSlots, FaceCamera(한 면 찍기)], edit[EditScreen, FaceEditor, FacePaint], guide[빨리 맞추기 안내: GuideScreen, CheckPrompt, RecoverFlow, watchSticker], done[DoneScreen, StickerBoard, TransformPopup, CertificateSheet(빨리 맞추기 상장·섬 완주 상장 공용), rewards.css],
+ ┃ ┣ 📂 features/   # 화면별 폴더 (home, scan[ScanScreen, CaptureSlots, FaceCamera(한 면 찍기)], edit[EditScreen, FaceEditor, FacePaint], guide[빨리 맞추기 안내: GuideScreen, CheckPrompt, RecoverFlow, watchSticker, cheerVoice(응원 음성 고르기), useIdleNudge(머뭇거리면 버튼 반짝임)], done[DoneScreen, StickerBoard, TransformPopup, CertificateSheet(빨리 맞추기 상장·섬 완주 상장 공용), rewards.css],
  ┃ ┃                #   learn[옛 배우면서 맞추기(숨김): frames.ts 장면 목록, LearnScreen, LearnPanels, FormulaStrip],
  ┃ ┃                #   course[꼬마 코스: CourseScreen(지도·퀴즈·연습·결과 전환), CourseMap(바다 지도)+SeaIsland(섬 하나)+IslandArt(섬·팻말·배·안개 그림)+useSeaBackground(바다 배경 켜기)+IslandTitle(제목+팻말), LevelPicker(레벨 고르기)+LevelPicture(레벨 그림), QuizScreen(조각 알기), PuzzleScreen(화면 연습: 흰 꽃·흰 십자·1층), PieceIntro(소개 재생)+introSlides(소개 장면들)+introSide(옆 색 섬 소개)+introSpot(세 색 조각 섬 소개)+introTwist(완성 섬 소개)+goalPicture(연습 목표 그림)+LuckyCard(벌써 다 맞은 큐브)+FriendBook(친구 도감)+PuzzleLevelScreen(레벨 종류에 맞는 화면 고르기)+SpotFindScreen(제자리 세 색 조각 찾기)+useCellFlash(같이 세기·제자리 짝 깜빡임), LevelTitle(단계 제목 카드), PracticeScreen(섞기·혼자 하기·확인)+StageCards(앞 단계 먼저 혼자), MovePlayer(같이 돌리기, 목표 카드)+guideText(목표·이유 문구), DanceStrip, FaceCheck(한 면 확인), ResultCard(칭찬·도장·친구 구출·도감·완주 상장), HomeFriends, course.css], home[HomeScreen, FeedbackButton+feedback.ts(의견 보내기), PrivacyLink(개인정보처리방침 창), home.css])
  ┃ ┣ 📂 paid/       # 출시판 결제: entitlement.ts(무료 한도·이용권 기록), purchase.ts(결제 창구·가짜 스토어), nativeStore.ts(앱스토어·플레이 결제), ParentGate(어른 확인+useParentGate), UnlockFlow(어른 부르기 흐름), PaywallSheet(구매 창), paid.css
  ┃ ┣ 📂 voice/      # voice.ts(큐비 음성 대기열·다시 듣기), sfx.ts(짜잔 효과음 합성)
- ┃ ┣ 📂 rewards/    # 완료 보상 로직: store.ts(완성 횟수·이름 저장, 스티커판 계산), praise.ts(칭찬 고르기·음성 재생), certificate.ts(상장 그림 그리기·저장)
+ ┃ ┣ 📂 rewards/    # 완료 보상 로직: store.ts(완성 횟수·이름 저장, 스티커판 계산), praise.ts(칭찬 고르기·음성 재생), certificate.ts(상장 그림 그리기·저장), photoSaver.ts(앱에서 사진첩에 바로 저장)
  ┃ ┣ 📂 widgets/    # 공통 UI: Mascot(큐비, 변신 옷 outfit), Friend(꼬마 코스 조각 친구), ColorDots(조각 이름 옆 색 점), PieceIcon(조각 모양 그림·점선 빈자리), MoveIcon(돌리기 버튼 그림), StarIcon(둥근 별), outfits.tsx(변신 옷 그림), Bubble(말풍선), SoundToggle(큐비 목소리 켜기/끄기), Confetti(색종이)
  ┃ ┣ 📂 i18n/       # 문구 (ko.ts가 기준, en.ts는 같은 키를 가져야 함. 보상 문구는 rewardsKo/En.ts, 실수 알아채기 문구는 checkKo/En.ts, 꼬마 코스 문구는 courseKo/En.ts, 2층 섬 문구는 layer2Ko/En.ts, 노란 십자 섬은 ycrossKo/En.ts, 옆 색 섬은 sideKo/En.ts, 세 색 조각 섬은 spotKo/En.ts, 완성 섬은 twistKo/En.ts)
  ┃ ┣ App.tsx        # 화면 전환과 화면 간 데이터 전달
@@ -60,9 +60,10 @@ AI는 작업 시 아래 구조를 참고하여 파일을 탐색하고 수정해�
  ┃ ┣ tablet.ts      # 태블릿에서 화면 크게(viewport 폭 조절)
  ┃ ┣ edition.ts     # 무료판/출시판 스위치
  ┃ ┗ styles.css     # 전체 스타일
+ ┣ 📂 plugins/photo-saver/ # 앱 전용 부품: 그림을 사진첩에 바로 저장(iOS Swift·안드로이드 Java, 사진 '추가만' 권한). package.json에 file: 의존성으로 연결
  ┣ 📂 tests/        # 단위 테스트 (회전, 검증, 풀이, 색 분류, 자동 촬영, 방향 추론, 실수 찾기·색 짚기)
  ┣ 📂 public/       # 아이콘, 웹앱 매니페스트, voice/(큐비 음성 mp3, en/ 영어 음성, README에 파일 목록)
- ┣ 📂 assets/       # 앱 아이콘(icon-only.png)·스플래시(splash.png) 원본 → npm run app:assets
+ ┣ 📂 assets/       # 앱 아이콘(icon-only.png)·스플래시(splash.png 영어, splash-ko.png 한국어) 원본 → npm run app:assets
  ┣ 📂 scripts/      # compress-voice.sh(음성 64kbps로 줄이기)
  ┣ 📜 capacitor.config.ts # 앱 포장 설정 (appId 확정 필요)
  ┗ 📂 docs/         # PLAN.md(계획서), APP_SUMMARY.md(이 문서), RELEASE_APP.md(출시판 앱 만들기·심사 점검표)
@@ -72,12 +73,12 @@ AI는 작업 시 아래 구조를 참고하여 파일을 탐색하고 수정해�
 
 ## 🗺 5. 화면 구성 및 네비게이션
 * **홈:** 빨리 맞추기(-> 카메라 / 칠하기) 또는 배우며 맞추기, 의견 보내기, 언어 전환, 구한 친구 표시 -> 스캔 또는 색 확인·수정 또는 큐브 배우기 섬
-* **스캔:** 큐브를 돌려 6면 자동 촬영 (카메라 불가 시 직접 칠하기로 안내) -> 색 확인·수정
+* **스캔:** 큐브를 돌려 6면 자동 촬영 (카메라 불가 시 직접 칠하기로 안내) -> 이상 없으면 바로 풀이 안내(`EditScreen` autoStart), 헷갈린 칸이 있거나 이미 맞춘 큐브면 색 확인·수정
 * **색 확인·수정:** 한 면씩 크게 편집, 예시로 섞기, 검증, 풀이 방식 선택(빠르게/배우며) -> 풀이 안내
 * **풀이 안내(빨리 맞추기):** 잡는 법 안내 후 회전을 하나씩 표시(1/3·2/3 지점에 똑같아? 확인) -> 완성 / '달라' -> 큐비랑 찾기(면 2~3개) -> 새 풀이로 다시 안내 또는 전체 스캔·입력
 * **수업(배우면서 맞추기):** 잡는 법 -> [단계 소개 -> 조각 찾기 -> 회전(이유·공식 줄) / 혼자 해보기 -> 단계 완성 확인] x 8 -> 완성(오늘 쓴 공식)
 * **큐브 배우기 섬:** 섬 지도 -> (별 받은 섬이면 레벨 고르기) -> 단계 제목 카드 -> 조각 알기 퀴즈·화면 연습(맞히면 다음 문제) / 진짜 큐브 연습(마구 섞기 -> 혼자 하기[방법 다시 보기 / 보여 주고(찍거나 칠해서) 한 조각 같이] -> 한 면 확인 -> 옆 색 확인) -> 결과(별·친구 구출) -> 한 번 더 하기 / 섬 지도로 가기 (결과에는 이번 레벨 점 3개 + '한/두 번 더 하면 별!')
-* **완성:** 칭찬·색종이 → 스티커판(10장째면 변신 창) → 상장 받기(이름 입력 → 미리보기 → 사진 저장) / 한 번 더 -> 홈
+* **완성:** 칭찬·색종이 → 스티커판(10장째면 변신 창) → 상장 받기(이름 입력 → 미리보기에서 이름을 누르면 바로 고치기 → 사진 저장) / 홈으로 가기 -> 홈
 
 ## 🔄 6. 데이터 흐름 및 아키텍처
 * 스캔(9칸 평균색 × 6면, `AutoCapture`가 촬영 시점 판단) → `resolveCube`(면 이름·방향 추론, 내부에서 `classifyScans`) → 54글자 상태 → `EditScreen`에서 수정 → `validate` → `solverClient`의 `solveFast` 또는 `solveLearn`(워커) → `Solution`(시작 상태·회전 목록·단계 번호) → `GuideScreen`이 `statesAlong`으로 단계별 상태를 만들고 `Cube3D`에 "회전 전 상태 + 회전"을 넘겨 애니메이션 재생.
@@ -91,6 +92,10 @@ AI는 작업 시 아래 구조를 참고하여 파일을 탐색하고 수정해�
 * 카메라는 `localhost` 또는 HTTPS 주소에서만 동작한다.
 
 ## 📝 7. 최근 주요 업데이트 내역
+* [2026-12-23]: 스플래시 그림에 남아 있던 옛 이름 'Cube Mate'를 '꼬마 큐브'(한국어 기기)·'My First Cube'(그 밖)로 교체. 안드로이드는 `drawable-ko-*` 언어별 그림, iOS는 첫 화면을 아이폰이 직접 그려 한국어 그림을 골라 주지 않으므로 글자 없는 큐비 그림(`LaunchCube.imageset`, 2048픽셀. 2732픽셀은 25MB 한도를 넘어 검은 화면이 나옴).
+* [2026-12-23]: 홈 두 길의 나이 문구를 순서 문구로: 빨리 맞추기 '첫 도전'(Start here), 배우며 맞추기 '큐브 박사 도전'(Become a cube expert). 4학년도 처음엔 빨리 맞추기로 성취감을 먼저 느끼는 게 좋다는 관찰에서.
+* [2026-12-23]: 상장 저장 앞 어른 확인을 뺌: 앱에서는 공유 창 대신 직접 만든 부품(`plugins/photo-saver`)으로 사진첩에 바로 저장. 사진 권한을 거절하면 안내 문구. 결제·의견 보내기 앞 어른 확인은 그대로. 받은 뒤 `npm install` → `npm run app:sync` 필요.
+* [2026-12-23]: 빨리 맞추기 다듬기(4학년 아이 관찰): 사진 6면이 이상 없으면 색 확인 없이 바로 안내 시작('뒤로'로 색 고치기 가능), 칭찬 음성은 5번에 한 번, 8초 머뭇거리면 '다시 보기'·16초면 '돌렸어!' 반짝임(큐비가 말하는 동안은 안 셈), 상장 속 이름을 눌러 바로 고치기, 완성 화면 '한 번 더' → '홈으로 가기'.
 * [2026-12-22]: 출시 전 고침: 출시판 홈에 개인정보처리방침 창, 의견 보내기에서 진행 기록 제외, 상태 표시줄·노치 여백(--safe-*)과 상태 표시줄 글자색 고정(SystemBars LIGHT), 안드로이드 적응형 아이콘을 큐비로 교체(전에는 Capacitor 기본 그림이 남아 있었음). 심사용 코드는 안드로이드에만 남김, 안드로이드 서명 자동화(`npm run app:android`). 개인정보처리방침은 `privacy.html?lang=en`이면 영어가 먼저 나온다.
 * [2026-12-08]: 앱 이름 변경 Cube Mate → 한국어 '꼬마 큐브', 영어 'My First Cube'(스토어에 같은·비슷한 이름 앱이 있어서). 화면 이름(appName)·구매 창·상장 아래 줄·웹 제목·iOS/안드로이드 앱 이름(언어별) 모두 바꿈. 폴더·저장소 이름·localStorage 키(cube-mate-*)는 그대로.
 * [2026-12-08]: 출시판 필수 항목: 무료/유료 경계·어른 확인·어른용 구매 창·평생 이용권 결제(네이티브)·구매 복원, 상장 앱 이름 줄, 음성 64kbps(96MB→21MB), 글꼴 내장, 태블릿 확대, Capacitor 설정·아이콘/스플래시 원본, 개인정보처리방침. 새 음성 1개(paidCallParent "엄마 아빠를 불러 줘!", 어른 부르기·어른 확인 공용) 녹음 필요.

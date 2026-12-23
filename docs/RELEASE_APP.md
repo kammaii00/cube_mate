@@ -12,7 +12,7 @@
 
 - 잠긴 곳을 누르면: 큐비가 "엄마 아빠를 불러 줘!" → 어른 확인(두 자리×한 자리 곱셈) → 어른용 구매 창(가격·구매·구매 복원·가족 공유 안내).
 - 완성 화면 맨 아래에 어른용 '모든 섬과 빨리 맞추기 열기' 카드 (안 샀을 때만).
-- 어른 확인은 결제, 상장 사진 저장(공유 창), 의견 보내기 앞에도 있다. 한 번 통과하면 5분 동안 다시 묻지 않는다.
+- 어른 확인은 결제와 의견 보내기 앞에 있다. 상장은 공유 창 없이 사진첩에 바로 저장하므로 없다. 한 번 통과하면 5분 동안 다시 묻지 않는다.
 - 기록: 이 기기 localStorage `cube-mate-paid` ({unlocked, fastDone, lastFastDay}).
 - 테스트: `npm run dev:app` → 가짜 스토어가 '₩19,900 (TEST)'로 바로 열어 준다. 처음 상태로 되돌리려면 브라우저 개발자 도구에서 `localStorage.removeItem('cube-mate-paid')`.
 
@@ -39,6 +39,7 @@ npx cap sync
   <string>큐브 색을 읽으려고 카메라를 써요. 사진은 저장하거나 보내지 않아요.</string>
   ```
   (영어: "The camera reads your cube's colors. Photos are never saved or sent." → InfoPlist.strings로 현지화)
+- **iOS 사진 추가 문구** `NSPhotoLibraryAddUsageDescription`도 같은 파일에 있어야 한다 (없으면 상장 저장을 누를 때 앱이 꺼진다)
 - **안드로이드 카메라 권한** `android/app/src/main/AndroidManifest.xml`
   ```xml
   <uses-permission android:name="android.permission.CAMERA" />
@@ -66,10 +67,12 @@ npm run app:android     # 플레이 콘솔에 올릴 파일 만들기 (출시판
 - 새 음성을 public/voice에 넣었으면 먼저 `npm run voice:compress` (64kbps 모노로 줄임, ffmpeg 필요).
 - 결제 시험: iOS는 Xcode StoreKit 설정 파일 또는 샌드박스 계정, 안드로이드는 내부 테스트 + 라이선스 테스터.
 
+- 스플래시는 안드로이드만 언어별 그림이다 (`assets/splash.png` 영어, `assets/splash-ko.png` 한국어). `npm run app:assets`는 영어 그림만 만들므로, 실행한 뒤에는 안드로이드 `drawable-ko-*`를 한국어 그림으로 따로 바꿔야 한다. 아이폰 첫 화면은 아이폰이 직접 그려 한국어 그림을 골라 주지 않으므로 글자 없는 큐비 그림 `LaunchCube.imageset`(2048픽셀)을 쓴다. 2732픽셀은 25MB 한도를 넘어 검은 화면이 나온다.
+
 ## 5. 키즈 카테고리·심사 점검표
 - [x] 광고·분석 SDK 없음 (애드몹·애널리틱스 미사용)
 - [x] 글꼴을 앱 안에 넣음 (구글 폰트 서버 요청 없음)
-- [x] 결제·바깥으로 나가는 공유·의견 보내기 앞에 어른 확인
+- [x] 결제·의견 보내기 앞에 어른 확인. 상장 저장은 앱 밖으로 나가지 않아(사진첩에 바로 저장, 사진 '추가만' 권한) 어른 확인 없음
 - [x] 카메라 영상은 기기 안에서만 색 읽기, 저장·전송 없음
 - [x] 심사용 코드는 안드로이드 앱에만 있음 (`src/paid/review.ts`). 애플은 자체 코드로 유료 기능 여는 것을 금지(지침 3.1.1), 구글은 심사팀에게 유료 기능 접근 방법을 알려 달라고 함
 - [ ] Google Play: 앱 콘텐츠 → 앱 액세스 권한에 심사용 코드와 쓰는 법을 영어로 적기

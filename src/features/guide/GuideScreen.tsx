@@ -6,9 +6,11 @@ import { Cube3D } from '../../render/Cube3D';
 import type { Solution } from '../../solver/solverClient';
 import { PAUSE, useSay } from '../../voice/voice';
 import { Bubble } from '../../widgets/Bubble';
+import { cheerFor } from './cheerVoice';
 import { CheckPrompt } from './CheckPrompt';
 import { describeMove } from './moveText';
 import { RecoverFlow } from './RecoverFlow';
+import { useIdleNudge } from './useIdleNudge';
 import { pickWatch, watchKey } from './watchSticker';
 import { SoundToggle } from '../../widgets/SoundToggle';
 
@@ -16,29 +18,11 @@ import { SoundToggle } from '../../widgets/SoundToggle';
 const TURN_MS = 1500;
 // 잡는 법 안내(0단계)에서 흰색(위)·빨강(오른쪽)·초록(앞) 가운데 칸만 선명하게 보여 기준 색을 알려준다
 const HOLD_CENTERS = [4, 13, 22];
-/** 다음 회전으로 넘어갈 때 무작위로 들려줄 짧은 칭찬 */
-const PRAISES = Array.from({ length: 10 }, (_, i) => `guidePraise${i + 1}`);
 
 // 잡는 법을 다시 알려줄 단계: 전체 회전의 1/3, 2/3 지점 (첫 회전은 이미 잡는 법을 들었으니 제외)
 function isKeepStep(step: number, total: number): boolean {
   return step > 1 && (step === Math.round(total / 3) || step === Math.round((total * 2) / 3));
 }
-let lastPraise = '';
-
-// 바로 전 칭찬과 겹치지 않게 칭찬 하나를 무작위로 고른다
-function pickPraise(): string {
-  const choices = PRAISES.filter((p) => p !== lastPraise);
-  lastPraise = choices[Math.floor(Math.random() * choices.length)];
-  return lastPraise;
-}
-
-// 단계 s를 마치고 다음으로 넘어갈 때 앞에 붙일 응원 음성을 고른다 (중간·마지막 직전은 정해진 말)
-function cheerFor(s: number, total: number): string {
-  if (total - s === 1) return 'guideLast';
-  if (s === Math.floor(total / 2)) return 'guideHalf';
-  return pickPraise();
-}
-
 // 회전 하나를 안내하는 음성 이름 (화면 문구와 같은 말)
 function turnVoice(move: string, full: boolean): string {
   const { turns } = parseMove(move);
@@ -49,6 +33,8 @@ interface Props {
   solution: Solution;
   /** 다시 길을 찾아서 이어 가는 풀이면 true (처음 안내 대신 "찾았다!"부터) */
   resumed?: boolean;
+  /** 사진을 다 찍고 바로 넘어왔으면 true ("다 찍었어!" 말을 끊지 않고 이어서 안내한다) */
+  afterScan?: boolean;
   onDone: () => void;
   onBack: () => void;
   /** '달라'에서 지금 모습을 찾았을 때: 그 모습에서 시작하는 새 풀이 */
@@ -58,7 +44,7 @@ interface Props {
 }
 
 // 0단계(잡는 법 안내)부터 마지막 회전까지 한 번씩 진행한다
-export function GuideScreen({ solution, resumed = false, onDone, onBack, onRecovered, onReenter }: Props) {
+export function GuideScreen({ solution, resumed = false, afterScan = false, onDone, onBack, onRecovered, onReenter }: Props) {
   const { start, moves } = solution;
   const { t } = useI18n();
   const say = useSay();
@@ -81,6 +67,8 @@ export function GuideScreen({ solution, resumed = false, onDone, onBack, onRecov
   const move = step > 0 ? moves[step - 1] : null;
   // 첫 회전이 끝나면 "다시 보기" 버튼을 반짝여, 모르면 다시 볼 수 있다는 걸 알려준다 (음성 cubiHelp와 함께)
   const hintReplay = step === 1 && !animating;
+  // 버튼을 안 누르고 머뭇거리면 '다시 보기' → '돌렸어!' 순서로 반짝여 다음에 할 일을 알려준다 (자동 넘기기 중에는 안 함)
+  const nudge = useIdleNudge(mode === 'turn' && !animating && !(auto && step > 0 && step < total), playId, step > 0);
   const description = move ? describeMove(move, t, step === 1 || again, true) : null;
   const watch = useMemo(() => (move ? pickWatch(states[step - 1], move) : null), [move, states, step]);
 
@@ -112,7 +100,7 @@ export function GuideScreen({ solution, resumed = false, onDone, onBack, onRecov
   // 단계가 바뀌거나 다시 보기를 누르면 큐비가 그 단계 안내를 말해 준다
   useEffect(() => {
     if (step === 0) {
-      say([resumed ? 'recoverFound' : 'guideTotal', 'guideHold']);
+      say([resumed ? 'recoverFound' : 'guideTotal', 'guideHold'], { enqueue: afterScan && !resumed && playId === 0 });
       return;
     }
     // 행동 안내를 먼저 하고, 1/3·2/3 지점에서는 한 템포 쉬었다가 잡는 법을 다시 알려준다
@@ -205,15 +193,15 @@ export function GuideScreen({ solution, resumed = false, onDone, onBack, onRecov
       )}
 
       {checking ? null : step === 0 ? (
-        <button className="btn primary big" onClick={() => goTo(1)}>{t('guideStart')}</button>
+        <button className={`btn primary big${nudge ? ' nudge' : ''}`} onClick={() => goTo(1)}>{t('guideStart')}</button>
       ) : (
         <>
-          <button className="btn primary big" onClick={() => goTo(step + 1)}>
+          <button className={`btn primary big${nudge === 'next' ? ' nudge' : ''}`} onClick={() => goTo(step + 1)}>
             {step === total ? t('guideFinish') : `${t('guideNext')} ▶`}
           </button>
           <div className="row">
             <button className="btn small" onClick={() => goTo(step - 1)}>◀ {t('guidePrev')}</button>
-            <button className={`btn small${hintReplay ? ' glow' : ''}`} onClick={() => goTo(step)}>↻ {t('guideReplay')}</button>
+            <button className={`btn small${nudge === 'replay' ? ' nudge' : hintReplay && !nudge ? ' glow' : ''}`} onClick={() => goTo(step)}>↻ {t('guideReplay')}</button>
           </div>
           <label className="toggle">
             <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />

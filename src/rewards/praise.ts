@@ -28,14 +28,14 @@ export function playVoice(file: string) {
   }
 }
 
-// 완성 축하 음성을 들려준다: "우와! 큐브를 다 맞췄어! 정말 대단해!" → "또 하고 싶으면 노란색 버튼을 눌러 줘!" (화면 언어로)
+// 완성 축하 음성을 들려준다: "우와! 큐브를 다 맞췄어! 정말 대단해!" (화면 언어로). 노란 버튼이 '홈으로 가기'가 되어 "또 하고 싶으면…"(doneAgain) 말은 뺐다
 // 화면의 칭찬 글자는 무작위로 바뀌지만, 음성은 녹음된 완성 축하 한 가지를 쓴다
 // 먼저 "짜잔~" 효과음(모든 언어)을 울리고, 끝나면 음성을 이어 말한다
 export function playPraise(_index: number, lang: 'ko' | 'en') {
   playTada();
   setTimeout(() => {
     setVoiceLang(lang);
-    say(['doneTitle', 'doneAgain']);
+    say('doneTitle');
   }, TADA_MS);
 }
 

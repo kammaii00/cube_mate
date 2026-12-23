@@ -7,3 +7,6 @@ project(':capacitor-splash-screen').projectDir = new File('../node_modules/@capa
 
 include ':capgo-native-purchases'
 project(':capgo-native-purchases').projectDir = new File('../node_modules/@capgo/native-purchases/android')
+
+include ':photo-saver'
+project(':photo-saver').projectDir = new File('../plugins/photo-saver/android')

@@ -30,7 +30,7 @@ export const ko = {
   manualStart: '색을 직접 칠하기',
   homeFast: '⚡ 빨리 맞추기',
   homeFastFor: '큐비가 알려 주는 대로 돌리면 끝!',
-  homeFastAge: '5살부터',
+  homeFastTag: '첫 도전',
   how1: '큐브를 카메라에 보여 줘',
   how2: '큐비가 방법을 찾아',
   how3: '화살표대로 하나씩 돌려',
@@ -128,6 +128,6 @@ export const ko = {
   cmvB: '파란 면을 화살표 쪽으로 빙글!', cmvB3: '파란 면을 화살표 쪽으로 빙글!', cmvB2: '파란 면을 두 번 빙글!',
   doneTitle: '완성! 정말 잘했어!',
   doneText: '{n}번 돌려서 다 맞췄어!',
-  doneAgain: '한 번 더!',
+  doneHome: '🏠 홈으로 가기',
 };
 export type Messages = typeof ko;

@@ -22,11 +22,11 @@ interface Props {
   formulas?: [string, number][] | null;
   /** 이번 완성으로 받은 보상 (스티커 수, 변신 여부) */
   reward: SolveReward;
-  onRestart: () => void;
+  onHome: () => void;
 }
 
-// 축하 → 스티커판 → 상장·다시 하기 순서로 보여준다 (출시판에서 아직 안 샀으면 맨 아래 어른용 열기 카드)
-export function DoneScreen({ state, moveCount, formulas, reward, onRestart }: Props) {
+// 축하 → 스티커판 → 상장·홈으로 가기 순서로 보여준다 (출시판에서 아직 안 샀으면 맨 아래 어른용 열기 카드)
+export function DoneScreen({ state, moveCount, formulas, reward, onHome }: Props) {
   const { t, lang } = useI18n();
   const [praise] = useState(pickPraise);
   const [showTransform, setShowTransform] = useState(false);
@@ -67,7 +67,7 @@ export function DoneScreen({ state, moveCount, formulas, reward, onRestart }: Pr
       )}
       <div className="done-actions">
         <button className="btn sky big" onClick={() => setShowCert(true)}>{t('certOpen')}</button>
-        <button className="btn primary big" onClick={onRestart}>{t('doneAgain')}</button>
+        <button className="btn primary big" onClick={onHome}>{t('doneHome')}</button>
       </div>
       {!unlocked && (
         <button className="unlock-card" onClick={() => setShowUnlock(true)}>

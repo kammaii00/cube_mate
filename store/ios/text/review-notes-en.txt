@@ -15,12 +15,13 @@ IN-APP PURCHASE
 - After purchase the lock icons on islands 4-9 disappear. Islands still open one after another as a learner completes them, so later islands are not available immediately. This is the lesson order, not a purchase limit.
 
 PARENTAL GATE
-A two-digit multiplication question, required before purchasing, saving or sharing the award image, and sending feedback. After a correct answer it is not asked again for 5 minutes.
+A two-digit multiplication question, required before purchasing and before sending feedback. After a correct answer it is not asked again for 5 minutes.
 
 PRIVACY
 - No ads, no analytics, no third-party tracking or advertising SDKs.
 - Camera: used only to read the cube's sticker colors. Frames are processed on the device and never saved or sent.
 - Progress and the name on the award are stored only on the device.
+- "Save as photo" on the award adds the image straight to the photo library with add-only access. No share sheet opens, and the app cannot see other photos.
 - The privacy policy opens inside the app from the link at the bottom of the home screen.
 - "Send feedback" (home screen, behind the parental gate) is optional. It sends only the typed message, an optional age range and the app language to a Google Sheet that only the developer reads. It does not ask for a name or contact details.
 

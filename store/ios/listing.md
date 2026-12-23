@@ -116,12 +116,12 @@ Got a cube stuck in a drawer? Point the camera and follow the arrows and voice t
 "I solved it!"
 Help your child say it for the very first time.
 
-My First Cube is made for children picking up a 3x3 cube for the first time. A friendly character named Cubie shows where to turn with arrows and says every step out loud, so even 5-year-olds who can't read yet can follow along.
+My First Cube is made for children picking up a 3x3 cube for the first time. A friendly character named Cubi shows where to turn with arrows and says every step out loud, so even 5-year-olds who can't read yet can follow along.
 
 ■ Quick Solve: a first solve, today
 • Point the camera at the cube and the app reads the colors. You can also paint them in by hand.
 • The row to turn lights up and an arrow shows the way. Your child just turns it.
-• Cubie checks in along the way: "Does your cube look the same?" After a wrong turn, the app finds a new path from right there.
+• Cubi checks in along the way: "Does your cube look the same?" After a wrong turn, the app finds a new path from right there.
 • Finishing earns a sticker and an award with your child's name on it.
 
 ■ Learn & Solve: then, without the app
@@ -155,11 +155,11 @@ I built this app to teach my daughters the cube. My 5-year-old solved her first 
 Q. What kind of cube do we need?
 A. Any standard six-color 3x3 cube.
 Q. Do I need to sit with my child?
-A. Please join in the first time. Once your child knows how to hold the cube, Cubie helps with the rest.
+A. Please join in the first time. Once your child knows how to hold the cube, Cubi helps with the rest.
 Q. Does my child have to memorize algorithms?
 A. Not for Quick Solve. In Learn & Solve, dance names and chants make them feel like play.
 
-Take that cube out of the drawer. Cubie is ready for your child's first solve.
+Take that cube out of the drawer. Cubi is ready for your child's first solve.
 
 Privacy Policy: https://cube-mate.web.app/privacy.html
 Terms of Service: https://cube-mate.web.app/terms.html
@@ -210,12 +210,13 @@ IN-APP PURCHASE
 - After purchase the lock icons on islands 4-9 disappear. Islands still open one after another as a learner completes them, so later islands are not available immediately. This is the lesson order, not a purchase limit.
 
 PARENTAL GATE
-A two-digit multiplication question, required before purchasing, saving or sharing the award image, and sending feedback. After a correct answer it is not asked again for 5 minutes.
+A two-digit multiplication question, required before purchasing and before sending feedback. After a correct answer it is not asked again for 5 minutes.
 
 PRIVACY
 - No ads, no analytics, no third-party tracking or advertising SDKs.
 - Camera: used only to read the cube's sticker colors. Frames are processed on the device and never saved or sent.
 - Progress and the name on the award are stored only on the device.
+- "Save as photo" on the award adds the image straight to the photo library with add-only access. No share sheet opens, and the app cannot see other photos.
 - The privacy policy opens inside the app from the link at the bottom of the home screen.
 - "Send feedback" (home screen, behind the parental gate) is optional. It sends only the typed message, an optional age range and the app language to a Google Sheet that only the developer reads. It does not ask for a name or contact details.
 

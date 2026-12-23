@@ -7,17 +7,38 @@
     },
     {
       "idiom": "universal",
+      "filename": "Default-ko@1x~universal~anyany.png",
+      "locale": "ko",
+      "scale": "1x"
+    },
+    {
+      "idiom": "universal",
       "filename": "Default@2x~universal~anyany.png",
+      "scale": "2x"
+    },
+    {
+      "idiom": "universal",
+      "filename": "Default-ko@2x~universal~anyany.png",
+      "locale": "ko",
       "scale": "2x"
     },
     {
       "idiom": "universal",
       "filename": "Default@3x~universal~anyany.png",
       "scale": "3x"
+    },
+    {
+      "idiom": "universal",
+      "filename": "Default-ko@3x~universal~anyany.png",
+      "locale": "ko",
+      "scale": "3x"
     }
   ],
   "info": {
     "version": 1,
     "author": "xcode"
+  },
+  "properties": {
+    "localizable": true
   }
 }

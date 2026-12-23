@@ -39,6 +39,12 @@
 
 /* 상장 */
 .cert-preview { width: 100%; border-radius: 12px; border: 2px solid var(--ink); }
+/* 상장 속 이름 자리(그림 높이의 약 41%)에 겹친 입력 칸: 평소엔 투명하고, 누르면 종이색 바탕에 글자가 보인다 */
+.cert-paper { position: relative; width: 100%; line-height: 0; container-type: inline-size; }
+.cert-name-edit { position: absolute; left: 12%; top: 36.5%; width: 76%; height: 9.5%; padding: 0; border: 0; border-radius: 10px; background: transparent; color: transparent; caret-color: transparent; font: 400 28px/1.2 var(--display); font-size: 8.5cqw; text-align: center; cursor: pointer; }
+.cert-name-edit::placeholder { color: transparent; }
+.cert-name-edit:focus { outline: 3px solid #1c5fd4; background: #fffaf0; color: #d7263d; caret-color: var(--ink); cursor: text; }
+.cert-name-edit:focus::placeholder { color: #b9c4d8; }
 .cert-name { width: 100%; padding: 14px; border: 3px solid var(--ink); border-radius: 18px; font: 400 26px var(--display); text-align: center; }
 
 @media (prefers-reduced-motion: reduce) {

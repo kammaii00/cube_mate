@@ -1,5 +1,7 @@
 // 상장 그림 만들기: 아이 이름이 들어간 상장을 캔버스에 그려 사진(PNG)으로 내보낸다
 import { FACE_COLORS } from '../core/faces';
+import { IS_APP_EDITION } from '../edition';
+import type { PhotoSaveResult } from './photoSaver';
 
 const W = 1080;
 const H = 1350;
@@ -122,20 +124,25 @@ export async function drawCertificate(text: CertificateText): Promise<HTMLCanvas
   return canvas;
 }
 
-// 상장 그림을 기기에 저장한다: 휴대폰은 공유 창(사진 저장), 그 밖에는 파일 내려받기
-export async function saveCertificate(canvas: HTMLCanvasElement, fileName: string): Promise<void> {
+// 상장 그림을 기기에 저장하고 결과를 알려준다: 앱은 사진첩에 바로, 휴대폰 웹은 공유 창(닫으면 cancelled), 그 밖에는 파일 내려받기
+export async function saveCertificate(canvas: HTMLCanvasElement, fileName: string): Promise<PhotoSaveResult | 'cancelled'> {
+  if (IS_APP_EDITION) {
+    // 앱 밖으로 나가는 공유 창을 열지 않으므로 어른 확인이 필요 없다. 실패해도 공유 창으로 넘기지 않는다
+    const { canSaveToPhotos, saveToPhotos } = await import('./photoSaver');
+    if (canSaveToPhotos()) return saveToPhotos(canvas, fileName);
+  }
   const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/png'));
-  if (!blob) return;
+  if (!blob) return 'fail';
   const file = new File([blob], `${fileName}.png`, { type: 'image/png' });
   const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean };
   const isTouch = window.matchMedia('(pointer: coarse)').matches;
   if (isTouch && nav.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file] });
-      return;
+      return 'saved';
     } catch (e) {
       // 아이가 공유 창을 닫았으면 그대로 끝내고, 공유가 안 되는 경우만 내려받기로 넘어간다
-      if ((e as Error).name === 'AbortError') return;
+      if ((e as Error).name === 'AbortError') return 'cancelled';
     }
   }
   const url = URL.createObjectURL(blob);
@@ -144,4 +151,5 @@ export async function saveCertificate(canvas: HTMLCanvasElement, fileName: strin
   a.download = file.name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return 'saved';
 }

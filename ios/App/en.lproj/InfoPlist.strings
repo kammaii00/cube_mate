@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "My First Cube";
 "NSCameraUsageDescription" = "The camera reads your cube's colors. Photos are never saved or sent.";
+"NSPhotoLibraryAddUsageDescription" = "Saves the award to your photos. The app never looks at your other photos.";

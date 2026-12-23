@@ -1,7 +1,7 @@
 /* 홈 화면: 의견 보내기 버튼과 의견 창, 두 길 버튼의 추천 연령 */
 .feedback-btn { position: absolute; top: calc(14px + var(--safe-top)); left: 16px; background: var(--paper); border: 3px solid var(--ink); border-radius: 999px; padding: 5px 14px; font: 400 15px var(--display); cursor: pointer; }
 .course-title { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
-.age-badge { background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 1px 10px; font-size: 14px; line-height: 1.5; }
+.way-tag { background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 1px 10px; font-size: 14px; line-height: 1.5; }
 .fast-back { justify-self: start; }
 .gate-overlay { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom)); background: rgba(27, 36, 64, 0.55); }
 .gate-card { width: min(360px, 100%); display: grid; gap: 12px; text-align: center; background: var(--paper); border: 3px solid var(--ink); border-radius: 22px; padding: 20px 18px; }
