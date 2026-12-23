@@ -7,7 +7,6 @@ export const paidEn: Record<keyof typeof paidKo, string> = {
   gateWrong: 'Not quite. Please try the new question.',
   gateOk: 'OK',
   gateCancel: 'Go back',
-  reviewCodeOpen: 'Review code',
   reviewCodeLabel: 'Enter review code',
   reviewCodeOk: 'Unlock',
   unlockFast: "That's all the quick solves for today! Let's play again tomorrow!",

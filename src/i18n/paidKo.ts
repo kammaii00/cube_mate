@@ -5,7 +5,6 @@ export const paidKo = {
   gateWrong: '답이 달라요. 새 문제로 다시 해 주세요.',
   gateOk: '확인',
   gateCancel: '돌아가기',
-  reviewCodeOpen: '심사용 코드',
   reviewCodeLabel: '심사용 코드 입력',
   reviewCodeOk: '열기',
   unlockFast: '오늘 빨리 맞추기는 다 했어! 내일 또 하자!',
