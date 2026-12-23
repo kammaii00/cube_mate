@@ -9,7 +9,9 @@ import { outfitFor } from '../../widgets/outfits';
 import { useSay } from '../../voice/voice';
 import { SoundToggle } from '../../widgets/SoundToggle';
 import { HomeFriends } from '../course/HomeFriends';
+import { IS_APP_EDITION } from '../../edition';
 import { FeedbackButton } from './FeedbackButton';
+import { PrivacyLink } from './PrivacyLink';
 import './home.css';
 
 interface Props {
@@ -91,6 +93,7 @@ export function HomeScreen({ onScan, onManual, onCourse }: Props) {
           </button>
         </div>
       )}
+      {IS_APP_EDITION && <PrivacyLink />}
     </main>
   );
 }

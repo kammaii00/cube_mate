@@ -47,6 +47,7 @@ export const en: Messages = {
   feedbackFail: "It didn't go through. Check the internet and try again.",
   feedbackWait: 'You just sent one! Try again in a minute.',
   feedbackClose: 'Close',
+  privacyPolicy: 'Privacy Policy',
   back: 'Back',
   colorU: 'white', colorR: 'red', colorF: 'green', colorD: 'yellow', colorL: 'orange', colorB: 'blue',
   scanTitle: 'Show your cube',

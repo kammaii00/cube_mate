@@ -1,5 +1,15 @@
 apply plugin: 'com.android.application'
 
+// 출시용 서명 정보: 비밀번호가 깃에 올라가지 않도록 프로젝트 밖(맥의 키 폴더)에 둔 설정 파일에서 읽는다.
+// 파일 만드는 법은 docs/RELEASE_APP.md 참고. 파일이 없으면 서명 없이 빌드한다.
+def signingFile = new File(System.getProperty('user.home'), 'dev/keys/playstore/cube_mate.properties')
+def signingInfo = new Properties()
+if (signingFile.exists()) {
+    signingFile.withReader('UTF-8') { signingInfo.load(it) }
+} else {
+    logger.warn("[서명] ${signingFile} 파일이 없어 서명 없이 빌드합니다. 이 결과물은 플레이스토어에 올릴 수 없습니다.")
+}
+
 android {
     namespace = "com.podokorean.cube"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -8,7 +18,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +26,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (signingFile.exists()) {
+            release {
+                storeFile file(signingInfo.getProperty('storeFile'))
+                storePassword signingInfo.getProperty('storePassword')
+                keyAlias signingInfo.getProperty('keyAlias')
+                keyPassword signingInfo.getProperty('keyPassword')
+            }
+        }
+    }
     buildTypes {
         release {
+            signingConfig signingConfigs.findByName('release')
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

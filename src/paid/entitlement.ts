@@ -14,7 +14,7 @@ const KEY = 'cube-mate-paid';
 export interface PaidState {
   /** 평생 이용권을 샀거나 되살렸으면 true */
   unlocked: boolean;
-  /** 구글·애플 심사용 열기 코드로 열었으면 true (어른 확인 창에서만 입력) */
+  /** 구글 심사용 열기 코드(안드로이드 전용)로 열었으면 true (어른 확인 창에서만 입력) */
   review?: boolean;
   /** 지금까지 무료로 끝낸 빨리 맞추기 수 */
   fastDone: number;

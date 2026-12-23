@@ -47,6 +47,7 @@ export const ko = {
   feedbackFail: '잘 안 보내졌어. 인터넷을 확인하고 다시 눌러 줘.',
   feedbackWait: '방금 보냈어! 1분 뒤에 다시 보낼 수 있어.',
   feedbackClose: '닫기',
+  privacyPolicy: '개인정보처리방침',
   back: '뒤로',
   colorU: '흰색', colorR: '빨강', colorF: '초록', colorD: '노랑', colorL: '주황', colorB: '파랑',
   scanTitle: '큐브 보여 주기',

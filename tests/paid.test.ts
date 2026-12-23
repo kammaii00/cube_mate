@@ -42,7 +42,12 @@ describe('심사용 코드', () => {
     expect(canIsland(8, { ...base, review: true }, true)).toBe(true);
   });
   it('코드는 대소문자와 앞뒤 공백을 무시한다', () => {
-    expect(isReviewCode('  Review-Cube-2026 ')).toBe(true);
-    expect(isReviewCode('wrong')).toBe(false);
+    expect(isReviewCode('  Review-Cube-2026 ', true)).toBe(true);
+    expect(isReviewCode('wrong', true)).toBe(false);
+  });
+
+  it('안드로이드가 아니면 맞는 코드도 통하지 않는다 (아이폰 심사 규정)', () => {
+    expect(isReviewCode('review-cube-2026', false)).toBe(false);
+    expect(isReviewCode('review-cube-2026')).toBe(false);
   });
 });

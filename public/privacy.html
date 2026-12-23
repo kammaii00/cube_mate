@@ -20,6 +20,7 @@
   </style>
 </head>
 <body>
+<div id="ko" lang="ko">
 <h1 style="margin: 0.0px 0.0px 16.1px 0.0px; font: 24.0px 'Apple SD Gothic Neo'; color: #151a31; -webkit-text-stroke: #151a31"><span class="s1"><b>꼬마</b></span><span class="s2"><b> </b></span><span class="s1"><b>큐브</b></span><span class="s2"><b> </b></span><span class="s1"><b>개인정보처리방침</b><b></b></span></h1>
 <p class="p2"><span class="s3">시행일</span><span class="s4">: 2026</span><span class="s3">년</span><span class="s4"> 12</span><span class="s3">월</span><span class="s4"> 10일</span></p>
 <p class="p3"><span class="s4">꼬마</span><span class="s5"> </span><span class="s4">큐브</span><span class="s5">(My First Cube, </span><span class="s4">이하</span><span class="s5"> '</span><span class="s4">앱</span><span class="s5">')</span><span class="s4">는</span><span class="s5"> </span><span class="s4">어린이가</span><span class="s5"> </span><span class="s4">큐브</span><span class="s5"> </span><span class="s4">맞추기를</span><span class="s5"> </span><span class="s4">배우는</span><span class="s5"> </span><span class="s4">앱입니다</span><span class="s5">. </span><span class="s4">앱은</span><span class="s5"> </span><span class="s4">어린이의</span><span class="s5"> </span><span class="s4">개인정보를</span><span class="s5"> </span><span class="s4">모으지</span><span class="s5"> </span><span class="s4">않도록</span><span class="s5"> </span><span class="s4">만들어졌습니다</span><span class="s5">.</span></p>
@@ -35,7 +36,9 @@
 <p class="p3"><span class="s4">평생</span><span class="s5"> </span><span class="s4">이용권</span><span class="s5"> </span><span class="s4">결제는</span><span class="s5"> Apple App Store </span><span class="s4">또는</span><span class="s5"> Google Play</span><span class="s4">가</span><span class="s5"> </span><span class="s4">처리합니다</span><span class="s5">. </span><span class="s4">앱과</span><span class="s5"> </span><span class="s4">개발자는</span><span class="s5"> </span><span class="s4">결제</span><span class="s5"> </span><span class="s4">정보를</span><span class="s5"> </span><span class="s4">받지</span><span class="s5"> </span><span class="s4">않습니다</span><span class="s5">. </span><span class="s4">결제</span><span class="s5"> </span><span class="s4">앞에는</span><span class="s5"> </span><span class="s4">보호자</span><span class="s5"> </span><span class="s4">확인이</span><span class="s5"> </span><span class="s4">있습니다</span><span class="s5">.</span></p>
 <h2 style="margin: 0.0px 0.0px 14.9px 0.0px; font: 18.0px 'Helvetica Neue'; color: #151a31; -webkit-text-stroke: #151a31"><span class="s4"><b>6. </b></span><span class="s7"><b>문의</b><b></b></span></h2>
 <p class="p2"><span class="s3">개인정보</span><span class="s4"> </span><span class="s3">관련</span><span class="s4"> </span><span class="s3">문의</span><span class="s4">·</span><span class="s3">삭제</span><span class="s4"> </span><span class="s3">요청</span><span class="s4">: contact@podokorean.com</span></p>
+</div>
 <p class="p6"><span class="s4"></span><br></p>
+<div id="en" lang="en">
 <h1 style="margin: 0.0px 0.0px 16.1px 0.0px; font: 24.0px 'Helvetica Neue'; color: #151a31; -webkit-text-stroke: #151a31"><span class="s4"><b>My First Cube Privacy Policy</b></span></h1>
 <p class="p2"><span class="s4">Effective: 10th December 2026<span class="Apple-converted-space"> </span></span></p>
 <p class="p2"><span class="s4">My First Cube (the "App") helps children learn to solve a Rubik's-style cube. It is designed not to collect personal information from children.</span></p>
@@ -51,5 +54,16 @@
 <p class="p2"><span class="s4">The Lifetime Pass is processed by the Apple App Store or Google Play. We never receive payment information. Purchases are behind a parental gate.</span></p>
 <h2 style="margin: 0.0px 0.0px 14.9px 0.0px; font: 18.0px 'Helvetica Neue'; color: #151a31; -webkit-text-stroke: #151a31"><span class="s4"><b>6. Contact</b></span></h2>
 <p class="p2"><span class="s4">Privacy questions or deletion requests: contact@podokorean.com</span></p>
+</div>
+<script>
+  // 주소 끝에 ?lang=en이 있으면 영어를 위로, 한국어를 아래로 바꾼다 (없으면 한국어가 먼저)
+  if (/[?&]lang=en\b/.test(location.search)) {
+    var ko = document.getElementById('ko');
+    var en = document.getElementById('en');
+    document.body.insertBefore(en, ko);
+    en.after(ko.nextElementSibling); // 두 언어 사이 빈 줄도 가운데로
+    document.documentElement.lang = 'en';
+  }
+</script>
 </body>
 </html>

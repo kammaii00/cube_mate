@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { IS_APP_EDITION } from '../edition';
 import { useI18n } from '../i18n';
 import { setReview } from './entitlement';
-import { isReviewCode } from './review';
+import { REVIEW_CODE_ON, isReviewCode } from './review';
 import { useSay } from '../voice/voice';
 import '../features/home/home.css';
 
@@ -78,14 +78,15 @@ export function ParentGate({ onPass, onCancel }: Props) {
           autoFocus
         />
         {wrong && <p className="gate-wrong">{t('gateWrong')}</p>}
-        {codeOpen ? (
+        {/* 심사용 코드 입력란은 안드로이드 앱에만 있다 (구글 심사용) */}
+        {REVIEW_CODE_ON && (codeOpen ? (
           <>
             <input className="gate-input" aria-label={t('reviewCodeLabel')} placeholder={t('reviewCodeLabel')} value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && code && checkCode()} />
             <button className="btn small" disabled={!code} onClick={checkCode}>{t('reviewCodeOk')}</button>
           </>
         ) : (
           <button className="link small-link" onClick={() => setCodeOpen(true)}>{t('reviewCodeOpen')}</button>
-        )}
+        ))}
         <button className="btn primary" disabled={!answer} onClick={check}>{t('gateOk')}</button>
         <button className="link" onClick={onCancel}>{t('gateCancel')}</button>
       </div>

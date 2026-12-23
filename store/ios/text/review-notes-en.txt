@@ -1,0 +1,30 @@
+My First Cube teaches children to solve a physical 3x3 cube. Kids Category, ages 6-8. No login or account is needed.
+
+HOW TO TEST WITHOUT A PHYSICAL CUBE
+1. On the home screen tap "Quick solve", then "Color it in by hand".
+2. Tap "Mix it up" to fill in a random valid cube, then "Start solving!".
+3. Follow the arrows and tap "Done it!" after each turn (about 20 turns). When asked whether your cube looks the same, tap "Same".
+4. The finish screen shows the sticker board and the award.
+The camera option ("Show my cube to the camera") does the same thing with a real cube.
+
+IN-APP PURCHASE
+- One non-consumable: Lifetime Pass (cubemate_lifetime). No subscriptions.
+- Free: islands 1-3 and the first 3 Quick solves, then one Quick solve per day.
+- To reach the purchase screen: finish one Quick solve as above, scroll to the bottom of the finish screen and tap "Unlock all islands and quick solves". Solve the parental gate, and the purchase screen opens. "Already bought it (Restore)" is on the same screen.
+- Without a purchase, starting a 4th Quick solve on the same day also leads to this screen.
+- After purchase the lock icons on islands 4-9 disappear. Islands still open one after another as a learner completes them, so later islands are not available immediately. This is the lesson order, not a purchase limit.
+
+PARENTAL GATE
+A two-digit multiplication question, required before purchasing, saving or sharing the award image, and sending feedback. After a correct answer it is not asked again for 5 minutes.
+
+PRIVACY
+- No ads, no analytics, no third-party tracking or advertising SDKs.
+- Camera: used only to read the cube's sticker colors. Frames are processed on the device and never saved or sent.
+- Progress and the name on the award are stored only on the device.
+- The privacy policy opens inside the app from the link at the bottom of the home screen.
+- "Send feedback" (home screen, behind the parental gate) is optional. It sends only the typed message, an optional age range and the app language to a Google Sheet that only the developer reads. It does not ask for a name or contact details.
+
+WORKS OFFLINE
+Lessons, the solver, 3D guidance and all voice recordings (English and Korean) are bundled in the app. A connection is needed only for purchases and feedback.
+
+Contact: contact@podokorean.com

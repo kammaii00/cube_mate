@@ -1,0 +1,51 @@
+"I solved it!"
+Help your child say it for the very first time.
+
+My First Cube is made for children picking up a 3x3 cube for the first time. A friendly character named Cubie shows where to turn with arrows and says every step out loud, so even 5-year-olds who can't read yet can follow along.
+
+■ Quick Solve: a first solve, today
+• Point the camera at the cube and the app reads the colors. You can also paint them in by hand.
+• The row to turn lights up and an arrow shows the way. Your child just turns it.
+• Cubie checks in along the way: "Does your cube look the same?" After a wrong turn, the app finds a new path from right there.
+• Finishing earns a sticker and an award with your child's name on it.
+
+■ Learn & Solve: then, without the app
+• Cross 9 islands and learn to solve the cube one small step at a time.
+• Hard-to-remember algorithms become the Right-hand Dance and the Slide Dance. Turn along with the chant and little hands start to remember.
+• Practice on the on-screen cube, then try it on the real one.
+• Rescue a trapped friend on every island and fill the Friend Book. There's always a reason to visit the next one.
+• Finish all 9 islands to earn the finisher's award.
+
+■ Peace of mind for parents
+• No ads.
+• No sign-up or login. The name on the award stays on your device.
+• The camera is used only to read colors. Nothing is saved or sent.
+• Purchases and feedback are behind a parental gate.
+• Works offline. You only need a connection to purchase or send feedback.
+• Full voice guidance in English and Korean, on iPhone and iPad.
+
+■ What's free, what's paid
+• Free: the first 3 islands and 3 Quick Solves. After that, one Quick Solve a day stays free.
+• Lifetime Pass (in-app purchase): pay once to unlock all 9 islands and unlimited Quick Solves. It's not a subscription, so there are no monthly charges.
+
+■ Made by a dad of two girls
+I built this app to teach my daughters the cube. My 5-year-old solved her first cube by following along with Quick Solve, and my older daughter, who's in elementary school, is learning to solve it on her own with Learn & Solve. I keep improving the app with feedback from them and their friends.
+
+■ Great for kids who
+• Got a cube as a gift, solved one side, and put it in a drawer
+• Gave up on video tutorials that moved too fast
+• Love hands-on play, from preschool through elementary school
+
+■ FAQ
+Q. What kind of cube do we need?
+A. Any standard six-color 3x3 cube.
+Q. Do I need to sit with my child?
+A. Please join in the first time. Once your child knows how to hold the cube, Cubie helps with the rest.
+Q. Does my child have to memorize algorithms?
+A. Not for Quick Solve. In Learn & Solve, dance names and chants make them feel like play.
+
+Take that cube out of the drawer. Cubie is ready for your child's first solve.
+
+Privacy Policy: https://cube-mate.web.app/privacy.html
+Terms of Service: https://cube-mate.web.app/terms.html
+Contact: contact@podokorean.com

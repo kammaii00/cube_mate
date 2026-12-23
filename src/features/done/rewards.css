@@ -1,6 +1,6 @@
 /* 완성 화면 보상(축하·스티커판·변신·상장) 스타일 — styles.css의 변수와 버튼 모양을 그대로 쓴다 */
 
-.done { justify-content: flex-start; gap: 14px; padding-top: 22px; }
+.done { justify-content: flex-start; gap: 14px; padding-top: calc(22px + var(--safe-top)); }
 .done .cube3d { height: min(26vh, 230px); }
 
 /* 축하: 큐비가 폴짝폴짝 뛰며 칭찬한다 */
@@ -25,8 +25,8 @@
 .done-actions { width: 100%; display: grid; gap: 12px; }
 
 /* 변신 창·상장 창 공통: 화면을 덮는 반투명 바탕 + 가운데 카드 */
-.reward-overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(27, 36, 64, 0.55); }
-.reward-card { width: min(100%, 420px); max-height: calc(100dvh - 32px); overflow-y: auto; display: grid; gap: 14px; justify-items: center; padding: 20px 18px; border: 3px solid var(--ink); border-radius: 26px; background: var(--paper); box-shadow: 0 8px 0 var(--ink); animation: pop 0.45s ease-out both; }
+.reward-overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom)); background: rgba(27, 36, 64, 0.55); }
+.reward-card { width: min(100%, 420px); max-height: calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom)); overflow-y: auto; display: grid; gap: 14px; justify-items: center; padding: 20px 18px; border: 3px solid var(--ink); border-radius: 26px; background: var(--paper); box-shadow: 0 8px 0 var(--ink); animation: pop 0.45s ease-out both; }
 .reward-card .btn { width: 100%; }
 
 /* 변신: 큐비 뒤로 노란 빛이 돈다 */

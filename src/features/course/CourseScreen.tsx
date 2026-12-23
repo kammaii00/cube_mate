@@ -160,7 +160,7 @@ export function CourseScreen({ onHome }: Props) {
     start(island, level, 0);
   }
 
-  // 성공을 기록한다. 퀴즈·화면 연습은 결과 카드 없이 다음 문제로 간다 (처음 통과했으면 다음 레벨로).
+  // 성공을 기록한다. 퀴즈·화면 연습은 결과 카드 없이 다음 문제로 간다 (처음 통과했으면 다음 레벨로, 섬을 다 깼으면 축하 화면으로).
   // 진짜 큐브 레벨은 끝난 큐브 모양(end)을 기억해 두고 다음 섬에서 이어 간다
   function won(island: number, level: number, helped: boolean, review?: number, end?: string) {
     const info = ISLANDS[island];
@@ -174,7 +174,8 @@ export function CourseScreen({ onHome }: Props) {
     const recorded = recordWin(data, island, level, counted, helped);
     const result = !quick && end ? { ...recorded, data: saveRun(recorded.data, island + 1, end) } : recorded;
     setData(result.data);
-    if (quick) {
+    // 이번 문제로 섬을 다 깼으면(조각 알기 섬의 마지막 퀴즈) 다음 문제 대신 친구 구출 축하 화면으로 간다
+    if (quick && !result.rescued) {
       const to = nextAfter(island, level, result);
       return to === level ? play(island, level) : titled(island, to, { nextUp: true });
     }

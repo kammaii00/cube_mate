@@ -51,8 +51,18 @@ npx cap sync
 ```bash
 npm run app:sync        # 출시판 빌드 + iOS·안드로이드에 복사
 npx cap open ios        # Xcode → 실기기 실행 / Archive → TestFlight
-npx cap open android    # Android Studio → 실기기 / 내부 테스트 트랙
+npx cap open android    # Android Studio → 실기기에서 실행
+npm run app:android     # 플레이 콘솔에 올릴 파일 만들기 (출시판 빌드 + 복사 + 서명까지 한 번에)
 ```
+- 안드로이드 결과물: `android/app/build/outputs/bundle/release/app-release.aab`. 올릴 때마다 `android/app/build.gradle`의 `versionCode`를 1씩 올린다.
+- **안드로이드 서명 설정 (맥에서 처음 한 번):** 비밀번호는 깃에 올라가지 않게 프로젝트 밖 `~/dev/keys/playstore/cube_mate.properties`에만 적는다. `build.gradle`이 빌드할 때 이 파일을 읽는다.
+  ```
+  storeFile=/Users/jwpark/dev/keys/playstore/cube_mate_upload.jks
+  keyAlias=upload
+  storePassword=키 저장소 비밀번호
+  keyPassword=키 비밀번호
+  ```
+  비밀번호에 역슬래시(`\`)가 있으면 두 번(`\\`) 적는다. 파일이 없으면 '[서명] … 파일이 없어' 경고가 나오고 서명 없이 만들어진다.
 - 새 음성을 public/voice에 넣었으면 먼저 `npm run voice:compress` (64kbps 모노로 줄임, ffmpeg 필요).
 - 결제 시험: iOS는 Xcode StoreKit 설정 파일 또는 샌드박스 계정, 안드로이드는 내부 테스트 + 라이선스 테스터.
 
@@ -61,9 +71,12 @@ npx cap open android    # Android Studio → 실기기 / 내부 테스트 트랙
 - [x] 글꼴을 앱 안에 넣음 (구글 폰트 서버 요청 없음)
 - [x] 결제·바깥으로 나가는 공유·의견 보내기 앞에 어른 확인
 - [x] 카메라 영상은 기기 안에서만 색 읽기, 저장·전송 없음
+- [x] 심사용 코드는 안드로이드 앱에만 있음 (`src/paid/review.ts`). 애플은 자체 코드로 유료 기능 여는 것을 금지(지침 3.1.1), 구글은 심사팀에게 유료 기능 접근 방법을 알려 달라고 함
+- [ ] Google Play: 앱 콘텐츠 → 앱 액세스 권한에 심사용 코드와 쓰는 법을 영어로 적기
 - [x] 구매 복원 버튼, 구독 아님을 구매 창에 표시
+- [x] 앱 안에서 개인정보처리방침 보기 (홈 맨 아래, 앱 안 창)
 - [ ] 개인정보처리방침 주소 (public/privacy.html → https://cube-mate.web.app/privacy.html), 연락 이메일 채우기
-- [ ] App Store: 연령 등급 '어린이용' 6~8세, 앱 개인정보 '데이터 수집 안 함' (의견 보내기는 어른만, 선택 입력. 수집 항목으로 '기타 사용자 콘텐츠' 신고 여부 결정)
+- [ ] App Store: 연령 등급 '어린이용' 6~8세, 앱 개인정보는 '기타 사용자 콘텐츠' 수집으로 신고 (의견 보내기의 글·나이대가 구글 시트에 남음. 신원과 연결 안 됨, 추적 안 함)
 - [ ] Google Play: 가족 정책 프로그램, 대상 연령 6~8세(필요하면 5세 이하 포함), 데이터 보안 양식
 - [ ] 4.2(최소 기능) 대비: 심사 메모에 '오프라인 동작, 3D 안내, 음성 400여 개, 섬 9개 코스' 설명 + 데모 영상
 - [ ] 스토어 스크린샷·설명 (한국어·영어)

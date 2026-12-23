@@ -8,6 +8,10 @@ const config: CapacitorConfig = {
   appName: 'My First Cube',
   webDir: 'dist-app',
   plugins: {
+    // 상태 표시줄 글자는 늘 어두운 색 (앱 바탕이 밝은 하늘색이라, 다크 모드에서도 시계가 보이게)
+    SystemBars: {
+      style: 'LIGHT',
+    },
     SplashScreen: {
       launchShowDuration: 800,
       backgroundColor: '#d9f0ff',

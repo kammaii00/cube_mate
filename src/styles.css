@@ -10,6 +10,11 @@
   --green: #1fa64a;
   --orange: #ff7b1c;
   --muted: #55627f;
+  /* 휴대폰 상태 표시줄·노치·아래 막대에 가리지 않게 비우는 여백 (안드로이드 앱은 Capacitor가 --safe-area-inset-*를 넣어 준다) */
+  --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
   --display: 'Jua', 'Nunito', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   --body: 'Nunito', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
   font-family: var(--body);
@@ -26,17 +31,20 @@ body {
   background-size: 44px 44px;
   -webkit-tap-highlight-color: transparent;
 }
+/* 상태 표시줄 뒤 바탕: 화면을 내려도 시계·배터리 글자와 내용이 겹쳐 보이지 않게 한다 (바다 지도는 하늘 띠가 대신한다) */
+body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: var(--safe-top); background: var(--sky); z-index: 4; pointer-events: none; }
 h1, h2, p, ol { margin: 0; }
 h1 { font: 400 40px/1.1 var(--display); }
 h2 { font: 400 21px/1.2 var(--display); text-align: center; }
-button { font: inherit; color: inherit; }
+/* 아이폰은 버튼에 좌우 여백과 자체 모양을 기본으로 넣어서, 크기를 정한 동그란 버튼이 타원으로 늘어난다. 그래서 둘 다 끈다 */
+button { font: inherit; color: inherit; padding: 0; -webkit-appearance: none; appearance: none; }
 button:focus-visible { outline: 4px solid #2f6bff; outline-offset: 2px; }
 
 .screen {
   max-width: 480px;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: 14px 16px calc(24px + env(safe-area-inset-bottom));
+  padding: calc(14px + var(--safe-top)) 16px calc(24px + var(--safe-bottom));
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -96,11 +104,12 @@ button:focus-visible { outline: 4px solid #2f6bff; outline-offset: 2px; }
 .move-title { font: 400 26px/1.25 var(--display); }
 
 /* 홈 */
-.home { justify-content: center; gap: 22px; position: relative; }
+/* 위쪽 여백: 구석 버튼(의견 보내기·목소리·언어)과 큐비가 겹치지 않게 비운다 */
+.home { justify-content: center; gap: 22px; position: relative; padding-top: calc(62px + var(--safe-top)); }
 .hero { display: grid; justify-items: center; gap: 10px; text-align: center; }
 .hero .mascot { animation: bob 2.6s ease-in-out infinite; }
 .home .actions { display: grid; gap: 16px; }
-.lang-toggle { position: absolute; top: 14px; right: 16px; background: var(--paper); border: 3px solid var(--ink); border-radius: 999px; padding: 5px 14px; font: 400 15px var(--display); cursor: pointer; }
+.lang-toggle { position: absolute; top: calc(14px + var(--safe-top)); right: 16px; background: var(--paper); border: 3px solid var(--ink); border-radius: 999px; padding: 5px 14px; font: 400 15px var(--display); cursor: pointer; }
 .how { padding: 16px 16px 16px 42px; font-size: 16.5px; line-height: 1.9; background: var(--paper); border: 3px solid var(--ink); border-radius: 22px; }
 .how li::marker { font-family: var(--display); }
 @keyframes bob { 50% { transform: translateY(-8px) rotate(-3deg); } }

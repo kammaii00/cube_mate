@@ -1,7 +1,4 @@
-// 의견 보내기: 아이가 쓴 의견을 구글 시트(Apps Script 웹 앱)로 보낸다. 이름·연락처는 받지 않는다
-import { ISLANDS } from '../../course/skills';
-import { loadCourse, passedCount } from '../../course/progress';
-import { loadRewards } from '../../rewards/store';
+// 의견 보내기: 아이가 쓴 의견을 구글 시트(Apps Script 웹 앱)로 보낸다. 보내는 것은 글·나이대·언어뿐이고, 이름·연락처·진행 기록은 보내지 않는다
 
 /** 의견을 받을 Apps Script 웹 앱 주소. 비어 있으면 의견 보내기 버튼을 숨긴다 */
 export const FEEDBACK_URL = 'https://script.google.com/macros/s/AKfycbwgiKOF4cZoUOlglp_2qpSOgPuHVhxegiIIme_6hTgOa8wiSPlro_-mt0-3ZI-1Hjk/exec';
@@ -23,17 +20,10 @@ export function tooSoon(): boolean {
   }
 }
 
-// 어디까지 했는지 짧게 적는다 (빨리 맞추기 완성 횟수, 섬마다 별 수)
-function progressText(): string {
-  const course = loadCourse();
-  const stars = ISLANDS.map((island, i) => `${passedCount(course, i)}/${island.levels.length}`).join(' ');
-  return `빨리 맞추기 ${loadRewards().solves}번 · 섬 별 ${stars}`;
-}
-
 // 의견 하나를 보낸다 (보낼 곳이 받았는지는 알 수 없어서, 보내기만 성공하면 성공으로 본다)
 export async function sendFeedback(text: string, age: string, lang: string): Promise<boolean> {
   if (!FEEDBACK_URL || !text.trim()) return false;
-  const body = JSON.stringify({ text: text.trim().slice(0, MAX_FEEDBACK), age, lang, progress: progressText(), version: 'web' });
+  const body = JSON.stringify({ text: text.trim().slice(0, MAX_FEEDBACK), age, lang, version: 'web' });
   try {
     // text/plain + no-cors: 브라우저가 미리 묻지 않고 바로 보낸다 (Apps Script가 받는 방식)
     await fetch(FEEDBACK_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
