@@ -7,10 +7,11 @@ const cheers = (total: number) =>
   Array.from({ length: total - 1 }, (_, i) => [i + 1, cheerFor(i + 1, total)] as const).filter(([, name]) => name);
 
 describe('빨리 맞추기 응원 음성', () => {
-  it('20번 돌릴 때 칭찬 2번 + 절반 + 마지막만 나온다', () => {
-    expect(cheers(20).map(([s]) => s)).toEqual([5, 10, 15, 19]);
-    expect(cheerFor(10, 20)).toBe('guideHalf');
-    expect(cheerFor(19, 20)).toBe('guideLast');
+  it('22번 돌릴 때 절반 말 앞뒤로 칭찬이 두 번씩 나온다', () => {
+    expect(cheers(22).map(([s]) => s)).toEqual([4, 7, 11, 14, 18, 21]);
+    expect(cheers(22).filter(([, name]) => name?.startsWith('guidePraise')).map(([s]) => s)).toEqual([4, 7, 14, 18]);
+    expect(cheerFor(11, 22)).toBe('guideHalf');
+    expect(cheerFor(21, 22)).toBe('guideLast');
   });
   it('회전 수가 달라도 응원이 연달아 나오지 않는다', () => {
     for (let total = 6; total <= 22; total++) {
